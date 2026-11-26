@@ -155,5 +155,5 @@ main > section.hero > .wrap { height: auto; }
 @media (max-width: 1023px) {
   main > section.hero > .wrap, main > section.hero .hero-text { display: block; height: auto; }
   main > section.hero .hero-visual { height: auto; min-height: 0; margin-top: var(--s-6); }
-  main > section.hero .fenetre-console { min-height: 0; }
+  main > section.hero .fenetre-console { min-height: 0; height: 360px; }
 }
