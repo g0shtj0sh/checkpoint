@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { prix, trouverOffre } from "@/lib/offres";
 import { Attente, BaseIndisponible, Fleche } from "../../_composants";
+import { VISUELS, srcset } from "@/lib/visuels";
 
 async function FicheOffre({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -24,6 +25,7 @@ async function FicheOffre({ params }: { params: Promise<{ slug: string }> }) {
   if (offre.joueurs) lignes.push(["Joueurs", `jusqu'à ${offre.joueurs}`]);
   lignes.push(["Prix", `${prix(offre.prix_centimes)} par mois`]);
 
+  const v = VISUELS[offre.slug];
   return (
     <div className="grid grid--top offer-detail">
       <div className="span-6 stack-4">
@@ -35,7 +37,12 @@ async function FicheOffre({ params }: { params: Promise<{ slug: string }> }) {
           <a className="btn btn--secondary" href="/offres">Comparer les offres</a>
         </div>
       </div>
-      <div className="span-5 start-8">
+      <div className="span-6 start-7 stack-6">
+        {v && (
+          <div className="frame frame--photo">
+            <img className="frame__img" src={`/images/photo-${v.id}-960.jpg`} srcSet={srcset(v.id)} sizes="(max-width: 1023px) 100vw, 50vw" width={960} height={640} alt={v.alt} fetchPriority="high" data-source="stand-in" data-subject={offre.jeu ?? "servers"} />
+          </div>
+        )}
         <ul className="rows rows--spec">
           {lignes.map(([nom, valeur]) => (
             <li key={nom}><span className="rows__name">{nom}</span><span className="rows__value">{valeur}</span></li>

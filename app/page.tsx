@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { listerOffres } from "@/lib/offres";
-import { Attente, BaseIndisponible, Fleche, ListeOffres } from "./_composants";
+import { Attente, BaseIndisponible, CartesOffres, Fleche, ListeOffres } from "./_composants";
 
-async function Offres({ categorie }: { categorie: "jeu" | "vps" }) {
+async function Offres({ categorie, tete }: { categorie: "jeu" | "vps"; tete?: React.ReactNode }) {
   await connection(); // read on every request, never during the build
   let offres;
   try {
@@ -12,7 +12,7 @@ async function Offres({ categorie }: { categorie: "jeu" | "vps" }) {
     console.error("Offres indisponibles :", e);
     return <BaseIndisponible />;
   }
-  return <ListeOffres offres={offres} />;
+  return categorie === "jeu" ? <CartesOffres offres={offres} tete={tete} /> : <ListeOffres offres={offres} />;
 }
 
 const COCHE = (
@@ -42,7 +42,7 @@ export default function Accueil() {
                 <div><dt>Mémoire</dt><dd>4 à 16 Go</dd></div>
               </dl>
             </div>
-            <div className="hero-visual frame span-6 start-7" id="hero-visual">
+            <div className="hero-visual frame span-6 start-7" id="hero-visual" data-visual data-fx="fluted-glass" data-fx-seed="7">
               <div className="stage"><div className="at-rise fit" style={{ ["--ax" as string]: "40px", ["--ay" as string]: "40px" }} data-ui-loop>
                 <div className="ui ui-panel ui-term" data-ui="terminal-run">
                   <div className="ui-term__head">
@@ -73,14 +73,18 @@ export default function Accueil() {
         </div>
       </section>
 
-      <section className="section" id="jeux" aria-labelledby="jeux-h">
+      <section className="section g2" id="jeux" aria-labelledby="jeux-h">
         <div className="wrap">
-          <div className="section-head">
-            <h2 id="jeux-h">Serveurs de jeux de 4,99 € à 18,99 € par mois</h2>
-            <p>Six offres pour cinq jeux, du groupe de dix amis au serveur Rust de cent joueurs.</p>
-          </div>
           <Suspense fallback={<Attente />}>
-            <Offres categorie="jeu" />
+            <Offres
+              categorie="jeu"
+              tete={
+                <div className="section-head">
+                  <h2 id="jeux-h">Serveurs de jeux de 4,99&nbsp;€ à 18,99&nbsp;€ par mois</h2>
+                  <p>Six offres pour cinq jeux, du groupe de dix amis au serveur Rust de cent joueurs.</p>
+                </div>
+              }
+            />
           </Suspense>
         </div>
       </section>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import pkg from "../package.json";
 import "./globals.css";
+import { Kit } from "./kit";
 
 export const metadata: Metadata = {
   title: { default: "Checkpoint : serveurs de jeux et VPS à partir de 4,99 € par mois", template: "%s · Checkpoint" },
@@ -110,15 +111,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
               <div className="footer__legal">
                 <span>&copy; 2026 JCorp · version {pkg.version} · projet de démonstration, aucun paiement</span>
-                <a className="credits" href="/credits">Photographie via Wikimedia Commons</a>
+                <a className="credits" href="/credits">Photographies via Wikimedia Commons</a>
               </div>
             </div>
           </div>
         </footer>
 
-        <script type="module" src="/assets/system.js" defer />
-        <script type="module" src="/assets/motion/motion.js" defer />
-        <script type="module" src="/assets/layout/layout.js" defer />
+        <Kit />
       </body>
     </html>
   );

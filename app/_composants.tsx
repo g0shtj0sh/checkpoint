@@ -1,4 +1,5 @@
 import { prix, type Offre } from "@/lib/offres";
+import { VISUELS, srcset } from "@/lib/visuels";
 
 export function Fleche() {
   return (
@@ -27,6 +28,40 @@ export function ListeOffres({ offres }: { offres: Offre[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// One linked card per offer: the setting's photograph, then the name, its specs and the monthly price.
+function Carte({ o }: { o: Offre }) {
+  const v = VISUELS[o.slug];
+  return (
+    <a className="card card--open span-4 offer-card" href={`/offres/${o.slug}`}>
+      {v && (
+        <div className="panel panel--top">
+          <img className="frame__img" src={`/images/photo-${v.id}-960.jpg`} srcSet={srcset(v.id)} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" width={960} height={640} alt={v.alt} loading="lazy" decoding="async" data-source="stand-in" data-subject={o.jeu ?? "servers"} />
+        </div>
+      )}
+      <h3>{o.nom}</h3>
+      <p>{fiche(o)}</p>
+      <p className="offer-card__price">{prix(o.prix_centimes)} <span className="muted t-small">par mois</span></p>
+    </a>
+  );
+}
+
+// tete: the section's head. Given, the cards run as two screens (a .g2 section): the head and the first
+// row of three on the first, the next row on the second, as the kit's starter lays out a card group.
+export function CartesOffres({ offres, tete }: { offres: Offre[]; tete?: React.ReactNode }) {
+  if (!tete) {
+    return <div className="grid offer-cards">{offres.map((o) => <Carte key={o.id} o={o} />)}</div>;
+  }
+  return (
+    <>
+      <div className="group">
+        {tete}
+        <div className="grid offer-cards">{offres.slice(0, 3).map((o) => <Carte key={o.id} o={o} />)}</div>
+      </div>
+      <div className="grid offer-cards">{offres.slice(3).map((o) => <Carte key={o.id} o={o} />)}</div>
+    </>
   );
 }
 

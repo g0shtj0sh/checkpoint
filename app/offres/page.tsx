@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { listerOffres } from "@/lib/offres";
-import { Attente, BaseIndisponible, ListeOffres } from "../_composants";
+import { Attente, BaseIndisponible, CartesOffres, ListeOffres } from "../_composants";
 
 export const metadata: Metadata = { title: "Offres et prix" };
 
@@ -16,12 +16,12 @@ async function Catalogue() {
     return <BaseIndisponible />;
   }
   return (
-    <div className="grid grid--top">
-      <div className="span-6 stack-4" id="jeux">
+    <div className="stack-6">
+      <div className="stack-4" id="jeux">
         <h2>Serveurs de jeux</h2>
-        <ListeOffres offres={offres.filter((o) => o.categorie === "jeu")} />
+        <CartesOffres offres={offres.filter((o) => o.categorie === "jeu")} />
       </div>
-      <div className="span-6 start-7 stack-4" id="vps">
+      <div className="stack-4" id="vps">
         <h2>VPS Linux</h2>
         <ListeOffres offres={offres.filter((o) => o.categorie === "vps")} />
       </div>

@@ -3,7 +3,6 @@
 
 #hero-visual .fit { --fit-max: 520px; }
 
-.offer-card .rows { margin-top: var(--s-4); }
 .offer-card__price { font-family: var(--font-display); font-size: var(--t-h3, 28px); font-weight: 500; }
 
 .offer-detail .rows { max-width: 560px; }
@@ -11,8 +10,10 @@
 /* the photograph beside a list of offers fills its column */
 #jeux .frame--photo, #vps .frame--photo { min-height: 420px; }
 
-/* the lit ground behind the console (html data-ground="sand"): the UI reads against a light ground */
-#hero-visual { background: var(--ground-bg); border-color: transparent; }
+/* six offer cards in two rows of three: one panel height for the group */
+.offer-cards .panel { --p-h: 250px; height: var(--p-h); }
+.offer-cards .panel > .frame__img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 639px) { .offer-cards .panel { --p-h: 180px; } }
 
 /* the close's name set large: room above its capitals in Geist */
 .close__word { line-height: 1; }
