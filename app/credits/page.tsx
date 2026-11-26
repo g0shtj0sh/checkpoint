@@ -9,7 +9,7 @@ export default function Credits() {
         <div className="wrap">
           <div className="section-head">
             <h1 id="credits-h">Crédits photographiques</h1>
-            <p>Les photographies du site viennent de Wikimedia Commons, sous licence libre. Elles montrent des décors proches de ceux des jeux, pas les jeux eux-mêmes.</p>
+            <p>Les visuels des jeux sont les images officielles de leurs éditeurs (pages Steam, minecraft.net, hytale.com, rockstargames.com), utilisées ici dans un projet scolaire, sans but commercial ; ils restent la propriété de leurs ayants droit. Les autres photographies viennent de Wikimedia Commons, sous licence libre.</p>
           </div>
           <ul className="rows">
             <li>

@@ -42,6 +42,14 @@ export function Photo({ id, alt, sizes = "(max-width: 1023px) 100vw, 50vw", prio
   );
 }
 
+export function VisuelJeu({ jeu, sizes = "(max-width: 1023px) 100vw, 50vw", prioritaire = false }: { jeu: Jeu; sizes?: string; prioritaire?: boolean }) {
+  const b = `/images/jeux/${jeu.slug}`;
+  return (
+    <img className="frame__img" src={`${b}-960.jpg`} srcSet={`${b}-480.jpg 480w, ${b}-960.jpg 960w`} sizes={sizes} width={960} height={640} alt={`Visuel officiel de ${jeu.nom}`}
+      {...(prioritaire ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} decoding="async" />
+  );
+}
+
 export const ALT_DECOR: Record<string, string> = {
   f71376820: "Une plaine d'herbes dorées au pied de montagnes enneigées",
   f175754824: "Des nuages du matin au-dessus d'une vallée boisée",
@@ -61,7 +69,7 @@ export function CarteJeu({ jeu }: { jeu: Jeu }) {
   const prix = prixAppel(jeu);
   const contenu = (
     <>
-      <div className="panel panel--top"><Photo id={jeu.photo} alt={ALT_DECOR[jeu.photo] ?? jeu.nom} sizes="(max-width: 639px) 100vw, 25vw" sujet={jeu.nom} /></div>
+      <div className="panel panel--top"><VisuelJeu jeu={jeu} sizes="(max-width: 639px) 100vw, 25vw" /></div>
       <h3>{jeu.nom}</h3>
       <p className="t-small muted">{jeu.bientot ? "Bientôt disponible" : `À partir de ${prixEuros(prix!)} par mois`}</p>
     </>
