@@ -71,10 +71,10 @@
 }
 
 /* ===== v1.1: sections as tall as their content (no forced screen height: no empty ground, no overlap) ===== */
-main > :is(section, .section):not(.hero), footer.closing { height: auto !important; min-height: 0 !important; padding: clamp(56px, 8vw, 112px) 0; }
+main > :is(section, .section):not(.hero), footer.closing { height: auto !important; min-height: 0 !important; padding: clamp(48px, 6vw, 88px) 0; }
 main > :is(section, .section):not(.hero) > :is(.wrap, .container), footer.closing > .wrap { height: auto !important; }
-main > section.hero { min-height: min(820px, calc(100svh - var(--nav-h, 72px))); height: auto !important; padding-block: clamp(40px, 6vw, 72px); display: flex; align-items: center; }
-main > section.hero > .wrap { width: 100%; height: auto; }
+main > section.hero { min-height: min(820px, calc(100svh - var(--nav-h, 72px))); height: auto !important; padding-block: clamp(40px, 6vw, 72px); display: grid; align-content: center; }
+main > section.hero > .wrap { height: auto; }
 @media (max-width: 1023px) { main > section.hero { min-height: 0; } }
 
 /* spec lists: name and value share the row; on a phone the value goes under its name */
@@ -83,7 +83,7 @@ main > section.hero > .wrap { width: 100%; height: auto; }
 @media (max-width: 639px) {
   .rows--spec > li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .rows--spec .rows__value { grid-column: 1; grid-row: auto; text-align: left; }
-  .close__word { font-size: 11.5vw; }
+  footer .close__word, .close__word { font-size: 10.5vw !important; letter-spacing: -0.03em; }
 }
 
 /* hero mosaic: the games' own art, floating gently */
@@ -126,10 +126,10 @@ main > section.hero > .wrap { width: 100%; height: auto; }
 @media (max-width: 767px) { .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } }
 
 /* logos in a row */
-.logos { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
-.logos li { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--t-small); }
-.logos .ico { width: 36px; height: 36px; border-radius: 999px; }
-.logos .ico img { width: 20px; height: 20px; }
+.pastilles { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s-3); align-items: center; padding: 0; margin: 0; list-style: none; }
+.pastilles li { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--t-small); }
+.pastilles .ico { width: 36px; height: 36px; border-radius: 999px; }
+.pastilles .ico img { width: 20px; height: 20px; }
 
 /* a generated illustration in its frame */
 .illu { border-radius: var(--r-card, 14px); overflow: hidden; aspect-ratio: 3 / 2; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8); }

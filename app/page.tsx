@@ -98,7 +98,7 @@ export default function Accueil() {
           <div className="grid">
             {VPS.map((g) => (
               <a key={g.slug} className="card span-4 stack-4 atout" href={`/vps/${g.slug}`}>
-                <span className="logos" style={{ gap: 8 }}>{(g.slug === "windows" ? [["windows", "Windows"]] : g.slug === "pterodactyl" ? [["pterodactyl", "Pterodactyl"], ["debian", "Debian"]] : [["debian", "Debian"], ["ubuntu", "Ubuntu"], ["linux-tux", "Linux"]]).map(([f, n]) => <Logo key={f} fichier={f} nom={n} />)}</span>
+                <span className="pastilles" style={{ gap: 8 }}>{(g.slug === "windows" ? [["windows", "Windows"]] : g.slug === "pterodactyl" ? [["pterodactyl", "Pterodactyl"], ["debian", "Debian"]] : [["debian", "Debian"], ["ubuntu", "Ubuntu"], ["linux-tux", "Linux"]]).map(([f, n]) => <Logo key={f} fichier={f} nom={n} />)}</span>
                 <h3>{g.nom}</h3><p>{g.titre}.</p>
                 <p className="recap__prix">{prixEuros(g.intel[0].prix)} <span className="t-small muted">par mois</span></p>
                 <span className="link">Voir les offres {g.nom}</span>
@@ -117,7 +117,7 @@ export default function Accueil() {
             Chaque serveur Checkpoint envoie ses mesures à Prometheus toutes les quinze secondes. S&apos;il ne répond plus
             pendant une minute, Grafana poste l&apos;alerte sur le Discord de l&apos;équipe, puis <strong>la résolution</strong> quand il revient.
           </p>
-          <ul className="logos"><li><Logo fichier="prometheus" nom="Prometheus" />Prometheus</li><li><Logo fichier="grafana" nom="Grafana" />Grafana</li><li><Logo fichier="discord-icon" nom="Discord" />Discord</li></ul>
+          <ul className="pastilles"><li><Logo fichier="prometheus" nom="Prometheus" />Prometheus</li><li><Logo fichier="grafana" nom="Grafana" />Grafana</li><li><Logo fichier="discord-icon" nom="Discord" />Discord</li></ul>
           <p><a className="link" href="/statut">Voir le statut des services en direct</a></p>
         </div>
       </section>
