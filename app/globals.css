@@ -150,3 +150,10 @@ main > section.hero > .wrap { height: auto; }
 .zones li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
 .zones h3 { font-size: var(--t-body, 17px); margin: 2px 0 4px; }
 .zones p { color: var(--muted); font-size: var(--t-small); }
+
+/* phones and tablets: the hero is a plain column that grows with its visual */
+@media (max-width: 1023px) {
+  main > section.hero > .wrap, main > section.hero .hero-text { display: block; height: auto; }
+  main > section.hero .hero-visual { height: auto; min-height: 0; margin-top: var(--s-6); }
+  main > section.hero .fenetre-console { min-height: 0; }
+}
