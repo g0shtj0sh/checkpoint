@@ -30,9 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <div className="border-b border-bord bg-violet/10 px-4 py-2 text-center text-xs text-doux">
-          Site de démonstration d&apos;un projet BTS SIO SISR : aucune commande, aucun paiement réel.
-        </div>
         <header className="sticky top-0 z-20 border-b border-bord bg-fond/80 backdrop-blur">
           <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <Logo />

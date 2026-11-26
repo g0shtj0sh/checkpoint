@@ -17,6 +17,36 @@ html {
   color-scheme: dark;
 }
 
+/* Firefox : pas de pseudo-éléments ::-webkit-scrollbar, on passe par les propriétés standard.
+   Elles ne sont appliquées qu'aux navigateurs sans ::-webkit-scrollbar, sinon Chrome les
+   préférerait et ignorerait le dégradé ci-dessous. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-accent) var(--color-fond);
+    scrollbar-width: thin;
+  }
+}
+
+/* Barre de défilement aux couleurs du site (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-fond);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--color-accent), var(--color-violet));
+  border: 3px solid var(--color-fond);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+::-webkit-scrollbar-corner {
+  background: var(--color-fond);
+}
+
 body {
   background: var(--color-fond);
   color: var(--color-texte);
