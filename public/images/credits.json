@@ -1,0 +1,19 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f44808038-960.jpg",
+   "files": [
+    "photo-f44808038-500.jpg",
+    "photo-f44808038-960.jpg"
+   ],
+   "id": "f44808038",
+   "alt": "Datacenter Server Racks (22370909788)",
+   "by": "Carl Lender from Sunrise, USA",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

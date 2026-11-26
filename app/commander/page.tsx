@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { listerOffres, prix } from "@/lib/offres";
-import { BaseIndisponible } from "../_composants";
+import { Attente, BaseIndisponible } from "../_composants";
 import { Formulaire } from "./formulaire";
 
 export const metadata: Metadata = { title: "Demander un serveur" };
@@ -24,16 +24,22 @@ async function ChargerFormulaire({ searchParams }: { searchParams: Promise<{ off
 
 export default function PageCommander({ searchParams }: PageProps<"/commander">) {
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Demander un serveur</h1>
-      <p className="mt-3 text-doux">
-        Choisissez une offre et laissez vos coordonnées : votre demande est enregistrée et une référence vous est donnée.
-      </p>
-      <div className="mt-10">
-        <Suspense fallback={<div className="h-[32rem] animate-pulse rounded-2xl border border-bord bg-carte" />}>
-          <ChargerFormulaire searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </div>
+    <main id="top">
+      <section className="section" aria-labelledby="commander-h">
+        <div className="wrap">
+          <div className="grid grid--top">
+            <div className="section-head span-5">
+              <h1 id="commander-h">Demander un serveur</h1>
+              <p>Choisissez l&apos;offre et laissez un nom et une adresse e-mail. La demande reçoit une référence dès l&apos;envoi.</p>
+            </div>
+            <div className="span-6 start-7">
+              <Suspense fallback={<Attente />}>
+                <ChargerFormulaire searchParams={searchParams} />
+              </Suspense>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 export const metadata: Metadata = { title: "Demande enregistrée" };
@@ -8,27 +7,29 @@ async function Reference({ searchParams }: { searchParams: Promise<{ ref?: strin
   const { ref } = await searchParams;
   const reference = typeof ref === "string" && /^CP-[0-9A-F]{8}$/.test(ref) ? ref : null;
   return reference ? (
-    <p className="mt-6 inline-block rounded-xl border border-accent/40 bg-accent/10 px-5 py-3 font-mono text-lg text-accent">
-      {reference}
+    <p className="t-lead">
+      Référence de la demande : <strong>{reference}</strong>
     </p>
   ) : null;
 }
 
 export default function PageConfirmation({ searchParams }: PageProps<"/commander/confirmation">) {
   return (
-    <div className="mx-auto max-w-2xl px-6 py-24 text-center">
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent/15 text-2xl text-accent">✓</div>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Demande enregistrée</h1>
-      <p className="mt-3 text-doux">Votre demande a bien été reçue. Conservez sa référence :</p>
-      <Suspense fallback={<div className="mx-auto mt-6 h-12 w-48 animate-pulse rounded-xl bg-carte" />}>
-        <Reference searchParams={searchParams} />
-      </Suspense>
-      <p className="mt-8 rounded-xl border border-bord bg-carte px-5 py-4 text-sm text-doux">
-        Ceci est une démonstration : aucun serveur n&apos;est créé et aucun paiement n&apos;est demandé.
-      </p>
-      <Link href="/offres" className="mt-8 inline-block text-sm text-accent hover:underline">
-        Retour aux offres
-      </Link>
-    </div>
+    <main id="top">
+      <section className="section" aria-labelledby="ok-h">
+        <div className="wrap">
+          <div className="section-head">
+            <h1 id="ok-h">Demande de serveur enregistrée</h1>
+            <p>La demande est dans la base de Checkpoint. Projet de démonstration : aucun serveur n&apos;est créé et rien n&apos;est facturé.</p>
+            <Suspense fallback={null}>
+              <Reference searchParams={searchParams} />
+            </Suspense>
+            <div className="btn-row">
+              <a className="btn btn--secondary" href="/offres">Comparer les offres</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

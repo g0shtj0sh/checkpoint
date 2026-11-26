@@ -1,60 +1,33 @@
-@import "tailwindcss";
+/* Checkpoint: the kit's system.css carries the design (public/assets, taste-skill 2.5).
+   This file holds only page CSS the kit leaves to the page: sizes inside a visual. */
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-fond: #07090f;
-  --color-carte: #0f1420;
-  --color-bord: #1e2636;
-  --color-texte: #e6e9f2;
-  --color-doux: #8b94a8;
-  --color-accent: #34d399;
-  --color-accent-fonce: #059669;
-  --color-violet: #8b5cf6;
-}
+#hero-visual .fit { --fit-max: 520px; }
 
-html {
-  color-scheme: dark;
-}
+.offer-card .rows { margin-top: var(--s-4); }
+.offer-card__price { font-family: var(--font-display); font-size: var(--t-h3, 28px); font-weight: 500; }
 
-/* Firefox : pas de pseudo-éléments ::-webkit-scrollbar, on passe par les propriétés standard.
-   Elles ne sont appliquées qu'aux navigateurs sans ::-webkit-scrollbar, sinon Chrome les
-   préférerait et ignorerait le dégradé ci-dessous. */
-@supports not selector(::-webkit-scrollbar) {
-  html {
-    scrollbar-color: var(--color-accent) var(--color-fond);
-    scrollbar-width: thin;
-  }
-}
+.offer-detail .rows { max-width: 560px; }
 
-/* Barre de défilement aux couleurs du site (Chrome, Edge, Safari) */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-fond);
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--color-accent), var(--color-violet));
-  border: 3px solid var(--color-fond);
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
-}
-::-webkit-scrollbar-corner {
-  background: var(--color-fond);
-}
+/* the photograph beside a list of offers fills its column */
+#jeux .frame--photo, #vps .frame--photo { min-height: 420px; }
 
-body {
-  background: var(--color-fond);
-  color: var(--color-texte);
-}
+/* the lit ground behind the console (html data-ground="sand"): the UI reads against a light ground */
+#hero-visual { background: var(--ground-bg); border-color: transparent; }
 
-.grille-fond {
-  background-image:
-    linear-gradient(rgba(52, 211, 153, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(52, 211, 153, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* the close's name set large: room above its capitals in Geist */
+.close__word { line-height: 1; }
+
+@media (max-width: 639px) {
+  .closing__cta, .closing__cta .section-head--split { min-width: 0; max-width: 100%; }
+  .closing__cta .section-head--split > * { min-width: 0; max-width: 100%; }
+  .closing__cta .btn { width: 100%; justify-content: center; }
+  /* "Checkpoint" is ten letters: at the kit's 19vw it runs past a phone's width */
+  .close__word { font-size: 13vw; }
+  /* the main action's words are long ("Demander un serveur"): the small button fits the bar at 320 */
+  .nav__actions .btn { padding-inline: 8px; font-size: 12.5px; }
+  .nav__logo { font-size: 15px; }
+}
+/* under 360px the name, the main button and the menu button do not fit one bar: the mark stands for the name */
+@media (max-width: 359px) {
+  .nav .nav__logo { font-size: 0; gap: 0; }
 }

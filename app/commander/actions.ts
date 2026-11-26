@@ -20,10 +20,10 @@ export async function envoyerDemande(_etat: EtatFormulaire, formData: FormData):
 
   // Validation côté serveur : le navigateur peut être contourné, le serveur non.
   const erreurs: EtatFormulaire["erreurs"] = {};
-  if (!valeurs.offre) erreurs.offre = "Choisissez une offre.";
-  if (valeurs.nom.length < 2 || valeurs.nom.length > 80) erreurs.nom = "Indiquez un nom de 2 à 80 caractères.";
-  if (!EMAIL.test(valeurs.email) || valeurs.email.length > 120) erreurs.email = "Indiquez une adresse e-mail valide.";
-  if (valeurs.message.length > 1000) erreurs.message = "1 000 caractères au maximum.";
+  if (!valeurs.offre) erreurs.offre = "Choisissez l'offre que vous voulez dans la liste.";
+  if (valeurs.nom.length < 2 || valeurs.nom.length > 80) erreurs.nom = "Écrivez le nom sous lequel enregistrer la demande, de 2 à 80 caractères.";
+  if (!EMAIL.test(valeurs.email) || valeurs.email.length > 120) erreurs.email = "Écrivez une adresse e-mail avec un @, comme nom@exemple.fr.";
+  if (valeurs.message.length > 1000) erreurs.message = "Raccourcissez le message à 1 000 caractères.";
   if (Object.keys(erreurs).length) return { erreurs, valeurs };
 
   let reference: string;
@@ -38,7 +38,7 @@ export async function envoyerDemande(_etat: EtatFormulaire, formData: FormData):
     });
   } catch (e) {
     console.error("Demande non enregistrée :", e);
-    return { erreurs: { general: "Le service est momentanément indisponible. Réessayez plus tard." }, valeurs };
+    return { erreurs: { general: "La demande n'a pas pu être enregistrée : la base ne répond pas. Réessayez dans quelques minutes." }, valeurs };
   }
   redirect(`/commander/confirmation?ref=${reference}`);
 }
