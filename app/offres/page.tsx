@@ -1,48 +1,6 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { listerOffres } from "@/lib/offres";
-import { Attente, BaseIndisponible, CartesOffres, ListeOffres } from "../_composants";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Offres et prix" };
-
-async function Catalogue() {
-  await connection(); // read on every request, never during the build
-  let offres;
-  try {
-    offres = await listerOffres();
-  } catch (e) {
-    console.error("Catalogue indisponible :", e);
-    return <BaseIndisponible />;
-  }
-  return (
-    <div className="stack-6">
-      <div className="stack-4" id="jeux">
-        <h2>Serveurs de jeux</h2>
-        <CartesOffres offres={offres.filter((o) => o.categorie === "jeu")} />
-      </div>
-      <div className="stack-4" id="vps">
-        <h2>VPS Linux</h2>
-        <ListeOffres offres={offres.filter((o) => o.categorie === "vps")} />
-      </div>
-    </div>
-  );
-}
-
-export default function PageOffres() {
-  return (
-    <main id="top">
-      <section className="section" aria-labelledby="offres-h">
-        <div className="wrap">
-          <div className="section-head">
-            <h1 id="offres-h">Offres et prix</h1>
-            <p>Huit offres facturées au mois, sans engagement de durée. Chaque serveur est supervisé par Prometheus et Grafana.</p>
-          </div>
-          <Suspense fallback={<Attente />}>
-            <Catalogue />
-          </Suspense>
-        </div>
-      </section>
-    </main>
-  );
+// The 0.x catalogue page now lives at /serveur-de-jeux
+export default function AnciennesOffres() {
+  redirect("/serveur-de-jeux");
 }

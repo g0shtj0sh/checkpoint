@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { AVIS, BOTS, DOMAINES, JEUX, REMISES_BOT, VPS, prixAppel } from "./catalogue";
 
 // Connexion à PostgreSQL. L'adresse vient de la variable DATABASE_URL,
 // définie dans Dokploy (onglet Environment) : aucun secret dans le code.
@@ -19,56 +20,68 @@ function getPool(): Pool {
   return globalForDb.pool;
 }
 
-// Offres de démonstration, insérées une seule fois (clé : slug).
-const OFFRES = [
-  ["minecraft-starter", "Minecraft Starter", "jeu", "Minecraft", "Pour une petite bande d'amis : survie, mods légers et sauvegarde quotidienne.", 2, 4, 30, 10, 499, true],
-  ["minecraft-pro", "Minecraft Pro", "jeu", "Minecraft", "Pour une communauté : modpacks lourds, plugins et monde persistant.", 4, 8, 60, 50, 999, true],
-  ["valheim", "Valheim", "jeu", "Valheim", "Un monde viking partagé, sauvegardé et disponible jour et nuit.", 2, 4, 30, 10, 599, false],
-  ["rust", "Rust", "jeu", "Rust", "Serveur de survie compétitif, carte personnalisable et wipes planifiés.", 4, 12, 80, 100, 1499, true],
-  ["palworld", "Palworld", "jeu", "Palworld", "Capture, construction et exploration en coopération.", 4, 16, 60, 32, 1299, false],
-  ["ark", "ARK: Survival Ascended", "jeu", "ARK", "Dinosaures, tribus et grandes cartes : la ressource pour les gros serveurs.", 6, 16, 120, 70, 1899, false],
-  ["vps-essentiel", "VPS Essentiel", "vps", null, "Un serveur Linux à vous pour un bot Discord, un site ou un petit service.", 2, 4, 40, null, 699, false],
-  ["vps-performance", "VPS Performance", "vps", null, "Plus de cœurs et de mémoire pour vos projets exigeants.", 6, 16, 160, null, 2499, false],
-] as const;
-
 async function preparerSchema(pool: Pool): Promise<void> {
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS offres (
-      id            SERIAL PRIMARY KEY,
-      slug          TEXT UNIQUE NOT NULL,
-      nom           TEXT NOT NULL,
-      categorie     TEXT NOT NULL CHECK (categorie IN ('jeu', 'vps')),
-      jeu           TEXT,
-      description   TEXT NOT NULL,
-      cpu           INTEGER NOT NULL,
-      ram_go        INTEGER NOT NULL,
-      stockage_go   INTEGER NOT NULL,
-      joueurs       INTEGER,
-      prix_centimes INTEGER NOT NULL,
-      mis_en_avant  BOOLEAN NOT NULL DEFAULT FALSE,
-      actif         BOOLEAN NOT NULL DEFAULT TRUE
+    CREATE TABLE IF NOT EXISTS produits (
+      slug        TEXT PRIMARY KEY,
+      categorie   TEXT NOT NULL CHECK (categorie IN ('jeu', 'vps', 'bot', 'domaine')),
+      nom         TEXT NOT NULL,
+      prix_appel  INTEGER,
+      bientot     BOOLEAN NOT NULL DEFAULT FALSE,
+      ordre       INTEGER NOT NULL,
+      donnees     JSONB NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS avis (
+      id      SERIAL PRIMARY KEY,
+      auteur  TEXT NOT NULL,
+      jeu     TEXT,
+      note    INTEGER NOT NULL CHECK (note BETWEEN 1 AND 5),
+      texte   TEXT NOT NULL,
+      publie  DATE NOT NULL,
+      UNIQUE (auteur, publie)
+    );
+    -- table of version 0.2: kept for the requests already recorded
+    CREATE TABLE IF NOT EXISTS offres (id SERIAL PRIMARY KEY, slug TEXT UNIQUE NOT NULL);
     CREATE TABLE IF NOT EXISTS demandes (
       id         SERIAL PRIMARY KEY,
       reference  TEXT UNIQUE NOT NULL,
-      offre_id   INTEGER NOT NULL REFERENCES offres(id),
+      offre_id   INTEGER REFERENCES offres(id),
       nom        TEXT NOT NULL,
       email      TEXT NOT NULL,
       message    TEXT,
       cree_le    TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    ALTER TABLE demandes ALTER COLUMN offre_id DROP NOT NULL;
+    ALTER TABLE demandes ADD COLUMN IF NOT EXISTS produit TEXT;
+    ALTER TABLE demandes ADD COLUMN IF NOT EXISTS configuration JSONB;
+    ALTER TABLE demandes ADD COLUMN IF NOT EXISTS total_mensuel INTEGER;
   `);
-  for (const o of OFFRES) {
+
+  // the catalogue: inserted, then kept in step with lib/catalogue.ts at every start
+  const lignes: [string, string, string, number | null, boolean, unknown][] = [
+    ...JEUX.map((j) => [j.slug, "jeu", j.nom, prixAppel(j), !!j.bientot, j] as [string, string, string, number | null, boolean, unknown]),
+    ...VPS.map((v) => [`vps-${v.slug}`, "vps", v.nom, Math.min(...v.intel.map((p) => p.prix)), false, v] as [string, string, string, number | null, boolean, unknown]),
+    ["bot-discord", "bot", "Bot Discord", BOTS[0].prix, false, { formules: BOTS, remises: REMISES_BOT }],
+    ["nom-de-domaine", "domaine", "Nom de domaine", Math.min(...DOMAINES.map((d) => d[1])), false, { extensions: DOMAINES }],
+  ];
+  for (const [i, [slug, categorie, nom, prix, bientot, donnees]] of lignes.entries()) {
     await pool.query(
-      `INSERT INTO offres (slug, nom, categorie, jeu, description, cpu, ram_go, stockage_go, joueurs, prix_centimes, mis_en_avant)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-       ON CONFLICT (slug) DO NOTHING`,
-      [...o],
+      `INSERT INTO produits (slug, categorie, nom, prix_appel, bientot, ordre, donnees)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (slug) DO UPDATE SET categorie = EXCLUDED.categorie, nom = EXCLUDED.nom,
+         prix_appel = EXCLUDED.prix_appel, bientot = EXCLUDED.bientot, ordre = EXCLUDED.ordre, donnees = EXCLUDED.donnees`,
+      [slug, categorie, nom, prix, bientot, i, JSON.stringify(donnees)],
+    );
+  }
+  for (const a of AVIS) {
+    await pool.query(
+      "INSERT INTO avis (auteur, jeu, note, texte, publie) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (auteur, publie) DO NOTHING",
+      [a.auteur, a.jeu, a.note, a.texte, a.date],
     );
   }
 }
 
-// Renvoie une connexion prête : tables créées et offres chargées au premier appel.
+// Renvoie une connexion prête : tables créées et catalogue chargé au premier appel.
 export async function db(): Promise<Pool> {
   const pool = getPool();
   globalForDb.schemaPret ??= preparerSchema(pool).catch((e) => {

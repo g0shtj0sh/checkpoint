@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import pkg from "../package.json";
+import { JEUX, VPS, prixAppel, prixEuros } from "@/lib/catalogue";
 import "./globals.css";
 import { Kit } from "./kit";
 
 export const metadata: Metadata = {
-  title: { default: "Checkpoint : serveurs de jeux et VPS à partir de 4,99 € par mois", template: "%s · Checkpoint" },
+  title: { default: "Checkpoint : hébergeur de serveurs de jeux et de VPS", template: "%s · Checkpoint" },
   description:
-    "Hébergement de serveurs Minecraft, Rust, Valheim, Palworld et ARK, et de VPS Linux. Huit offres de 2 à 6 vCPU, supervisées par Prometheus et Grafana.",
+    "Serveurs Minecraft, FiveM, Rust, Palworld, ARK et 12 autres jeux, VPS Linux, Windows et Pterodactyl, bots Discord et noms de domaine, à partir de 2,99 € par mois.",
   openGraph: {
     type: "website",
     title: "Checkpoint : serveurs de jeux et VPS",
-    description: "Huit offres de 2 à 6 vCPU, à partir de 4,99 € par mois.",
+    description: "17 jeux, 3 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
   },
   icons: { icon: "/favicon.svg" },
   other: { "site-kind": "software", "page-type": "software" },
@@ -37,6 +38,11 @@ const ARROW = (
     <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
   </svg>
 );
+
+const CHEV = (
+  <svg className="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const DISPO = JEUX.filter((j) => !j.bientot);
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -73,12 +79,58 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <a className="skip-link" href="#top">Aller au contenu</a>
             <a className="nav__logo" href="/"><span className="mark" data-mark="arc" aria-hidden="true"></span>Checkpoint</a>
             <nav className="nav__links" aria-label="Principal">
-              <div className="nav__item"><a className="nav__link" href="/#jeux">Serveurs de jeux</a></div>
-              <div className="nav__item"><a className="nav__link" href="/#vps">VPS</a></div>
-              <div className="nav__item"><a className="nav__link" href="/#supervision">Supervision</a></div>
+              <div className="nav__item">
+                <a className="nav__link" href="/serveur-de-jeux">Serveurs de jeux {CHEV}</a>
+                <div className="nav__menu">
+                  <div className="wrap grid">
+                    {[0, 1, 2, 3].map((c) => (
+                      <div key={c} className="menu-col span-3">
+                        <p className="t-label">{c === 0 ? "17 jeux" : "\u00a0"}</p>
+                        {DISPO.slice(c * 5, c * 5 + 5).map((j) => (
+                          <a key={j.slug} href={"/jeux/" + j.slug}>{j.nom}<span>à partir de {prixEuros(prixAppel(j)!)}</span></a>
+                        ))}
+                        {c === 3 && <a href="/serveur-de-jeux">Tous les jeux<span>et les 2 jeux à venir</span></a>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="nav__item">
+                <a className="nav__link" href="/vps">VPS {CHEV}</a>
+                <div className="nav__menu"><div className="wrap grid">
+                  <div className="menu-col span-4">
+                    <p className="t-label">Serveurs virtuels</p>
+                    {VPS.map((v) => <a key={v.slug} href={"/vps/" + v.slug}>{v.nom}<span>à partir de {prixEuros(v.intel[0].prix)}, {v.acces}</span></a>)}
+                    <a href="/vps">Comparer les 3 VPS<span>accès, usages et prix côte à côte</span></a>
+                  </div>
+                </div></div>
+              </div>
+              <div className="nav__item">
+                <a className="nav__link" href="/bot-discord">Cloud {CHEV}</a>
+                <div className="nav__menu"><div className="wrap grid">
+                  <div className="menu-col span-4">
+                    <p className="t-label">Services</p>
+                    <a href="/bot-discord">Bot Discord<span>à partir de 1,99 € par mois</span></a>
+                    <a href="/nom-de-domaine">Nom de domaine<span>à partir de 14,99 € par an</span></a>
+                  </div>
+                </div></div>
+              </div>
+              <div className="nav__item">
+                <a className="nav__link" href="/a-propos">Entreprise {CHEV}</a>
+                <div className="nav__menu"><div className="wrap grid">
+                  <div className="menu-col span-4">
+                    <p className="t-label">Checkpoint</p>
+                    <a href="/a-propos">À propos<span>JCorp et son infrastructure</span></a>
+                    <a href="/statut">Statut des services<span>l&apos;état réel, en direct</span></a>
+                    <a href="/blog">Blog<span>guides d&apos;hébergement</span></a>
+                    <a href="/lexique">Lexique<span>les mots des serveurs</span></a>
+                    <a href="/partenaires">Nos outils<span>les logiciels derrière le site</span></a>
+                  </div>
+                </div></div>
+              </div>
             </nav>
             <div className="nav__actions">
-              <a className="btn btn--primary" href="/commander">Demander un serveur</a>
+              <a className="btn btn--primary" href="/serveur-de-jeux">Choisir un serveur</a>
             </div>
             <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
@@ -93,25 +145,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="closing__cta close--word">
               <div className="section-head--split">
                 <div>
-                  <h2 id="close-h">Demander un serveur</h2>
-                  <p className="t-lead">Choisissez une offre et laissez vos coordonnées : la demande reçoit une référence tout de suite.</p>
+                  <h2 id="close-h">Prêt à lancer votre serveur</h2>
+                  <p className="t-lead">Livré en 60 secondes, sans engagement, à partir de 2,99 € par mois.</p>
                 </div>
-                <a className="btn btn--primary" href="/commander">Demander un serveur{ARROW}</a>
+                <a className="btn btn--primary" href="/serveur-de-jeux">Choisir un serveur{ARROW}</a>
               </div>
               <p className="close__word" aria-hidden="true">Checkpoint</p>
             </div>
             <div className="closing__links">
               <div className="grid">
-                <div className="span-6 stack-4">
+                <div className="span-4 stack-4">
                   <a className="nav__logo" href="/"><span className="mark" data-mark="arc" aria-hidden="true"></span>Checkpoint</a>
-                  <p className="footer__lede">Hébergement de serveurs de jeux et de VPS, une marque de JCorp.</p>
+                  <p className="footer__lede">Serveurs de jeux et VPS sur Ryzen 9, anti-DDoS inclus et support 7 jours sur 7. Une marque de JCorp.</p>
                 </div>
-                <div className="span-3 footer__col"><h3>Offres</h3><ul><li><a href="/offres#jeux">Serveurs de jeux</a></li><li><a href="/offres#vps">VPS</a></li></ul></div>
-                <div className="span-3 footer__col"><h3>Service</h3><ul><li><a href="/#supervision">Supervision</a></li><li><a href="/commander">Demande</a></li></ul></div>
+                <div className="span-2 footer__col"><h3>Jeux</h3><ul>{DISPO.slice(0, 6).map((j) => <li key={j.slug}><a href={"/jeux/" + j.slug}>{j.nom}</a></li>)}<li><a href="/serveur-de-jeux">Tous les jeux</a></li></ul></div>
+                <div className="span-2 footer__col"><h3>VPS et cloud</h3><ul>{VPS.map((v) => <li key={v.slug}><a href={"/vps/" + v.slug}>{v.nom}</a></li>)}<li><a href="/bot-discord">Bot Discord</a></li><li><a href="/nom-de-domaine">Nom de domaine</a></li></ul></div>
+                <div className="span-2 footer__col"><h3>Entreprise</h3><ul><li><a href="/a-propos">À propos</a></li><li><a href="/statut">Statut</a></li><li><a href="/blog">Blog</a></li><li><a href="/lexique">Lexique</a></li><li><a href="/partenaires">Nos outils</a></li></ul></div>
+                <div className="span-2 footer__col"><h3>Légal</h3><ul><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/credits">Crédits</a></li></ul></div>
               </div>
               <div className="footer__legal">
                 <span>&copy; 2026 JCorp · version {pkg.version} · projet de démonstration, aucun paiement</span>
-                <a className="credits" href="/credits">Photographies via Wikimedia Commons</a>
+                <span>Carte bancaire, Apple Pay et Google Pay (démonstration)</span>
               </div>
             </div>
           </div>

@@ -100,6 +100,76 @@
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
    "page": "https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg",
    "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f123085284-960.jpg",
+   "files": [
+    "photo-f123085284-500.jpg",
+    "photo-f123085284-960.jpg"
+   ],
+   "id": "f123085284",
+   "alt": "Cannon on the ramparts and the Lower Town at night, Quebec City",
+   "by": "Wilfredor",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Cannon_on_the_ramparts_and_the_Lower_Town_at_night,_Quebec_City.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f149816871-500.jpg",
+   "files": [
+    "photo-f149816871-500.jpg"
+   ],
+   "id": "f149816871",
+   "alt": "Atlanta City Night Lights And Traffic - December 2015 (42348114472)",
+   "by": "formulanone",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Atlanta_City_Night_Lights_And_Traffic_-_December_2015_(42348114472).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f109563128.jpg",
+   "files": [
+    "photo-f109563128-500.jpg",
+    "photo-f109563128-960.jpg",
+    "photo-f109563128.jpg"
+   ],
+   "id": "f109563128",
+   "alt": "Valley of the Tombs 2, Syrian Desert, Palmyra, Syria",
+   "by": "Vyacheslav Argenberg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Valley_of_the_Tombs_2,_Syrian_Desert,_Palmyra,_Syria.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f159182147-960.jpg",
+   "files": [
+    "photo-f159182147-500.jpg",
+    "photo-f159182147-960.jpg"
+   ],
+   "id": "f159182147",
+   "alt": "Sonoran Desert National Monument (26095682523)",
+   "by": "BLMArizona",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Sonoran_Desert_National_Monument_(26095682523).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f22514075-960.jpg",
+   "files": [
+    "photo-f22514075-500.jpg",
+    "photo-f22514075-960.jpg"
+   ],
+   "id": "f22514075",
+   "alt": "Профилированные листы без полимерного покрытия",
+   "by": "Mmanokhin",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%BE%D1%84%D0%B8%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%BB%D0%B8%D1%81%D1%82%D1%8B_%D0%B1%D0%B5%D0%B7_%D0%BF%D0%BE%D0%BB%D0%B8%D0%BC%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%BF%D0%BE%D0%BA%D1%80%D1%8B%D1%82%D0%B8%D1%8F.JPG",
+   "source": "Wikimedia Commons"
   }
  ]
 }
