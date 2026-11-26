@@ -36,7 +36,7 @@ export default function PageDomaine() {
             <p>Réservez le nom de votre serveur ou de votre communauté, et reliez-le à votre serveur de jeu ou à votre VPS depuis la zone DNS.</p>
             <NoteClients />
           </div>
-          <div className="span-5 start-8"><RechercheDomaine /><p className="t-small muted">Démonstration : aucun registre n&apos;est interrogé.</p></div>
+          <div className="span-5 start-8 stack-5"><div className="illu"><img src="/images/illu/domaine.jpg" alt="Un globe ambré traversé de liaisons lumineuses" width={1200} height={800} fetchPriority="high" /></div><RechercheDomaine /><p className="t-small muted">Démonstration : aucun registre n&apos;est interrogé.</p></div>
         </div>
       </section>
 

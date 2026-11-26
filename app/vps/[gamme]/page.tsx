@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { VPS, prixEuros, type GammeVps } from "@/lib/catalogue";
 import { trouverVps } from "@/lib/offres";
 import { ConfigurateurVps } from "../../_client";
-import { AvisClients, Faq, Fiche, Fleche, NoteClients, Photo } from "../../_ui";
+import { AvisClients, Faq, Fiche, Fleche, NoteClients } from "../../_ui";
 
 export async function generateMetadata({ params }: PageProps<"/vps/[gamme]">): Promise<Metadata> {
   const { gamme } = await params;
@@ -61,7 +61,7 @@ async function ContenuVps({ params }: { params: Promise<{ gamme: string }> }) {
             <div className="btn-row"><a className="btn btn--primary" href="#offres">Choisir mon VPS<Fleche /></a><a className="btn btn--secondary" href="/vps">Comparer les 3 VPS</a></div>
             <NoteClients />
           </div>
-          <div className="hero-visual frame frame--photo span-6 start-7"><Photo id="f44808038" alt="Deux rangées de baies de serveurs dans une salle machine" prioritaire sujet="servers" /></div>
+          <div className="span-6 start-7"><div className="illu"><img src="/images/illu/datacenter.jpg" alt="Une salle de serveurs éclairée de lumière ambrée" width={1200} height={800} fetchPriority="high" /></div></div>
         </div></div>
       </section>
 

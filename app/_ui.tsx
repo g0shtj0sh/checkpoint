@@ -176,11 +176,11 @@ export function FenetreConsole(props: Parameters<typeof Console>[0] & { seed?: n
 
 // The panel shown as its four areas: what the customer manages, in the customer's words
 export function PanelDemo() {
-  const zones: [string, string][] = [
-    ["Console en direct", "Démarrez, arrêtez et tapez vos commandes, avec le journal du serveur qui défile."],
-    ["Fichiers", "Éditeur en ligne et accès SFTP pour les configurations, les mondes et les plugins."],
-    ["Mods et plugins", "Recherche dans CurseForge, Modrinth ou le Workshop et installation en un clic."],
-    ["Sauvegardes", "Sauvegarde à la demande ou chaque nuit, restauration en un clic vers n'importe quel point."],
+  const zones: [string, string, string][] = [
+    ["terminal", "Console en direct", "Démarrez, arrêtez et tapez vos commandes, avec le journal du serveur qui défile."],
+    ["dossier", "Fichiers", "Éditeur en ligne et accès SFTP pour les configurations, les mondes et les plugins."],
+    ["paquet", "Mods et plugins", "Recherche dans CurseForge, Modrinth ou le Workshop et installation en un clic."],
+    ["sauvegarde", "Sauvegardes", "Sauvegarde à la demande ou chaque nuit, restauration en un clic vers n'importe quel point."],
   ];
   return (
     <div className="grid grid--top">
@@ -189,9 +189,48 @@ export function PanelDemo() {
           <h2>Le panel Checkpoint pour piloter votre serveur</h2>
           <p>Tout se règle depuis le navigateur, du premier démarrage aux sauvegardes.</p>
         </div>
-        <Fiche lignes={zones} />
+        <ul className="zones">{zones.map(([ic, t, p]) => <li key={t}><Icone nom={ic} /><div><h3>{t}</h3><p>{p}</p></div></li>)}</ul>
       </div>
       <div className="span-6 start-7"><FenetreConsole titre="panel" cmd="redemarrer" effet={false} /></div>
+    </div>
+  );
+}
+
+// Line icons (Lucide, ISC) for the site's own features, drawn in the accent
+const TRACES: Record<string, string> = {
+  cpu: "M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6v6H9z",
+  bouclier: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4",
+  panel: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9h18M9 21V9",
+  support: "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3",
+  prix: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42zM7.5 7.5h.01",
+  eclair: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
+  terminal: "M4 17l6-6-6-6M12 19h8",
+  dossier: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z",
+  paquet: "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.3 7l8.7 5 8.7-5",
+  sauvegarde: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2",
+  activite: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",
+  globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",
+};
+
+export function Icone({ nom }: { nom: keyof typeof TRACES | string }) {
+  return <span className="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={TRACES[nom] ?? TRACES.eclair} /></svg></span>;
+}
+
+// A real product logo in its own colours (public/icons, SVG Logos CC0 / Simple Icons CC0)
+export function Logo({ fichier, nom }: { fichier: string; nom: string }) {
+  return <span className="ico ico--logo"><img src={`/icons/${fichier}.svg`} alt={nom} width={26} height={26} /></span>;
+}
+
+// The hero mosaic: six games' official art, each a link to its page
+export function Mosaique({ jeux }: { jeux: Jeu[] }) {
+  return (
+    <div className="mosaique">
+      {jeux.slice(0, 6).map((j, i) => (
+        <a key={j.slug} href={`/jeux/${j.slug}`} style={{ ["--i" as string]: i }}>
+          <img src={`/images/jeux/${j.slug}-480.jpg`} alt={`Serveur ${j.nom}`} width={480} height={320} {...(i < 3 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} />
+          <span>{j.nom}</span>
+        </a>
+      ))}
     </div>
   );
 }

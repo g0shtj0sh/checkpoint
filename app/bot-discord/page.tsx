@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { lireBot, type Bot } from "@/lib/offres";
 import { FormulesBot } from "../_client";
-import { AvisClients, Faq, Fiche, Fleche, FenetreConsole, NoteClients } from "../_ui";
+import { AvisClients, Faq, Fleche, FenetreConsole, Logo, NoteClients } from "../_ui";
 
 export const metadata: Metadata = { title: "Hébergement de bot Discord à partir de 1,99 € par mois" };
 
@@ -25,13 +25,13 @@ export default function PageBot() {
       <section className="hero hero--split" data-enter aria-labelledby="hero-h">
         <div className="wrap"><div className="hero-text grid hero-split">
           <div className="hero-copy span-5">
-            <p className="hero-notice">Bot Discord en ligne 24 heures sur 24</p>
+            <p className="hero-notice" style={{ display: "flex", alignItems: "center", gap: 10 }}><Logo fichier="discord-icon" nom="Discord" />Bot Discord en ligne 24 heures sur 24</p>
             <h1 id="hero-h">Hébergement de bot Discord à partir de 1,99 € par mois</h1>
             <p className="t-lead">Votre bot NodeJS, Python, Java ou Go tourne jour et nuit sur Ryzen 9 7950X3D, avec ses bases MySQL, sans laisser votre PC allumé.</p>
             <div className="btn-row"><a className="btn btn--primary" href="#formules">Choisir ma formule<Fleche /></a></div>
             <NoteClients />
           </div>
-          <div className="hero-visual span-6 start-7"><FenetreConsole titre="mon-bot" cmd="npm start" ram="10 Go" joueurs="312 serveurs" /></div>
+          <div className="hero-visual span-6 start-7"><FenetreConsole titre="mon-bot" cmd="npm start" ram="10 Go" joueurs="312 serveurs" effet={false} /></div>
         </div></div>
       </section>
 
@@ -45,7 +45,7 @@ export default function PageBot() {
       <section className="section" aria-labelledby="lang-h">
         <div className="wrap grid grid--top">
           <div className="span-5 section-head"><h2 id="lang-h">Langages et librairies compatibles</h2><p>Le bon environnement est installé selon le langage choisi à la commande.</p></div>
-          <div className="span-6 start-7"><Fiche lignes={[["NodeJS", "discord.js, Eris"], ["Python", "discord.py, nextcord"], ["Java", "JDA, Javacord"], ["Go", "DiscordGo"]]} /></div>
+          <ul className="span-6 start-7 zones">{[["nodejs-icon", "NodeJS", "discord.js, Eris"], ["python", "Python", "discord.py, nextcord"], ["java", "Java", "JDA, Javacord"], ["go", "Go", "DiscordGo"], ["mysql", "MySQL", "Bases incluses dans chaque formule"]].map(([f, n, l]) => <li key={n}><Logo fichier={f} nom={n} /><div><h3>{n}</h3><p>{l}</p></div></li>)}</ul>
         </div>
       </section>
 

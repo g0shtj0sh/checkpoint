@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { VPS, prixEuros, type Jeu } from "@/lib/catalogue";
+import { JEUX, VPS, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
-import { AvisClients, CarteJeu, Fiche, Fleche, FenetreConsole, NoteClients, PanelDemo } from "./_ui";
+import { AvisClients, CarteJeu, Fiche, Fleche, Icone, Logo, Mosaique, NoteClients, PanelDemo } from "./_ui";
 
 async function GrilleJeux() {
   await connection(); // the database is read at request time, never during the build
@@ -16,13 +16,13 @@ async function GrilleJeux() {
   return <div className="grid">{jeux.map((j) => <CarteJeu key={j.slug} jeu={j} />)}</div>;
 }
 
-const ATOUTS: [string, string][] = [
-  ["Des processeurs à 5,7 GHz", "AMD Ryzen 9 7950X3D, mémoire DDR5 ECC dédiée et disques NVMe sur chaque serveur de jeu."],
-  ["Anti-DDoS inclus", "Le trafic d'attaque est filtré en permanence, avant d'atteindre votre serveur, sans option à payer."],
-  ["Un panel pensé pour les joueurs", "Console, fichiers, mods et sauvegardes depuis le navigateur, sans ligne de commande."],
-  ["Support 7 jours sur 7", "Une équipe francophone sur Discord pour installer un mod ou démêler une configuration."],
-  ["À partir de 2,99 € par mois", "Des offres au mois, sans engagement, avec jusqu'à 22 % de remise sur un an."],
-  ["Livraison en 60 secondes", "Le serveur démarre dans la minute qui suit la demande, le jeu déjà installé."],
+const ATOUTS: [string, string, string][] = [
+  ["cpu", "Des processeurs à 5,7 GHz", "AMD Ryzen 9 7950X3D, mémoire DDR5 ECC dédiée et disques NVMe sur chaque serveur de jeu."],
+  ["bouclier", "Anti-DDoS inclus", "Le trafic d'attaque est filtré en permanence, avant d'atteindre votre serveur, sans option à payer."],
+  ["panel", "Un panel pensé pour les joueurs", "Console, fichiers, mods et sauvegardes depuis le navigateur, sans ligne de commande."],
+  ["support", "Support 7 jours sur 7", "Une équipe francophone sur Discord pour installer un mod ou démêler une configuration."],
+  ["prix", "À partir de 2,99 € par mois", "Des offres au mois, sans engagement, avec jusqu'à 22 % de remise sur un an."],
+  ["eclair", "Livraison en 60 secondes", "Le serveur démarre dans la minute qui suit la demande, le jeu déjà installé."],
 ];
 
 export default function Accueil() {
@@ -41,7 +41,7 @@ export default function Accueil() {
               </div>
               <NoteClients />
             </div>
-            <div className="hero-visual span-6 start-7" id="hero-visual"><FenetreConsole titre="minecraft" /></div>
+            <div className="span-6 start-7"><Mosaique jeux={JEUX.filter((j) => !j.bientot && ["minecraft", "fivem", "rust", "palworld", "valheim", "ark-survival-ascended"].includes(j.slug))} /></div>
           </div>
         </div>
       </section>
@@ -50,7 +50,18 @@ export default function Accueil() {
         <div className="wrap stack-6">
           <div className="section-head"><h2 id="pourquoi-h">Pourquoi héberger son serveur chez Checkpoint</h2></div>
           <div className="grid">
-            {ATOUTS.map(([t, p]) => <article key={t} className="card span-4"><h3>{t}</h3><p>{p}</p></article>)}
+            {ATOUTS.map(([ic, t, p]) => <article key={t} className="card span-4 atout"><Icone nom={ic} /><h3>{t}</h3><p>{p}</p></article>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-label="Checkpoint en chiffres">
+        <div className="wrap">
+          <div className="chiffres">
+            <div><b>17</b><span>jeux prêts à installer</span></div>
+            <div><b>60 s</b><span>pour livrer un serveur</span></div>
+            <div><b>5,7 GHz</b><span>par cœur, Ryzen 9 7950X3D</span></div>
+            <div><b>7 j/7</b><span>support en français</span></div>
           </div>
         </div>
       </section>
@@ -63,12 +74,14 @@ export default function Accueil() {
             <h2 id="ddos-h">Une protection anti-DDoS sur deux couches</h2>
             <p>Un filtrage XDP et eBPF au plus près de la carte réseau, puis un pare-feu nftables réglé pour chaque jeu.</p>
           </div>
-          <div className="span-6 start-7"><Fiche lignes={[
-            ["Mitigation", "Permanente, sans délai de déclenchement"],
-            ["Pare-feu", "Configurable depuis le panel"],
-            ["Modèles", "Règles prêtes pour chaque jeu"],
-            ["Supervision", "Trafic suivi en temps réel par Prometheus"],
-          ]} /></div>
+          <div className="span-6 start-7 stack-6">
+            <div className="illu"><img src="/images/illu/anti-ddos.jpg" alt="Un bouclier ambré dévie des flux de données devant une baie de serveurs" width={1200} height={800} loading="lazy" /></div>
+            <Fiche lignes={[
+              ["Mitigation", "Permanente, sans délai de déclenchement"],
+              ["Pare-feu", "Configurable depuis le panel"],
+              ["Modèles", "Règles prêtes pour chaque jeu"],
+            ]} />
+          </div>
         </div>
       </section>
 
@@ -84,7 +97,8 @@ export default function Accueil() {
           <div className="section-head"><h2 id="vps-h">Trois VPS à partir de 5,99 € par mois</h2><p>Linux, Windows ou Pterodactyl, en ressources dédiées et livrés en 60 secondes.</p></div>
           <div className="grid">
             {VPS.map((g) => (
-              <a key={g.slug} className="card span-4 stack-4" href={`/vps/${g.slug}`}>
+              <a key={g.slug} className="card span-4 stack-4 atout" href={`/vps/${g.slug}`}>
+                <span className="logos" style={{ gap: 8 }}>{(g.slug === "windows" ? [["windows", "Windows"]] : g.slug === "pterodactyl" ? [["pterodactyl", "Pterodactyl"], ["debian", "Debian"]] : [["debian", "Debian"], ["ubuntu", "Ubuntu"], ["linux-tux", "Linux"]]).map(([f, n]) => <Logo key={f} fichier={f} nom={n} />)}</span>
                 <h3>{g.nom}</h3><p>{g.titre}.</p>
                 <p className="recap__prix">{prixEuros(g.intel[0].prix)} <span className="t-small muted">par mois</span></p>
                 <span className="link">Voir les offres {g.nom}</span>
@@ -103,6 +117,7 @@ export default function Accueil() {
             Chaque serveur Checkpoint envoie ses mesures à Prometheus toutes les quinze secondes. S&apos;il ne répond plus
             pendant une minute, Grafana poste l&apos;alerte sur le Discord de l&apos;équipe, puis <strong>la résolution</strong> quand il revient.
           </p>
+          <ul className="logos"><li><Logo fichier="prometheus" nom="Prometheus" />Prometheus</li><li><Logo fichier="grafana" nom="Grafana" />Grafana</li><li><Logo fichier="discord-icon" nom="Discord" />Discord</li></ul>
           <p><a className="link" href="/statut">Voir le statut des services en direct</a></p>
         </div>
       </section>
