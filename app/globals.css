@@ -537,3 +537,7 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
 .moyen:hover { border-color: color-mix(in oklab, var(--accent) 50%, transparent); }
 .moyen:has(input:checked) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, transparent); }
 .moyen input { accent-color: var(--accent); width: 18px; height: 18px; }
+
+/* the customer area button carries a small person icon */
+.btn--client { display: inline-flex; align-items: center; gap: 8px; }
+.btn--client svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
