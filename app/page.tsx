@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { JEUX, VPS, prixEuros, type Jeu } from "@/lib/catalogue";
+import { VPS, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
-import { AvisClients, CarteJeu, Fiche, Fleche, Icone, Logo, Mosaique, NoteClients, PanelDemo } from "./_ui";
+import { AvisClients, CarteJeu, Fiche, Fleche, HeroCollage, Icone, Logo, NoteClients, PanelDemo } from "./_ui";
 
 async function GrilleJeux() {
   await connection(); // the database is read at request time, never during the build
@@ -28,20 +28,23 @@ const ATOUTS: [string, string, string][] = [
 export default function Accueil() {
   return (
     <main id="top">
-      <section className="hero hero--split" data-enter aria-labelledby="hero-h">
+      <section className="hero hero-nexus" data-enter aria-labelledby="hero-h">
+        <div className="hn-fond" aria-hidden="true">
+          <div className="hn-grille" />
+          <div className="hn-blob hn-blob--1" /><div className="hn-blob hn-blob--2" /><div className="hn-blob hn-blob--3" />
+          <HeroCollage />
+          <div className="hn-voile" />
+        </div>
         <div className="wrap">
-          <div className="hero-text grid hero-split">
-            <div className="hero-copy span-5">
-              <p className="hero-notice">17 jeux, livrés en moins d&apos;une minute</p>
-              <h1 id="hero-h">Hébergeur de serveurs de jeux et de VPS</h1>
-              <p className="t-lead">Minecraft, FiveM, Rust, Palworld ou ARK sur Ryzen 9 à 5,7 GHz, avec l&apos;anti-DDoS et le panel inclus, à partir de 2,99 € par mois.</p>
-              <div className="btn-row">
-                <a className="btn btn--primary" href="/serveur-de-jeux">Voir les 17 jeux<Fleche /></a>
-                <a className="btn btn--secondary" href="/vps">Comparer les VPS</a>
-              </div>
-              <NoteClients />
+          <div className="hn-texte">
+            <p className="hn-badge"><span className="hn-point" />17 jeux en ligne<span className="hn-sep" />4,6/5 sur 412 avis</p>
+            <h1 id="hero-h">Serveurs de jeux et VPS <em>livrés en 60 secondes</em></h1>
+            <p className="t-lead">Minecraft, FiveM, Rust, Palworld ou ARK sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
+            <div className="btn-row">
+              <a className="btn btn--primary" href="/serveur-de-jeux">Voir les 17 jeux<Fleche /></a>
+              <a className="btn btn--secondary" href="/vps">Découvrir les VPS</a>
             </div>
-            <div className="span-6 start-7"><Mosaique jeux={JEUX.filter((j) => !j.bientot && ["minecraft", "fivem", "rust", "palworld", "valheim", "ark-survival-ascended"].includes(j.slug))} /></div>
+            <NoteClients />
           </div>
         </div>
       </section>

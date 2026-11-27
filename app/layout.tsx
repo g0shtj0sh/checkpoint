@@ -3,6 +3,7 @@ import pkg from "../package.json";
 import { JEUX, VPS, prixAppel, prixEuros } from "@/lib/catalogue";
 import "./globals.css";
 import { Kit } from "./kit";
+import { FondVivant } from "./_vivant";
 
 export const metadata: Metadata = {
   title: { default: "Checkpoint : hébergeur de serveurs de jeux et de VPS", template: "%s · Checkpoint" },
@@ -17,19 +18,19 @@ export const metadata: Metadata = {
   other: { "site-kind": "software", "page-type": "software" },
 };
 
-export const viewport: Viewport = { themeColor: "#2b2216" };
+export const viewport: Viewport = { themeColor: "#0d0a07" };
 
 const PALETTE = `:root {
-  --p-bg: #2b2216; --p-surface: #382d1e; --p-ink: #e4e2da; --p-muted: #a39a8b;
-  --p-accent: #bda38b; --p-accent-ink: #2b2216; --p-action: #bda38b; --p-action-ink: #2b2216;
-  --p-inv-bg: #bda38b; --p-inv-surface: #af9781; --p-inv-ink: #111111; --p-inv-muted: #36312c;
-  --p-inv-accent: #111111; --p-inv-accent-ink: #bda38b; --p-inv-action: #111111; --p-inv-action-ink: #bda38b;
-  --font-display: "Geist", system-ui, sans-serif;
+  --p-bg: #0d0a07; --p-surface: #1a140e; --p-ink: #f5eee4; --p-muted: #ab9c8b;
+  --p-accent: #ff9a3c; --p-accent-ink: #170d04; --p-action: #ff8a24; --p-action-ink: #170d04;
+  --p-inv-bg: #ff8a24; --p-inv-surface: #f07c18; --p-inv-ink: #140b03; --p-inv-muted: #4a2a10;
+  --p-inv-accent: #140b03; --p-inv-accent-ink: #ff8a24; --p-inv-action: #140b03; --p-inv-action-ink: #ff9a3c;
+  --font-display: "Chakra Petch", "Geist", system-ui, sans-serif;
   --font-text: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 500;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.045em;
+  --display-weight: 700;
+  --display-tracking: -0.01em;
+  --display-tracking-xl: -0.015em;
 }`;
 
 const ARROW = (
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             footer-dark · close-word · rhythm surface-pairs · buttons solid · mark arc · moment word-highlight */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/system.css" />
         <link rel="stylesheet" href="/assets/ui/cards.css" />
         <link rel="stylesheet" href="/assets/motion/motion.css" />
@@ -172,6 +173,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
 
         <Kit />
+        <FondVivant />
       </body>
     </html>
   );
