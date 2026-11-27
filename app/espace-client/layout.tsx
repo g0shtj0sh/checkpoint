@@ -11,7 +11,7 @@ export default function LayoutEspaceClient({ children }: { children: React.React
   return (
     <div className="ec">
       <aside className="ec-barre">
-        <a className="ec-logo" href="/espace-client" aria-label="Espace client Checkpoint">
+        <a className="ec-logo" href="/" aria-label="Checkpoint, retour au site">
           <svg viewBox="52 36 152 176" aria-hidden="true"><path fill="var(--ink)" d="M52 48a12 12 0 0 1 24 0v152a12 12 0 0 1-24 0z" /><path fill="var(--accent)" d="M84 40h60v44H84zM144 84h60v44h-60z" /></svg>
           <span>Checkpoint</span>
         </a>
