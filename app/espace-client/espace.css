@@ -155,3 +155,7 @@ a.ec-tuile:hover { transform: translateY(-2px); border-color: color-mix(in oklab
 @media (max-width: 820px) { .ec-msg { max-width: 100%; } }
 .ec-lien-ligne { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; }
 .ec-lien-ligne span { display: grid; gap: 2px; } .ec-lien-ligne:hover b { color: var(--accent); }
+
+/* the site rules for full-height sections do not apply inside the customer area */
+.ec-page > section, .ec-page > section:first-child { height: auto !important; min-height: 0 !important; padding: 20px 22px !important; }
+.ec-page > section::before, .ec-page > section::after { content: none !important; }
