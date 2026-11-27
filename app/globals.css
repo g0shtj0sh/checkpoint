@@ -489,3 +489,4 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
   .console-jeu__ligne:not(.console-jeu__etat), .console-jeu__barre { display: none; }
   .console-jeu__etat { margin-top: 2px; animation: none; opacity: 1; }
 }
+@media (max-width: 639px) { .console-jeu .console-jeu__etat { display: grid !important; } }
