@@ -4,6 +4,7 @@ import { JEUX, VPS, prixAppel, prixEuros } from "@/lib/catalogue";
 import "./globals.css";
 import { Kit } from "./kit";
 import { FondVivant } from "./_vivant";
+import { EntreeMenu } from "./_ui";
 
 export const metadata: Metadata = {
   title: { default: "Checkpoint : hébergeur de serveurs de jeux et de VPS", template: "%s · Checkpoint" },
@@ -88,44 +89,44 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                       <div key={c} className="menu-col span-3">
                         <p className="t-label">{c === 0 ? "17 jeux" : "\u00a0"}</p>
                         {DISPO.slice(c * 5, c * 5 + 5).map((j) => (
-                          <a key={j.slug} href={"/jeux/" + j.slug}>{j.nom}<span>à partir de {prixEuros(prixAppel(j)!)}</span></a>
+                          <EntreeMenu key={j.slug} href={"/jeux/" + j.slug} nom={j.nom} detail={`à partir de ${prixEuros(prixAppel(j)!)}`} image={`/images/jeux/${j.slug}-480.jpg`} />
                         ))}
-                        {c === 3 && <a href="/serveur-de-jeux">Tous les jeux<span>et les 2 jeux à venir</span></a>}
+                        {c === 3 && <EntreeMenu href="/serveur-de-jeux" nom="Tous les jeux" detail="et les 2 jeux à venir" icone="grille" />}
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
-              <div className="nav__item">
+              <div className="nav__item nav__item--carte">
                 <a className="nav__link" href="/vps">VPS {CHEV}</a>
                 <div className="nav__menu"><div className="wrap grid">
-                  <div className="menu-col span-4">
+                  <div className="menu-col">
                     <p className="t-label">Serveurs virtuels</p>
-                    {VPS.map((v) => <a key={v.slug} href={"/vps/" + v.slug}>{v.nom}<span>à partir de {prixEuros(v.intel[0].prix)}, {v.acces}</span></a>)}
-                    <a href="/vps">Comparer les 3 VPS<span>accès, usages et prix côte à côte</span></a>
+                    {VPS.map((v) => <EntreeMenu key={v.slug} href={"/vps/" + v.slug} nom={v.nom} detail={`à partir de ${prixEuros(v.intel[0].prix)}, ${v.acces}`} logo={({ linux: "linux-tux", windows: "windows", pterodactyl: "pterodactyl" } as Record<string, string>)[v.slug]} />)}
+                    <EntreeMenu href="/vps" nom="Comparer les 3 VPS" detail="accès, usages et prix côte à côte" icone="grille" />
                   </div>
                 </div></div>
               </div>
-              <div className="nav__item">
+              <div className="nav__item nav__item--carte">
                 <a className="nav__link" href="/bot-discord">Cloud {CHEV}</a>
                 <div className="nav__menu"><div className="wrap grid">
-                  <div className="menu-col span-4">
+                  <div className="menu-col">
                     <p className="t-label">Services</p>
-                    <a href="/bot-discord">Bot Discord<span>à partir de 1,99 € par mois</span></a>
-                    <a href="/nom-de-domaine">Nom de domaine<span>à partir de 14,99 € par an</span></a>
+                    <EntreeMenu href="/bot-discord" nom="Bot Discord" detail="à partir de 1,99 € par mois" logo="discord-icon" />
+                    <EntreeMenu href="/nom-de-domaine" nom="Nom de domaine" detail="à partir de 14,99 € par an" icone="globe" />
                   </div>
                 </div></div>
               </div>
-              <div className="nav__item">
+              <div className="nav__item nav__item--carte">
                 <a className="nav__link" href="/a-propos">Entreprise {CHEV}</a>
                 <div className="nav__menu"><div className="wrap grid">
-                  <div className="menu-col span-4">
+                  <div className="menu-col">
                     <p className="t-label">Checkpoint</p>
-                    <a href="/a-propos">À propos<span>JCorp et son infrastructure</span></a>
-                    <a href="/statut">Statut des services<span>l&apos;état réel, en direct</span></a>
-                    <a href="/blog">Blog<span>guides d&apos;hébergement</span></a>
-                    <a href="/lexique">Lexique<span>les mots des serveurs</span></a>
-                    <a href="/partenaires">Nos outils<span>les logiciels derrière le site</span></a>
+                    <EntreeMenu href="/a-propos" nom="À propos" detail="JCorp et son infrastructure" icone="info" />
+                    <EntreeMenu href="/statut" nom="Statut des services" detail="l'état réel, en direct" icone="activite" />
+                    <EntreeMenu href="/blog" nom="Blog" detail="guides d'hébergement" icone="article" />
+                    <EntreeMenu href="/lexique" nom="Lexique" detail="les mots des serveurs" icone="livre" />
+                    <EntreeMenu href="/partenaires" nom="Nos outils" detail="les logiciels derrière le site" icone="outil" />
                   </div>
                 </div></div>
               </div>

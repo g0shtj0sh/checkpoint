@@ -209,6 +209,12 @@ const TRACES: Record<string, string> = {
   paquet: "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73zM12 22V12M3.3 7l8.7 5 8.7-5",
   sauvegarde: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2",
   activite: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",
+  info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01",
+  article: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8",
+  livre: "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
+  outil: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
+  robot: "M12 8V4H8M4 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 13v2M15 13v2",
+  grille: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
   globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",
 };
 
@@ -267,5 +273,17 @@ export function HeroCollage() {
         );
       })}
     </div>
+  );
+}
+
+// A mega-menu entry: an icon tile (a game's art, a product logo or a line icon), the name and one detail line
+export function EntreeMenu({ href, nom, detail, image, logo, icone }: { href: string; nom: string; detail: string; image?: string; logo?: string; icone?: string }) {
+  return (
+    <a className="mi" href={href}>
+      <span className={"mi__ico" + (image ? " mi__ico--photo" : "")} aria-hidden="true">
+        {image ? <img src={image} alt="" width={40} height={40} loading="lazy" /> : logo ? <img src={`/icons/${logo}.svg`} alt="" width={22} height={22} /> : <svg viewBox="0 0 24 24"><path d={TRACES[icone ?? "eclair"]} /></svg>}
+      </span>
+      <b>{nom}<small>{detail}</small></b>
+    </a>
   );
 }

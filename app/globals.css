@@ -246,3 +246,25 @@ a.card:hover, .atout:hover, .carte-jeu:hover .panel { box-shadow: 0 14px 36px -2
 .chiffres b { color: var(--ink); }
 .fenetre-console:not([data-fx]) { background: linear-gradient(160deg, #2a2118, #17120c); }
 @media (max-width: 767px) { .hn-voile { background: linear-gradient(180deg, rgb(18 14 9 / .6) 0%, rgb(18 14 9 / .9) 55%, var(--bg) 100%); } }
+
+/* mega-menu entries: an icon tile, the name, one detail line */
+.menu-col a.mi { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 10px; margin-inline: -10px; border-radius: 10px; transition: background .2s ease; }
+.menu-col a.mi:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+.mi__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent); border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent); transition: transform .2s ease; }
+.mi__ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mi__ico--photo { background: none; border-color: rgb(255 255 255 / .1); }
+.mi__ico--photo img { width: 100%; height: 100%; object-fit: cover; }
+.mi:hover .mi__ico { transform: scale(1.06); }
+.mi b { display: grid; gap: 2px; font-weight: 500; min-width: 0; }
+.mi small { font-weight: 400; color: var(--muted); font-size: var(--t-small); }
+
+/* short menus: a compact card under their tab rather than a full-width panel */
+@media (min-width: 1024px) {
+  .nav__item--carte { position: relative; }
+  .nav__item--carte > .nav__menu { left: 50%; right: auto; top: calc(100% + 10px); width: 340px; translate: -50% 0;
+    padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .7); }
+  .nav__item--carte > .nav__menu::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+  .nav__item--carte > .nav__menu > .wrap { width: 100%; display: block; }
+  .nav__item--carte .menu-col > .t-label { margin: 4px 0 2px; }
+}
