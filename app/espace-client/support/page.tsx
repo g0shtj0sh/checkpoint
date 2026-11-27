@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { listerTickets } from "@/lib/support";
 import { FormulaireNouveauTicket } from "./formulaires";
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: "Support" };
 const quand = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
 async function Liste() {
+  await connection(); // the database is read at request time, never during the build
   let tickets;
   try {
     tickets = await listerTickets();
