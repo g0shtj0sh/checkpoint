@@ -38,8 +38,9 @@ const PALETTE = `:root {
 // The Checkpoint flag (brand/logo, built by brand/source/build.py): a cream pole, two beige squares on a diagonal
 const LOGO = (
   <svg className="logo-drapeau" viewBox="52 36 152 176" aria-hidden="true">
-    <path fill="var(--ink)" d="M52 48a12 12 0 0 1 24 0v152a12 12 0 0 1-24 0z" />
-    <path fill="var(--accent)" d="M84 40h60v44H84zM144 84h60v44h-60z" />
+    <path className="logo-hampe" fill="var(--ink)" d="M52 48a12 12 0 0 1 24 0v152a12 12 0 0 1-24 0z" />
+    <path className="logo-carre logo-carre--1" fill="var(--accent)" d="M84 40h60v44H84z" />
+    <path className="logo-carre logo-carre--2" fill="var(--accent)" d="M144 84h60v44h-60z" />
   </svg>
 );
 

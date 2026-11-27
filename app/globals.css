@@ -496,3 +496,34 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
 .console-seule > div { width: 100%; max-width: 560px; }
 .console-seule .ui-term { box-shadow: 0 30px 70px -30px rgb(0 0 0 / .85), 0 0 0 1px rgb(255 255 255 / .06); }
 .loop-pause { display: none !important; }
+
+/* ===== v1.8: smoother menu windows ===== */
+@media (min-width: 1024px) {
+  .nav .nav__menu { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgb(27 21 15 / .99);
+    will-change: opacity, transform; transform: translateY(-4px) scale(.985); filter: blur(4px);
+    transition: opacity .2s ease, transform .25s cubic-bezier(.4,0,.2,1), filter .2s ease, visibility 0s linear .25s; }
+  .nav .nav__item:hover > .nav__menu, .nav .nav__item:focus-within > .nav__menu {
+    transform: none; filter: none;
+    transition: opacity .32s cubic-bezier(.16,1,.3,1) .04s, transform .5s cubic-bezier(.16,1,.3,1) .04s, filter .32s ease .04s, visibility 0s linear .04s; }
+  .nav .nav__item:hover > .nav__menu .mi { animation: mi-entre .55s cubic-bezier(.16,1,.3,1) both; }
+  .nav .nav__item:hover > .nav__menu .mi:nth-child(4n+2) { animation-delay: .04s; }
+  .nav .nav__item:hover > .nav__menu .mi:nth-child(4n+3) { animation-delay: .08s; }
+  .nav .nav__item:hover > .nav__menu .mi:nth-child(4n+4) { animation-delay: .12s; }
+  .nav .nav__link { transition: background .25s ease, color .25s ease; }
+}
+@keyframes mi-entre { from { opacity: 0; transform: translateY(4px); } }
+
+/* ===== the logo raises its flag on every page load ===== */
+.nav .logo-hampe { transform-box: fill-box; transform-origin: 50% 100%; animation: hampe-monte .55s cubic-bezier(.2,.8,.2,1) .1s both; }
+.nav .logo-carre { transform-box: fill-box; transform-origin: 0 50%; animation: carre-pose .5s cubic-bezier(.34,1.56,.64,1) both; }
+.nav .logo-carre--1 { animation-delay: .45s; }
+.nav .logo-carre--2 { animation-delay: .6s; }
+.nav .nav__logo > span { display: inline-block; animation: nom-apparait .7s cubic-bezier(.2,.8,.2,1) .55s both; }
+@keyframes hampe-monte { from { transform: scaleY(0); } }
+@keyframes carre-pose { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
+@keyframes nom-apparait { from { clip-path: inset(0 100% 0 0); transform: translateX(-6px); opacity: 0; } to { clip-path: inset(0 0 0 0); } }
+/* on hover the flag waves once */
+.nav .nav__logo:hover .logo-carre--1 { animation: flotte-1 .7s ease; }
+.nav .nav__logo:hover .logo-carre--2 { animation: flotte-1 .7s ease .08s; }
+@keyframes flotte-1 { 30% { transform: translateY(-4px) skewY(-6deg); } 60% { transform: translateY(2px) skewY(3deg); } }
+@media (prefers-reduced-motion: reduce) { .nav .logo-hampe, .nav .logo-carre, .nav .nav__logo > span { animation: none !important; } }
