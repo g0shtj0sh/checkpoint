@@ -479,3 +479,8 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
   .console-jeu__ligne { animation: none; opacity: 1; }
   .console-jeu__joueurs { animation: none; --joueurs: 14; }
 }
+/* the console stays a corner detail, not a panel over the art */
+.console-jeu { left: 14px; bottom: 14px; width: min(244px, calc(100% - 28px)); font-size: 10.5px; line-height: 1.45; }
+.console-jeu__tete { padding: 6px 10px; gap: 6px; }
+.console-jeu__corps { padding: 8px 10px 9px; gap: 1px; }
+.console-jeu__barre { margin: 3px 0 4px; height: 2px; }
