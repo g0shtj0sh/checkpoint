@@ -32,10 +32,18 @@ export function Formulaire({ produit, parametres }: { produit: string; parametre
           <textarea id="f-message" name="message" rows={4} defaultValue={v?.message} aria-invalid={!!e.message} aria-describedby="f-message-err" />
           <Erreur id="f-message-err" texte={e.message} />
         </div>
-        <div className="btn-row">
-          <button className="btn btn--primary" type="submit" disabled={enCours}>{enCours ? "Envoi en cours" : "Envoyer la demande"}</button>
+        <div className="field field--full case">
+          <label><input type="checkbox" name="cgv" aria-invalid={!!e.cgv} aria-describedby="f-cgv-err" /> <span>J&apos;ai lu et j&apos;accepte les <a className="link" href="/cgv" target="_blank">conditions générales de vente</a> et la <a className="link" href="/confidentialite" target="_blank">politique de confidentialité</a>.</span></label>
+          <Erreur id="f-cgv-err" texte={e.cgv} />
         </div>
-        <p className="t-small muted">Projet de démonstration : la demande est enregistrée, sans serveur créé ni paiement.</p>
+        <div className="field field--full case">
+          <label><input type="checkbox" name="execution" aria-invalid={!!e.execution} aria-describedby="f-exec-err" /> <span>Je demande que mon serveur soit livré immédiatement, avant la fin du délai de rétractation de 14 jours, et je reconnais perdre mon droit de rétractation une fois le service pleinement exécuté.</span></label>
+          <Erreur id="f-exec-err" texte={e.execution} />
+        </div>
+        <div className="btn-row">
+          <button className="btn btn--primary" type="submit" disabled={enCours}>{enCours ? "Envoi en cours" : "Commander avec obligation de paiement"}</button>
+        </div>
+        <p className="t-small muted">Projet de démonstration : le paiement de l&apos;étape suivante est simulé, rien n&apos;est débité.</p>
       </div>
     </form>
   );

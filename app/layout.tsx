@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import pkg from "../package.json";
 import { JEUX, VPS, prixAppel, prixEuros } from "@/lib/catalogue";
 import "./globals.css";
@@ -22,14 +23,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#17120c" };
 
+// Geist served by the site itself (next/font downloads it at build time): no visitor IP is sent to Google
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+
 const PALETTE = `:root {
   --p-bg: #17120c; --p-surface: #221a12; --p-ink: #ece6dc; --p-muted: #a69a8a;
   --p-accent: #c9a582; --p-accent-ink: #17120c; --p-action: #c9a582; --p-action-ink: #17120c;
   --p-inv-bg: #c9a582; --p-inv-surface: #bb9874; --p-inv-ink: #111111; --p-inv-muted: #3a3129;
   --p-inv-accent: #111111; --p-inv-accent-ink: #c9a582; --p-inv-action: #111111; --p-inv-action-ink: #c9a582;
-  --font-display: "Geist", system-ui, sans-serif;
-  --font-text: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-text: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display-weight: 500;
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.045em;
@@ -58,13 +63,10 @@ const DISPO = JEUX.filter((j) => !j.bientot);
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" data-type="software" data-ground="sand" data-radius="soft" data-buttons="solid" data-motion suppressHydrationWarning>
+    <html lang="fr" className={`${geist.variable} ${geistMono.variable}`} data-type="software" data-ground="sand" data-radius="soft" data-buttons="solid" data-motion suppressHydrationWarning>
       <head>
         {/* deal (taste-skill): kind software · palette walnut-tan · type geist · hero split · nav-cards ·
             footer-dark · close-word · rhythm surface-pairs · buttons solid · mark arc · moment word-highlight */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/system.css" />
         <link rel="stylesheet" href="/assets/ui/cards.css" />
         <link rel="stylesheet" href="/assets/motion/motion.css" />

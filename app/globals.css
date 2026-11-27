@@ -527,3 +527,13 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
 .nav .nav__logo:hover .logo-carre--2 { animation: flotte-1 .7s ease .08s; }
 @keyframes flotte-1 { 30% { transform: translateY(-4px) skewY(-6deg); } 60% { transform: translateY(2px) skewY(3deg); } }
 @media (prefers-reduced-motion: reduce) { .nav .logo-hampe, .nav .logo-carre, .nav .nav__logo > span { animation: none !important; } }
+
+/* order form: consent boxes; payment: the methods as large choices */
+.case label { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-weight: 400; line-height: 1.5; }
+.case input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
+.case input[aria-invalid="true"] { outline: 2px solid var(--error, #d9534f); outline-offset: 2px; }
+.paiement .choix { gap: var(--s-3); }
+.moyen { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 500; transition: border-color .2s ease, background .2s ease; }
+.moyen:hover { border-color: color-mix(in oklab, var(--accent) 50%, transparent); }
+.moyen:has(input:checked) { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, transparent); }
+.moyen input { accent-color: var(--accent); width: 18px; height: 18px; }

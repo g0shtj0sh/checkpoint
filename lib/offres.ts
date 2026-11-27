@@ -59,9 +59,32 @@ export async function enregistrerDemande(d: {
 }): Promise<string> {
   const pool = await db();
   const reference = "CP-" + randomBytes(4).toString("hex").toUpperCase();
+  // the customer accepted the terms and asked for immediate execution (box ticked, checked by the action)
   await pool.query(
-    "INSERT INTO demandes (reference, produit, configuration, total_mensuel, nom, email, message) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+    `INSERT INTO demandes (reference, produit, configuration, total_mensuel, nom, email, message, statut, cgv_acceptees_le, execution_immediate)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'en_attente_paiement', now(), true)`,
     [reference, d.produit, JSON.stringify(d.configuration), d.totalMensuel, d.nom, d.email, d.message || null],
   );
   return reference;
+}
+
+export type Demande = { reference: string; produit: string; configuration: Record<string, string>; total_mensuel: number; nom: string; email: string; statut: string; moyen_paiement: string | null; paye_le: string | null; facture: string | null };
+
+export async function lireDemande(reference: string): Promise<Demande | null> {
+  const rows = await lire<Demande>(
+    "SELECT reference, produit, configuration, total_mensuel, nom, email, statut, moyen_paiement, paye_le, facture FROM demandes WHERE reference = $1",
+    [reference],
+  );
+  return rows[0] ?? null;
+}
+
+// Simulated payment: no card data is received or stored; the order is only marked as paid
+export async function marquerPayee(reference: string, moyen: string): Promise<string | null> {
+  const pool = await db();
+  const facture = "F-2026-" + randomBytes(3).toString("hex").toUpperCase();
+  const r = await pool.query(
+    "UPDATE demandes SET statut = 'payee', moyen_paiement = $2, paye_le = now(), facture = $3 WHERE reference = $1 AND statut = 'en_attente_paiement' RETURNING facture",
+    [reference, moyen, facture],
+  );
+  return r.rows[0]?.facture ?? null;
 }

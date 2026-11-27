@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { enregistrerDemande } from "@/lib/offres";
+import { enregistrerDemande, marquerPayee } from "@/lib/offres";
 import { devis } from "@/lib/tarif";
 
 export type EtatFormulaire = {
-  erreurs?: Partial<Record<"nom" | "email" | "message" | "general", string>>;
+  erreurs?: Partial<Record<"nom" | "email" | "message" | "cgv" | "execution" | "general", string>>;
   valeurs?: { nom: string; email: string; message: string };
 };
 
@@ -23,6 +23,9 @@ export async function envoyerDemande(_etat: EtatFormulaire, formData: FormData):
   if (valeurs.nom.length < 2 || valeurs.nom.length > 80) erreurs.nom = "Écrivez le nom sous lequel enregistrer la demande, de 2 à 80 caractères.";
   if (!EMAIL.test(valeurs.email) || valeurs.email.length > 120) erreurs.email = "Écrivez une adresse e-mail avec un @, comme nom@exemple.fr.";
   if (valeurs.message.length > 1000) erreurs.message = "Raccourcissez le message à 1 000 caractères.";
+  // consumer law: the terms are accepted, and the immediate start is asked for (L221-28 1° du Code de la consommation)
+  if (formData.get("cgv") !== "on") erreurs.cgv = "Acceptez les conditions générales de vente pour commander.";
+  if (formData.get("execution") !== "on") erreurs.execution = "Le serveur démarre tout de suite : confirmez la demande d'exécution immédiate.";
   if (Object.keys(erreurs).length) return { erreurs, valeurs };
 
   // the price is recomputed here from the catalogue: a price sent by the page is never trusted
@@ -42,5 +45,16 @@ export async function envoyerDemande(_etat: EtatFormulaire, formData: FormData):
     console.error("Demande non enregistrée :", e);
     return { erreurs: { general: "La demande n'a pas pu être enregistrée : la base ne répond pas. Réessayez dans quelques minutes." }, valeurs };
   }
+  redirect(`/commander/paiement?ref=${reference}`);
+}
+
+const MOYENS = ["Carte bancaire", "Apple Pay", "Google Pay"];
+
+// The simulated payment: the chosen method is recorded, nothing is charged and no card data is received
+export async function payer(formData: FormData): Promise<void> {
+  const reference = String(formData.get("reference") ?? "");
+  const moyen = String(formData.get("moyen") ?? "");
+  if (!/^CP-[0-9A-F]{8}$/.test(reference) || !MOYENS.includes(moyen)) redirect("/commander");
+  await marquerPayee(reference, moyen);
   redirect(`/commander/confirmation?ref=${reference}`);
 }

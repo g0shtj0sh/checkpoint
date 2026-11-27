@@ -1,55 +1,23 @@
 import type { Metadata } from "next";
+import { PageTexte } from "../_page-texte";
 
-export const metadata: Metadata = { title: "Crédits photographiques" };
+export const metadata: Metadata = { title: "Crédits" };
+
+const SECTIONS: [string, string[]][] = [
+  ["Visuels des jeux", [
+    "Les visuels des jeux sont les images officielles de leurs éditeurs, reproduites pour illustrer les offres dans un projet scolaire sans but commercial ; ils restent leur propriété.",
+    "Minecraft : Mojang Studios et Microsoft (minecraft.net). Hytale : Hypixel Studios (hytale.com). GTA 6 : Rockstar Games (rockstargames.com). FiveM et SixM : visuels de Grand Theft Auto V, Rockstar Games. RedM : visuels de Red Dead Redemption 2, Rockstar Games.",
+    "Rust et Garry's Mod : Facepunch Studios. Palworld : Pocketpair. Valheim : Iron Gate. ARK: Survival Ascended et ARK: Survival Evolved : Studio Wildcard. 7 Days to Die : The Fun Pimps. DayZ et Arma Reforger : Bohemia Interactive. Unturned : Smartly Dressed Games. Satisfactory : Coffee Stain Studios. Terraria : Re-Logic. Farming Simulator 25 : Giants Software. Images issues de leurs pages Steam.",
+  ]],
+  ["Illustrations", ["Les illustrations de la protection anti-DDoS et de la salle de serveurs ont été générées avec ChatGPT (OpenAI) pour ce projet."]],
+  ["Logo", ["Le logo Checkpoint a été dessiné pour ce projet ; son mot est construit d'après la police Geist."]],
+  ["Icônes et logos de logiciels", [
+    "Logos des systèmes, langages et logiciels : SVG Logos de Gil Barbara (licence CC0) et Simple Icons (licence CC0) ; ils restent les marques de leurs propriétaires.",
+    "Icônes d'interface : Lucide (licence ISC).",
+  ]],
+  ["Police", ["Geist et Geist Mono, de Vercel, sous licence SIL Open Font License 1.1, servies par le site lui-même."]],
+];
 
 export default function Credits() {
-  return (
-    <main id="top">
-      <section className="section" aria-labelledby="credits-h">
-        <div className="wrap">
-          <div className="section-head">
-            <h1 id="credits-h">Crédits photographiques</h1>
-            <p>Les visuels des jeux sont les images officielles de leurs éditeurs (pages Steam, minecraft.net, hytale.com, rockstargames.com), utilisées ici dans un projet scolaire, sans but commercial ; ils restent la propriété de leurs ayants droit. Les autres photographies viennent de Wikimedia Commons, sous licence libre.</p>
-          </div>
-          <ul className="rows">
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg">Salle de serveurs</a>
-              <p>Carl Lender from Sunrise, USA, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>
-            </li>
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Lofoten_2.jpg">Lac aux Lofoten</a>
-              <p>Pantona, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>
-            </li>
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Hornos_de_yeso_(Juslibol).jpg">Fours à gypse de Juslibol</a>
-              <p>Willtron, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>
-            </li>
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Palawan_Island,_Tropical_rainforest,_Philippines.jpg">Forêt tropicale de Palawan</a>
-              <p>Vyacheslav Argenberg, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>
-            </li>
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Fresh_Snow_On_A_Fall_Day_(225959273).jpeg">Plaine sous la neige fraîche</a>
-              <p>Paula Krugerud, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>
-            </li>
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Morning_Clouds_Over_North_Van_Mountain_Valley_(5).jpg">Nuages sur une vallée de montagne</a>
-              <p>David Zhang, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>
-            </li>
-            <li>
-              <a className="rows__name link" href="https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg">Fjord norvégien</a>
-              <p>Erik A. Drabløs, Wikimedia Commons</p>
-              <a className="rows__value link" href="https://creativecommons.org/licenses/by-sa/2.5">CC BY-SA 2.5</a>
-            </li>
-          </ul>
-        </div>
-      </section>
-    </main>
-  );
+  return <PageTexte titre="Crédits" intro="Les sources et licences des images, icônes et polices utilisées sur le site." sections={SECTIONS} />;
 }
