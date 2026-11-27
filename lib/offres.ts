@@ -39,11 +39,6 @@ export async function lireBot(): Promise<Bot> {
   return rows[0].donnees;
 }
 
-export async function lireDomaines(): Promise<[string, number, number][]> {
-  const rows = await lire<{ donnees: { extensions: [string, number, number][] } }>("SELECT donnees FROM produits WHERE slug = 'nom-de-domaine'");
-  return rows[0].donnees.extensions;
-}
-
 export async function listerAvis(jeu?: string): Promise<Avis[]> {
   const rows = await lire<{ auteur: string; jeu: string | null; note: number; texte: string; publie: Date }>(
     jeu

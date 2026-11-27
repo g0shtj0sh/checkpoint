@@ -1,4 +1,4 @@
-import { BOTS, DOMAINES, DUREES, JEUX, OPTIONS_JEU, REMISES_BOT, VPS, prixEuros, remise, type CleDuree } from "./catalogue";
+import { BOTS, DUREES, JEUX, OPTIONS_JEU, REMISES_BOT, VPS, prixEuros, remise, type CleDuree } from "./catalogue";
 
 // One price calculation for the configurators (browser) and the order (server): the server never trusts
 // a price sent by the page, it recomputes it from the catalogue and these parameters.
@@ -68,18 +68,5 @@ export function devis(produit: string, p: Record<string, string | undefined>): D
     };
   }
 
-  if (produit === "nom-de-domaine") {
-    const ext = DOMAINES.find((d) => d[0] === p.extension) ?? DOMAINES[0];
-    const nom = (p.nom ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 63) || "monserveur";
-    return {
-      produit, titre: `Domaine ${nom}${ext[0]}`, duree: "annuel", mensuel: Math.round(ext[1] / 12),
-      parametres: { nom, extension: ext[0], duree: "annuel" },
-      lignes: [
-        { libelle: "Domaine", valeur: `${nom}${ext[0]}` },
-        { libelle: "Première année", valeur: prixEuros(ext[1]) },
-        { libelle: "Renouvellement", valeur: `${prixEuros(ext[2])} par an` },
-      ],
-    };
-  }
   return null;
 }

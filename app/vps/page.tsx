@@ -5,7 +5,7 @@ import { prixEuros, type GammeVps } from "@/lib/catalogue";
 import { listerVps } from "@/lib/offres";
 import { NoteClients } from "../_ui";
 
-export const metadata: Metadata = { title: "VPS Linux, Windows et Pterodactyl à partir de 5,99 € par mois" };
+export const metadata: Metadata = { title: "VPS Linux et Windows à partir de 5,99 € par mois" };
 
 async function Gammes() {
   await connection(); // the database is read at request time, never during the build
@@ -32,7 +32,7 @@ async function Gammes() {
       </div>
       <div className="stack-4">
         <h2>Lequel choisir</h2>
-        <p>Les trois VPS partagent la virtualisation KVM, les ressources dédiées, l&apos;anti-DDoS, les IPv4 et IPv6 et la livraison en 60 secondes.</p>
+        <p>Les deux VPS partagent la virtualisation KVM, les ressources dédiées, l&apos;anti-DDoS, les IPv4 et IPv6 et la livraison en 60 secondes.</p>
         <div className="tableau-defile">
           <table className="tableau">
             <thead><tr><th>Offre</th><th>Accès</th><th>Idéal pour</th><th>À partir de</th></tr></thead>
@@ -50,8 +50,8 @@ export default function PageVps() {
       <section className="section" aria-labelledby="vps-h">
         <div className="wrap stack-6">
           <div className="section-head">
-            <p className="hero-notice">3 VPS, 4 paliers chacun, de 2 à 8 vCPU</p>
-            <h1 id="vps-h">VPS Linux, Windows et Pterodactyl à partir de 5,99 € par mois</h1>
+            <p className="hero-notice">2 VPS, 4 paliers chacun, de 2 à 8 vCPU</p>
+            <h1 id="vps-h">VPS Linux et Windows à partir de 5,99 € par mois</h1>
             <p>Un serveur virtuel aux ressources dédiées, livré en moins d&apos;une minute, en gamme Classique (Intel, Paris) ou Premium (AMD Ryzen 9).</p>
             <NoteClients />
           </div>

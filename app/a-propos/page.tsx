@@ -17,7 +17,7 @@ export default function APropos() {
           </div>
           <div className="span-6 start-7"><Fiche lignes={[
             ["Jeux", `${JEUX.filter((j) => !j.bientot).length} disponibles, ${JEUX.filter((j) => j.bientot).length} en préparation`],
-            ["VPS", `${VPS.length} gammes : Linux, Windows et Pterodactyl`],
+            ["VPS", `${VPS.length} gammes : Linux et Windows`],
             ["Matériel annoncé", "AMD Ryzen 9 7950X3D, DDR5 ECC, NVMe"],
             ["Infrastructure réelle", "Proxmox VE, Active Directory, GLPI, Dokploy"],
             ["Supervision", "Prometheus et Grafana, alertes sur Discord"],

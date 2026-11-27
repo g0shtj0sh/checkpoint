@@ -120,11 +120,11 @@ export default function Accueil() {
 
       <section className="section" aria-labelledby="vps-h">
         <div className="wrap stack-6">
-          <div className="section-head"><h2 id="vps-h">Trois VPS à partir de 5,99 € par mois</h2><p>Linux, Windows ou Pterodactyl, en ressources dédiées et livrés en 60 secondes.</p></div>
+          <div className="section-head"><h2 id="vps-h">Deux VPS à partir de 5,99 € par mois</h2><p>Linux ou Windows, en ressources dédiées et livrés en 60 secondes.</p></div>
           <div className="grid">
             {VPS.map((g) => (
               <a key={g.slug} className="card span-4 stack-4 atout" href={`/vps/${g.slug}`}>
-                <span className="pastilles" style={{ gap: 8 }}>{(g.slug === "windows" ? [["windows", "Windows"]] : g.slug === "pterodactyl" ? [["pterodactyl", "Pterodactyl"], ["debian", "Debian"]] : [["debian", "Debian"], ["ubuntu", "Ubuntu"], ["linux-tux", "Linux"]]).map(([f, n]) => <Logo key={f} fichier={f} nom={n} />)}</span>
+                <span className="pastilles" style={{ gap: 8 }}>{(g.slug === "windows" ? [["windows", "Windows"]] : [["debian", "Debian"], ["ubuntu", "Ubuntu"], ["linux-tux", "Linux"]]).map(([f, n]) => <Logo key={f} fichier={f} nom={n} />)}</span>
                 <h3>{g.nom}</h3><p>{g.titre}.</p>
                 <p className="recap__prix">{prixEuros(g.intel[0].prix)} <span className="t-small muted">par mois</span></p>
                 <span className="link">Voir les offres {g.nom}</span>

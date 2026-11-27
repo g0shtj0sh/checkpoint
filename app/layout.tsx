@@ -9,11 +9,11 @@ import { EntreeMenu } from "./_ui";
 export const metadata: Metadata = {
   title: { default: "Checkpoint : hébergeur de serveurs de jeux et de VPS", template: "%s · Checkpoint" },
   description:
-    "Serveurs Minecraft, FiveM, Rust, Palworld, ARK et 12 autres jeux, VPS Linux, Windows et Pterodactyl, bots Discord et noms de domaine, à partir de 2,99 € par mois.",
+    "Serveurs Minecraft, FiveM, Rust, Palworld, ARK et 12 autres jeux, VPS Linux et Windows, et bots Discord, à partir de 2,99 € par mois.",
   openGraph: {
     type: "website",
     title: "Checkpoint : serveurs de jeux et VPS",
-    description: "17 jeux, 3 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
+    description: "17 jeux, 2 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
   },
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-touch-icon.png" },
   manifest: "/site.webmanifest",
@@ -107,8 +107,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <div className="nav__menu"><div className="wrap grid">
                   <div className="menu-col">
                     <p className="t-label">Serveurs virtuels</p>
-                    {VPS.map((v) => <EntreeMenu key={v.slug} href={"/vps/" + v.slug} nom={v.nom} detail={`à partir de ${prixEuros(v.intel[0].prix)}, ${v.acces}`} logo={({ linux: "linux-tux", windows: "windows", pterodactyl: "pterodactyl" } as Record<string, string>)[v.slug]} />)}
-                    <EntreeMenu href="/vps" nom="Comparer les 3 VPS" detail="accès, usages et prix côte à côte" icone="grille" />
+                    {VPS.map((v) => <EntreeMenu key={v.slug} href={"/vps/" + v.slug} nom={v.nom} detail={`à partir de ${prixEuros(v.intel[0].prix)}, ${v.acces}`} logo={({ linux: "linux-tux", windows: "windows" } as Record<string, string>)[v.slug]} />)}
+                    <EntreeMenu href="/vps" nom="Comparer les 2 VPS" detail="accès, usages et prix côte à côte" icone="grille" />
                   </div>
                 </div></div>
               </div>
@@ -118,7 +118,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <div className="menu-col">
                     <p className="t-label">Services</p>
                     <EntreeMenu href="/bot-discord" nom="Bot Discord" detail="à partir de 1,99 € par mois" logo="discord-icon" />
-                    <EntreeMenu href="/nom-de-domaine" nom="Nom de domaine" detail="à partir de 14,99 € par an" icone="globe" />
                   </div>
                 </div></div>
               </div>
@@ -167,7 +166,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <p className="footer__lede">Serveurs de jeux et VPS sur Ryzen 9, anti-DDoS inclus et support 7 jours sur 7. Une marque de JCorp.</p>
                 </div>
                 <div className="span-2 footer__col"><h3>Jeux</h3><ul>{DISPO.slice(0, 6).map((j) => <li key={j.slug}><a href={"/jeux/" + j.slug}>{j.nom}</a></li>)}<li><a href="/serveur-de-jeux">Tous les jeux</a></li></ul></div>
-                <div className="span-2 footer__col"><h3>VPS et cloud</h3><ul>{VPS.map((v) => <li key={v.slug}><a href={"/vps/" + v.slug}>{v.nom}</a></li>)}<li><a href="/bot-discord">Bot Discord</a></li><li><a href="/nom-de-domaine">Nom de domaine</a></li></ul></div>
+                <div className="span-2 footer__col"><h3>VPS et cloud</h3><ul>{VPS.map((v) => <li key={v.slug}><a href={"/vps/" + v.slug}>{v.nom}</a></li>)}<li><a href="/bot-discord">Bot Discord</a></li></ul></div>
                 <div className="span-2 footer__col"><h3>Entreprise</h3><ul><li><a href="/a-propos">À propos</a></li><li><a href="/statut">Statut</a></li><li><a href="/blog">Blog</a></li><li><a href="/lexique">Lexique</a></li><li><a href="/partenaires">Nos outils</a></li></ul></div>
                 <div className="span-2 footer__col"><h3>Légal</h3><ul><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/credits">Crédits</a></li></ul></div>
               </div>

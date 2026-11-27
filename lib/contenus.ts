@@ -35,13 +35,11 @@ export const ARTICLES: Article[] = [
 export const LEXIQUE: [string, string][] = [
   ["Anti-DDoS", "Protection qui filtre le trafic d'attaque destiné à saturer un serveur."],
   ["Bungee, Velocity", "Proxys qui relient plusieurs serveurs Minecraft en un seul réseau."],
-  ["EPP (code)", "Code d'autorisation demandé pour transférer un nom de domaine d'un registraire à un autre."],
   ["KVM", "Technologie de virtualisation qui réserve des ressources à chaque VPS."],
   ["Modpack", "Ensemble de mods installés ensemble, avec leurs versions compatibles."],
   ["NVMe", "Interface de stockage plus rapide que le SATA, utilisée par les SSD récents."],
   ["Palier", "Niveau d'une offre : mémoire ou nombre de joueurs, et son prix."],
   ["Panel", "Interface web qui sert à gérer son serveur : console, fichiers, mods, sauvegardes."],
-  ["Pterodactyl", "Panel libre de gestion de serveurs de jeux, qui isole chaque serveur dans un conteneur. Il est préinstallé sur notre VPS Pterodactyl ; le site Checkpoint, lui, est déployé avec Dokploy."],
   ["Slot", "Place de joueur connecté en même temps sur un serveur."],
   ["SRV (enregistrement)", "Entrée DNS qui indique le port d'un service, pour se connecter avec un nom seul."],
   ["Wipe", "Remise à zéro d'un monde ou des inventaires, courante sur Rust."],

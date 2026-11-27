@@ -22,10 +22,6 @@ const ALTERNATIVES: Record<string, { colonnes: string[]; lignes: [string, string
     ["Allumé 24 h sur 24", "oui", "rarement", "oui"], ["Licence", "incluse", "à acheter", "à acheter"],
     ["Connexion", "1 Gbit/s et plus", "celle de la box", "1 Gbit/s et plus"], ["Anti-DDoS", "inclus", "non", "selon l'hébergeur"], ["Prix d'entrée", "6,99 €", "l'électricité", "70 € et plus"],
   ] },
-  pterodactyl: { colonnes: ["VPS Pterodactyl", "Serveur de jeu au slot", "Serveur dédié"], lignes: [
-    ["Nombre de serveurs", "autant que les ressources", "un seul", "autant que les ressources"], ["Panel", "Pterodactyl préinstallé", "celui de l'hébergeur", "à installer"],
-    ["Accès root", "oui", "non", "oui"], ["Revente possible", "oui", "non", "oui"], ["Prix d'entrée", "6,49 €", "2,99 €", "60 € et plus"],
-  ] },
 };
 
 function faq(g: GammeVps): [string, string][] {
@@ -58,7 +54,7 @@ async function ContenuVps({ params }: { params: Promise<{ gamme: string }> }) {
             <p className="hero-notice">{g.nom} · livré en moins de 60 secondes</p>
             <h1 id="hero-h">{g.nom} à partir de {prixEuros(g.intel[0].prix)} par mois</h1>
             <p className="t-lead">{g.titre}. De 2 à 8 vCPU et 4 à 32 Go de mémoire dédiée, en virtualisation KVM.</p>
-            <div className="btn-row"><a className="btn btn--primary" href="#offres">Choisir mon VPS<Fleche /></a><a className="btn btn--secondary" href="/vps">Comparer les 3 VPS</a></div>
+            <div className="btn-row"><a className="btn btn--primary" href="#offres">Choisir mon VPS<Fleche /></a><a className="btn btn--secondary" href="/vps">Comparer les 2 VPS</a></div>
             <NoteClients />
           </div>
           <div className="span-6 start-7"><div className="illu"><img src="/images/illu/datacenter.jpg" alt="Une salle de serveurs éclairée de lumière ambrée" width={1200} height={800} fetchPriority="high" /></div></div>

@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import { AVIS, BOTS, DOMAINES, JEUX, REMISES_BOT, VPS, prixAppel } from "./catalogue";
+import { AVIS, BOTS, JEUX, REMISES_BOT, VPS, prixAppel } from "./catalogue";
 
 // Connexion à PostgreSQL. L'adresse vient de la variable DATABASE_URL,
 // définie dans Dokploy (onglet Environment) : aucun secret dans le code.
@@ -62,7 +62,6 @@ async function preparerSchema(pool: Pool): Promise<void> {
     ...JEUX.map((j) => [j.slug, "jeu", j.nom, prixAppel(j), !!j.bientot, j] as [string, string, string, number | null, boolean, unknown]),
     ...VPS.map((v) => [`vps-${v.slug}`, "vps", v.nom, Math.min(...v.intel.map((p) => p.prix)), false, v] as [string, string, string, number | null, boolean, unknown]),
     ["bot-discord", "bot", "Bot Discord", BOTS[0].prix, false, { formules: BOTS, remises: REMISES_BOT }],
-    ["nom-de-domaine", "domaine", "Nom de domaine", Math.min(...DOMAINES.map((d) => d[1])), false, { extensions: DOMAINES }],
   ];
   for (const [i, [slug, categorie, nom, prix, bientot, donnees]] of lignes.entries()) {
     await pool.query(
@@ -73,9 +72,11 @@ async function preparerSchema(pool: Pool): Promise<void> {
       [slug, categorie, nom, prix, bientot, i, JSON.stringify(donnees)],
     );
   }
+  // products removed from the catalogue leave the database too (VPS Pterodactyl and domain names, 27/11/2026)
+  await pool.query("DELETE FROM produits WHERE NOT (slug = ANY($1))", [lignes.map((l) => l[0])]);
   for (const a of AVIS) {
     await pool.query(
-      "INSERT INTO avis (auteur, jeu, note, texte, publie) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (auteur, publie) DO NOTHING",
+      "INSERT INTO avis (auteur, jeu, note, texte, publie) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (auteur, publie) DO UPDATE SET texte = EXCLUDED.texte, jeu = EXCLUDED.jeu, note = EXCLUDED.note",
       [a.auteur, a.jeu, a.note, a.texte, a.date],
     );
   }

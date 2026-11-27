@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DOMAINES, DUREES, OPTIONS_JEU, prixEuros, type CleDuree, type GammeVps, type Jeu } from "@/lib/catalogue";
+import { DUREES, OPTIONS_JEU, prixEuros, type CleDuree, type GammeVps, type Jeu } from "@/lib/catalogue";
 import { devis } from "@/lib/tarif";
 
 function Choix<T extends string>({ titre, options, valeur, onChange, note }: { titre: string; options: { cle: T; libelle: string; detail?: string }[]; valeur: T; onChange: (v: T) => void; note?: string }) {
@@ -120,27 +120,3 @@ export function FormulesBot({ formules, remises }: { formules: { nom: string; vc
   );
 }
 
-// A demonstration search: no registry is queried, every name is shown as free (the site says so)
-export function RechercheDomaine() {
-  const [saisie, setSaisie] = useState("");
-  const nom = saisie.toLowerCase().replace(/\.[a-z]+$/, "").replace(/[^a-z0-9-]/g, "").slice(0, 63);
-  return (
-    <div className="stack-4 recherche-domaine">
-      <div className="field">
-        <label htmlFor="f-domaine">Nom de domaine</label>
-        <input id="f-domaine" type="text" inputMode="url" autoComplete="off" placeholder="monserveur" value={saisie} onChange={(e) => setSaisie(e.target.value)} />
-      </div>
-      {nom && (
-        <ul className="rows">
-          {DOMAINES.slice(0, 6).map(([ext, p1]) => (
-            <li key={ext}>
-              <span className="rows__name">{nom}{ext}</span>
-              <p>Disponible dans cette démonstration, {prixEuros(p1)} la première année.</p>
-              <a className="rows__value link" href={lien("nom-de-domaine", { nom, extension: ext, duree: "annuel" })}>Réserver</a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
