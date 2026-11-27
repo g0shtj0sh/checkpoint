@@ -68,7 +68,7 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
         <div className="wrap grid grid--top">
           <div className="span-5 section-head">
             <h2 id="bref-h">{jeu.nom} en bref</h2>
-            <p>Un serveur {jeu.nom} ({jeu.genre}) de {min} à {max} par mois, sur des processeurs à 5,7 GHz et de la mémoire DDR5 dédiée.</p>
+            <p>Un serveur {jeu.nom} ({jeu.genre}) {min === max ? `à ${min}` : `de ${min} à ${max}`} par mois, sur des processeurs à 5,7 GHz et de la mémoire DDR5 dédiée.</p>
           </div>
           <div className="span-6 start-7">
             <Fiche lignes={[
