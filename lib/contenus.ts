@@ -41,7 +41,7 @@ export const LEXIQUE: [string, string][] = [
   ["NVMe", "Interface de stockage plus rapide que le SATA, utilisée par les SSD récents."],
   ["Palier", "Niveau d'une offre : mémoire ou nombre de joueurs, et son prix."],
   ["Panel", "Interface web qui sert à gérer son serveur : console, fichiers, mods, sauvegardes."],
-  ["Pterodactyl", "Panel libre de gestion de serveurs de jeux, qui isole chaque serveur dans un conteneur."],
+  ["Pterodactyl", "Panel libre de gestion de serveurs de jeux, qui isole chaque serveur dans un conteneur. Il est préinstallé sur notre VPS Pterodactyl ; le site Checkpoint, lui, est déployé avec Dokploy."],
   ["Slot", "Place de joueur connecté en même temps sur un serveur."],
   ["SRV (enregistrement)", "Entrée DNS qui indique le port d'un service, pour se connecter avec un nom seul."],
   ["Wipe", "Remise à zéro d'un monde ou des inventaires, courante sur Rust."],
