@@ -286,12 +286,6 @@ main { animation: page-entree .5s ease both; }
 /* once shown, cards answer the pointer again with their own quicker transition */
 .rv-on .card[data-rv].vu, .rv-on .carte-jeu[data-rv].vu { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, opacity .7s ease; }
 
-/* a light that sweeps across a card on hover */
-.card, .carte-jeu .panel, .illu { position: relative; overflow: hidden; }
-.card::after, .carte-jeu .panel::after, .illu::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 240 220 / .10) 50%, transparent 65%); transform: translateX(-120%); }
-.card:hover::after, .carte-jeu:hover .panel::after, .illu:hover::after { transform: translateX(120%); transition: transform .9s ease; }
-
 /* icons breathe a little */
 .ico { transition: transform .3s ease, background .3s ease; }
 .card:hover .ico, .zones li:hover .ico { transform: translateY(-2px) rotate(-4deg); background: color-mix(in oklab, var(--accent) 22%, transparent); }
@@ -316,5 +310,4 @@ main { animation: page-entree .5s ease both; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   main, .defile__piste { animation: none; }
-  .card::after, .carte-jeu .panel::after, .illu::after { display: none; }
 }
