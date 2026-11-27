@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { AVIS, BOTS, JEUX, REMISES_BOT, VPS, prixAppel } from "./catalogue";
+import { CONVERSATIONS } from "./espace";
 
 // Connexion à PostgreSQL. L'adresse vient de la variable DATABASE_URL,
 // définie dans Dokploy (onglet Environment) : aucun secret dans le code.
@@ -85,6 +86,37 @@ async function preparerSchema(pool: Pool): Promise<void> {
       "INSERT INTO avis (auteur, jeu, note, texte, publie) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (auteur, publie) DO UPDATE SET texte = EXCLUDED.texte, jeu = EXCLUDED.jeu, note = EXCLUDED.note",
       [a.auteur, a.jeu, a.note, a.texte, a.date],
     );
+  }
+
+  // support tickets of the demonstration account: every message is kept, with its time, for traceability
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS tickets (
+      numero   TEXT PRIMARY KEY,
+      client   TEXT NOT NULL,
+      sujet    TEXT NOT NULL,
+      statut   TEXT NOT NULL CHECK (statut IN ('Ouvert', 'En attente du client', 'Résolu')),
+      serveur  TEXT,
+      cree_le  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS ticket_messages (
+      id       SERIAL PRIMARY KEY,
+      numero   TEXT NOT NULL REFERENCES tickets(numero),
+      auteur   TEXT NOT NULL CHECK (auteur IN ('client', 'support', 'systeme')),
+      nom      TEXT NOT NULL,
+      texte    TEXT NOT NULL,
+      cree_le  TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE SEQUENCE IF NOT EXISTS tickets_numero START 1188;
+  `);
+  for (const c of CONVERSATIONS) {
+    const neuf = await pool.query(
+      "INSERT INTO tickets (numero, client, sujet, statut, serveur, cree_le) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (numero) DO NOTHING RETURNING numero",
+      [c.numero, c.client, c.sujet, c.statut, c.serveur, c.messages[0].date],
+    );
+    if (!neuf.rowCount) continue;
+    for (const m of c.messages) {
+      await pool.query("INSERT INTO ticket_messages (numero, auteur, nom, texte, cree_le) VALUES ($1, $2, $3, $4, $5)", [c.numero, m.auteur, m.nom, m.texte, m.date]);
+    }
   }
 }
 

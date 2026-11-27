@@ -1,41 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Ticket } from "@/lib/espace";
 
 // The customer area's forms. Demonstration account: changes stay in the page and are not saved.
-
-export function NouveauTicket({ tickets }: { tickets: Ticket[] }) {
-  const [liste, setListe] = useState(tickets);
-  const [sujet, setSujet] = useState("");
-  const [message, setMessage] = useState("");
-  const [erreur, setErreur] = useState("");
-  const envoyer = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (sujet.trim().length < 4) return setErreur("Écrivez un sujet d'au moins 4 caractères.");
-    const n = `T-${1188 + liste.length - tickets.length}`;
-    setListe([{ numero: n, sujet: sujet.trim(), date: new Date().toISOString(), statut: "Ouvert", dernier: "Ticket reçu, un membre de l'équipe vous répond sous 24 heures." }, ...liste]);
-    setSujet(""); setMessage(""); setErreur("");
-  };
-  return (
-    <div className="ec-ticket">
-      <form className="ec-form" onSubmit={envoyer} noValidate>
-        <div className="field"><label htmlFor="t-sujet">Sujet</label><input id="t-sujet" value={sujet} onChange={(e) => setSujet(e.target.value)} aria-invalid={!!erreur} aria-describedby="t-err" /></div>
-        <div className="field"><label htmlFor="t-msg">Message</label><textarea id="t-msg" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
-        <p className="field__error" id="t-err" hidden={!erreur}>{erreur}</p>
-        <div className="btn-row"><button className="btn btn--primary" type="submit">Ouvrir un ticket</button></div>
-      </form>
-      <ul className="ec-liste ec-liste--tickets">
-        {liste.map((t) => (
-          <li key={t.numero}>
-            <span><b>{t.sujet}</b><small>{t.numero} · {new Date(t.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} · {t.dernier}</small></span>
-            <em className={t.statut === "Résolu" ? "ec-pastille ec-pastille--ok" : "ec-pastille ec-pastille--attente"}>{t.statut}</em>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 export function Profil({ client }: { client: { prenom: string; nom: string; email: string; langue: string } }) {
   const [ok, setOk] = useState(false);

@@ -62,7 +62,7 @@ export default function AccueilClient() {
           <div className="ec-carte__tete"><h2 id="tic-h">Support</h2><a className="link" href="/espace-client/support">Mes tickets</a></div>
           <ul className="ec-liste">
             {TICKETS.map((t) => (
-              <li key={t.numero}><span><b>{t.sujet}</b><small>{t.numero} · {dateCourte(t.date)}</small></span><em className={t.statut === "Résolu" ? "ec-pastille ec-pastille--ok" : "ec-pastille ec-pastille--attente"}>{t.statut}</em></li>
+              <li key={t.numero}><a className="ec-lien-ligne" href={`/espace-client/support/${t.numero}`}><span><b>{t.sujet}</b><small>{t.numero} · {dateCourte(t.date)}</small></span><em className={t.statut === "Résolu" ? "ec-pastille ec-pastille--ok" : "ec-pastille ec-pastille--attente"}>{t.statut}</em></a></li>
             ))}
           </ul>
         </section>
