@@ -287,3 +287,40 @@ export function EntreeMenu({ href, nom, detail, image, logo, icone }: { href: st
     </a>
   );
 }
+
+// Network port of each game's server, shown in the hero console
+const PORTS: Record<string, string> = {
+  minecraft: "25565", fivem: "30120", redm: "30120", rust: "28015", palworld: "8211", valheim: "2456", "ark-survival-ascended": "7777",
+  "ark-survival-evolved": "7777", "7-days-to-die": "26900", "garrys-mod": "27015", dayz: "2302", unturned: "27015", satisfactory: "7777",
+  terraria: "7777", "arma-reforger": "2001", "farming-simulator-25": "10823", hytale: "5520",
+};
+
+// A game page's hero: the game's own key art in 16:9, and in its lower-left corner a small console that
+// starts the server line by line, then counts the players in, on a loop
+export function AfficheJeu({ jeu }: { jeu: Jeu }) {
+  const p = jeu.paliers[0];
+  const lignes: [string, string][] = [
+    ["monde chargé", p.libelle],
+    [jeu.slug === "minecraft" ? "plugins activés" : "mods activés", "12"],
+    ["port ouvert", `${PORTS[jeu.slug] ?? "27015"}/tcp`],
+    ["anti-DDoS actif", "xdp"],
+  ];
+  return (
+    <div className="affiche-jeu">
+      <img className="affiche-jeu__img" src={`/images/jeux/${jeu.slug}-paysage.jpg`} alt={`Visuel officiel de ${jeu.nom}`} width={1280} height={720} fetchPriority="high" />
+      <div className="console-jeu" aria-hidden="true">
+        <div className="console-jeu__tete"><span className="ui-dots"><i></i><i></i><i></i></span><b>panel</b><span>{jeu.nom.toLowerCase()}</span></div>
+        <div className="console-jeu__corps">
+          <div className="console-jeu__cmd">~/srv $ <b>demarrer</b><span className="console-jeu__curseur" /></div>
+          <div className="console-jeu__barre"><i /></div>
+          {lignes.map(([t, v], i) => (
+            <div key={t} className="console-jeu__ligne" style={{ ["--i" as string]: i }}><span className="console-jeu__coche">✓</span>{t}<span>{v}</span></div>
+          ))}
+          <div className="console-jeu__ligne console-jeu__etat" style={{ ["--i" as string]: lignes.length }}>
+            <span className="console-jeu__point" />En ligne<span>joueurs <b className="console-jeu__joueurs" /></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

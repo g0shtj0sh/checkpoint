@@ -440,3 +440,42 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
 }
 @keyframes mi-entre { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .nav .nav__menu, .nav .nav__item:hover > .nav__menu .mi { transition: none; animation: none; } }
+
+/* ===== game page hero: 16:9 key art with a live console in its corner ===== */
+.affiche-jeu { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg, 20px); overflow: hidden; align-self: center;
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / .9); border: 1px solid rgb(255 255 255 / .08); }
+.affiche-jeu__img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); animation: affiche-respire 14s ease-in-out infinite alternate; }
+@keyframes affiche-respire { to { transform: scale(1.07) translate(-1%, -1%); } }
+.affiche-jeu::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(20deg, rgb(10 7 4 / .75) 0%, rgb(10 7 4 / .1) 45%, transparent 70%); }
+.hero-split > .hero-visual:has(.affiche-jeu) { display: flex; align-items: center; min-height: 0; }
+
+.console-jeu { position: absolute; left: 16px; bottom: 16px; z-index: 2; width: min(300px, calc(100% - 32px));
+  border-radius: 12px; overflow: hidden; background: rgb(22 17 12 / .82); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 18px 40px -16px rgb(0 0 0 / .8); font: 500 12px/1.5 var(--font-mono); color: #e7dfd3; }
+.console-jeu__tete { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgb(255 255 255 / .07); color: #a89a88; }
+.console-jeu__tete b { color: #f1ebe2; font-weight: 600; }
+.console-jeu__tete .ui-dots { display: inline-flex; gap: 4px; }
+.console-jeu__tete .ui-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / .18); }
+.console-jeu__corps { padding: 10px 12px 12px; display: grid; gap: 3px; }
+.console-jeu__cmd { color: #a89a88; } .console-jeu__cmd b { color: #f1ebe2; }
+.console-jeu__curseur { display: inline-block; width: 6px; height: 12px; margin-left: 4px; vertical-align: -2px; background: #f1ebe2; animation: curseur 1s steps(1) infinite; }
+@keyframes curseur { 50% { opacity: 0; } }
+.console-jeu__barre { height: 3px; margin: 4px 0 6px; border-radius: 3px; background: rgb(255 255 255 / .1); overflow: hidden; }
+.console-jeu__barre i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; animation: barre 8s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes barre { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
+.console-jeu__ligne { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; opacity: 0; animation: ligne-console 8s ease infinite; animation-delay: calc(var(--i) * .55s + .4s); }
+.console-jeu__ligne > span:last-child { color: #a89a88; }
+.console-jeu__coche { color: #6fcf97; }
+@keyframes ligne-console { 0% { opacity: 0; transform: translateY(4px); } 6%, 86% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+.console-jeu__etat { color: #f1ebe2; font-weight: 600; margin-top: 4px; }
+.console-jeu__point { width: 8px; height: 8px; border-radius: 50%; background: #6fcf97; box-shadow: 0 0 0 0 rgb(111 207 151 / .6); animation: point-vie 2s infinite; }
+@property --joueurs { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.console-jeu__joueurs { --joueurs: 0; counter-reset: j var(--joueurs); animation: joueurs 8s ease-out infinite; animation-delay: 2.6s; font-weight: 600; color: #f1ebe2; }
+.console-jeu__joueurs::after { content: counter(j); }
+@keyframes joueurs { 0% { --joueurs: 0; } 60%, 100% { --joueurs: 14; } }
+@media (max-width: 639px) { .console-jeu { left: 10px; bottom: 10px; width: calc(100% - 20px); font-size: 11px; } .console-jeu__ligne:nth-of-type(n+5) { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .affiche-jeu__img, .console-jeu__barre i, .console-jeu__curseur { animation: none; }
+  .console-jeu__ligne { animation: none; opacity: 1; }
+  .console-jeu__joueurs { animation: none; --joueurs: 14; }
+}

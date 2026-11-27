@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { JEUX, prixAppel, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux, trouverJeu } from "@/lib/offres";
 import { ConfigurateurJeu } from "../../_client";
-import { AvisClients, CarteJeu, Faq, Fiche, Fleche, NoteClients, PanelDemo, VisuelJeu } from "../../_ui";
+import { AfficheJeu, AvisClients, CarteJeu, Faq, Fiche, Fleche, NoteClients, PanelDemo } from "../../_ui";
 
 export async function generateMetadata({ params }: PageProps<"/jeux/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -59,13 +59,7 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
               </div>
               <NoteClients />
             </div>
-            <div className="hero-visual frame frame--photo span-6 start-7">
-              <VisuelJeu jeu={jeu} prioritaire />
-              <div className="ly-float">
-                <div className="ly-float__row"><span className="ly-live">En ligne</span><span>{jeu.paliers[0].libelle}</span></div>
-                <div className="ly-float__title">Serveur {jeu.nom} prêt en 60 secondes</div>
-              </div>
-            </div>
+            <div className="hero-visual span-6 start-7"><AfficheJeu jeu={jeu} /></div>
           </div>
         </div>
       </section>
