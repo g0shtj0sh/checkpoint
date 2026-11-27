@@ -15,7 +15,8 @@ export const metadata: Metadata = {
     title: "Checkpoint : serveurs de jeux et VPS",
     description: "17 jeux, 3 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
   },
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-touch-icon.png" },
+  manifest: "/site.webmanifest",
   other: { "site-kind": "software", "page-type": "software" },
 };
 
@@ -33,6 +34,14 @@ const PALETTE = `:root {
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.045em;
 }`;
+
+// The Checkpoint flag (brand/logo, built by brand/source/build.py): a cream pole, two beige squares on a diagonal
+const LOGO = (
+  <svg className="logo-drapeau" viewBox="52 36 152 176" aria-hidden="true">
+    <path fill="var(--ink)" d="M52 48a12 12 0 0 1 24 0v152a12 12 0 0 1-24 0z" />
+    <path fill="var(--accent)" d="M84 40h60v44H84zM144 84h60v44h-60z" />
+  </svg>
+);
 
 const ARROW = (
   <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
@@ -79,7 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="nav">
           <div className="wrap nav__bar">
             <a className="skip-link" href="#top">Aller au contenu</a>
-            <a className="nav__logo" href="/"><span className="mark" data-mark="arc" aria-hidden="true"></span>Checkpoint</a>
+            <a className="nav__logo" href="/" aria-label="Checkpoint, accueil">{LOGO}<span>Checkpoint</span></a>
             <nav className="nav__links" aria-label="Principal">
               <div className="nav__item">
                 <a className="nav__link" href="/serveur-de-jeux">Serveurs de jeux {CHEV}</a>
@@ -157,7 +166,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="closing__links">
               <div className="grid">
                 <div className="span-4 stack-4">
-                  <a className="nav__logo" href="/"><span className="mark" data-mark="arc" aria-hidden="true"></span>Checkpoint</a>
+                  <a className="nav__logo" href="/" aria-label="Checkpoint, accueil">{LOGO}<span>Checkpoint</span></a>
                   <p className="footer__lede">Serveurs de jeux et VPS sur Ryzen 9, anti-DDoS inclus et support 7 jours sur 7. Une marque de JCorp.</p>
                 </div>
                 <div className="span-2 footer__col"><h3>Jeux</h3><ul>{DISPO.slice(0, 6).map((j) => <li key={j.slug}><a href={"/jeux/" + j.slug}>{j.nom}</a></li>)}<li><a href="/serveur-de-jeux">Tous les jeux</a></li></ul></div>

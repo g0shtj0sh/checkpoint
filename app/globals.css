@@ -268,3 +268,8 @@ a.card:hover, .atout:hover, .carte-jeu:hover .panel { box-shadow: 0 14px 36px -2
   .nav__item--carte > .nav__menu > .wrap { width: 100%; display: block; }
   .nav__item--carte .menu-col > .t-label { margin: 4px 0 2px; }
 }
+
+/* the Checkpoint flag next to the name */
+.nav__logo { display: inline-flex; align-items: center; gap: 10px; }
+.nav__logo .logo-drapeau { width: auto; height: 22px; flex: none; }
+.nav__logo:hover .logo-drapeau path:last-child { transform: translateX(1px); transition: transform .2s ease; }

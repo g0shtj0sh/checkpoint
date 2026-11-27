@@ -1,0 +1,31 @@
+{
+  "brand": "Checkpoint",
+  "tagline": "Serveurs de jeux et VPS, livrés en 60 secondes",
+  "brief": "Hébergeur de serveurs de jeux et de VPS de JCorp, pour les joueurs et les communautés. Fiable, rapide, joueur, sobre et chaleureux, dans la palette noyer et beige du site.",
+  "adjectives": ["fiable", "rapide", "joueur", "sobre"],
+  "criteria": "Lisible à 16 px, une seule idée, évite les clichés manette, éclair et bouclier, tient en une couleur.",
+  "mockups": ["website", "app-icon", "favicon-tab", "terminal", "sticker", "social"],
+  "nav": ["Serveurs de jeux", "VPS", "Cloud"],
+  "brand_color": "#9c7654",
+  "greyscale": false,
+  "designer": "JCorp",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Drapeau-étape",
+      "symbol": "logo/checkpoint-symbole.svg",
+      "lockup": "logo/checkpoint-horizontal.svg",
+      "symbol_on_tile": "logo/checkpoint-symbole-sombre.svg",
+      "lockup_on_dark": "logo/checkpoint-horizontal-sombre.svg",
+      "tile_color": "#17120c",
+      "idea": "Le drapeau à damier réduit à deux carrés : le point de passage où le jeu sauvegarde votre progression.",
+      "rationale": [
+        "Le checkpoint des jeux, sans manette ni éclair",
+        "Deux carrés en diagonale : un damier lisible jusqu'à 16 px",
+        "Hampe arrondie et carrés nets, sur une grille de 256"
+      ]
+    }
+  ],
+  "recommendation": "Drapeau-étape, retenu : une idée en une phrase, distincte dans la catégorie, et une version épaissie pour les petites tailles.",
+  "next_steps": ["Mise en place sur le site", "Favicon et icônes", "Guide d'usage"]
+}
