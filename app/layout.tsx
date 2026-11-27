@@ -91,17 +91,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <nav className="nav__links" aria-label="Principal">
               <div className="nav__item">
                 <a className="nav__link" href="/serveur-de-jeux">Serveurs de jeux {CHEV}</a>
-                <div className="nav__menu">
-                  <div className="wrap grid">
-                    {[0, 1, 2, 3].map((c) => (
-                      <div key={c} className="menu-col span-3">
-                        <p className="t-label">{c === 0 ? "17 jeux" : "\u00a0"}</p>
-                        {DISPO.slice(c * 5, c * 5 + 5).map((j) => (
-                          <EntreeMenu key={j.slug} href={"/jeux/" + j.slug} nom={j.nom} detail={`à partir de ${prixEuros(prixAppel(j)!)}`} image={`/images/jeux/${j.slug}-480.jpg`} />
-                        ))}
-                        {c === 3 && <EntreeMenu href="/serveur-de-jeux" nom="Tous les jeux" detail="et les 2 jeux à venir" icone="grille" />}
-                      </div>
-                    ))}
+                <div className="nav__menu nav__menu--jeux">
+                  <div className="wrap">
+                    <div className="menu-tete"><span className="t-label">Tous les jeux</span><a className="menu-tete__lien" href="/serveur-de-jeux">Voir les {DISPO.length} jeux{ARROW}</a></div>
+                    <div className="menu-col menu-jeux">
+                      {JEUX.map((j) => j.bientot
+                        ? <EntreeMenu key={j.slug} href="/serveur-de-jeux" nom={j.nom} detail="bientôt disponible" image={`/images/jeux/${j.slug}-480.jpg`} />
+                        : <EntreeMenu key={j.slug} href={"/jeux/" + j.slug} nom={j.nom} detail={`à partir de ${prixEuros(prixAppel(j)!)}`} image={`/images/jeux/${j.slug}-480.jpg`} />)}
+                    </div>
                   </div>
                 </div>
               </div>
