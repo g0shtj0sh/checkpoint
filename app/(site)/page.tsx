@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
 import { VPS, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
-import { AvisClients, CarteJeu, Fiche, Fleche, HeroCollage, Icone, Logo, NoteClients, PanelDemo } from "./_ui";
+import { AvisClients, CarteJeu, Fiche, Fleche, HeroCollage, Icone, Logo, NoteClients, PanelDemo } from "@/app/_ui";
 
 async function GrilleJeux() {
   await connection(); // the database is read at request time, never during the build

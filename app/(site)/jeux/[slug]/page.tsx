@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JEUX, prixAppel, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux, trouverJeu } from "@/lib/offres";
-import { ConfigurateurJeu } from "../../_client";
-import { AfficheJeu, AvisClients, CarteJeu, Faq, Fiche, Fleche, NoteClients, PanelDemo } from "../../_ui";
+import { ConfigurateurJeu } from "@/app/_client";
+import { AfficheJeu, AvisClients, CarteJeu, Faq, Fiche, Fleche, NoteClients, PanelDemo } from "@/app/_ui";
 
 export async function generateMetadata({ params }: PageProps<"/jeux/[slug]">): Promise<Metadata> {
   const { slug } = await params;

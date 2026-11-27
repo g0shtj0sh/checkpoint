@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VPS, prixEuros, type GammeVps } from "@/lib/catalogue";
 import { trouverVps } from "@/lib/offres";
-import { ConfigurateurVps } from "../../_client";
-import { AvisClients, Faq, Fiche, Fleche, NoteClients } from "../../_ui";
+import { ConfigurateurVps } from "@/app/_client";
+import { AvisClients, Faq, Fiche, Fleche, NoteClients } from "@/app/_ui";
 
 export async function generateMetadata({ params }: PageProps<"/vps/[gamme]">): Promise<Metadata> {
   const { gamme } = await params;

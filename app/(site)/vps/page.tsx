@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { prixEuros, type GammeVps } from "@/lib/catalogue";
 import { listerVps } from "@/lib/offres";
-import { NoteClients } from "../_ui";
+import { NoteClients } from "@/app/_ui";
 
 export const metadata: Metadata = { title: "VPS Linux et Windows à partir de 5,99 € par mois" };
 

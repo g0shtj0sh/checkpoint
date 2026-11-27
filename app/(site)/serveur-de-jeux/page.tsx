@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { JEUX } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
-import { CarteJeu, NoteClients } from "../_ui";
+import { CarteJeu, NoteClients } from "@/app/_ui";
 
 export const metadata: Metadata = { title: "Serveurs de jeux : 17 jeux à partir de 2,99 € par mois" };
 

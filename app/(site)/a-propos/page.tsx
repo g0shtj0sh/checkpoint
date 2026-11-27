@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JEUX, VPS } from "@/lib/catalogue";
-import { Fiche, Fleche, NoteClients } from "../_ui";
+import { Fiche, Fleche, NoteClients } from "@/app/_ui";
 
 export const metadata: Metadata = { title: "À propos de Checkpoint" };
 

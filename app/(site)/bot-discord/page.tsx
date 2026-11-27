@@ -2,8 +2,8 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { lireBot, type Bot } from "@/lib/offres";
-import { FormulesBot } from "../_client";
-import { AvisClients, Faq, Fleche, FenetreConsole, Logo, NoteClients } from "../_ui";
+import { FormulesBot } from "@/app/_client";
+import { AvisClients, Faq, Fleche, FenetreConsole, Logo, NoteClients } from "@/app/_ui";
 
 export const metadata: Metadata = { title: "Hébergement de bot Discord à partir de 1,99 € par mois" };
 

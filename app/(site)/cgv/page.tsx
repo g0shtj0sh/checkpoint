@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageTexte } from "../_page-texte";
+import { PageTexte } from "@/app/_page-texte";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 
