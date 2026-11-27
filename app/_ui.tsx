@@ -164,7 +164,9 @@ export function Console({ titre = "minecraft", cmd = "demarrer", ram = "8 Go", j
 // The window that holds the console: the lit glass ground of the kit behind it
 // The page's one effect (taste-skill: one effect a page): the hero's window carries it, the others are flat.
 export function FenetreConsole(props: Parameters<typeof Console>[0] & { seed?: number; effet?: boolean }) {
-  const fx = props.effet === false ? {} : { "data-fx": "fluted-glass", "data-fx-seed": props.seed ?? 7 };
+  // without the effect: the console alone, no frame around it (it still types its lines on a loop)
+  if (props.effet === false) return <div className="console-seule" data-ui-pause-host><div data-ui-loop><Console {...props} /></div></div>;
+  const fx = { "data-fx": "fluted-glass", "data-fx-seed": props.seed ?? 7 };
   return (
     <div className="frame fenetre-console" data-visual {...fx}>
       <div className="stage"><div className="at-rise fit" style={{ ["--ax" as string]: "40px", ["--ay" as string]: "40px" }} data-ui-loop>
