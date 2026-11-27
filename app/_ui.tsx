@@ -246,8 +246,8 @@ export function Mosaique({ jeux }: { jeux: Jeu[] }) {
 const COLLAGE: { slug: string; x: number; y: number; w: number; r: number; pf: number }[] = [
   { slug: "fivem", x: 56, y: 8, w: 300, r: -6, pf: 0.95 },
   { slug: "ark-survival-ascended", x: 86, y: 26, w: 330, r: 4, pf: 1.2 },
-  { slug: "redm", x: 66, y: 46, w: 250, r: 5, pf: 0.7 },
-  { slug: "rust", x: 74, y: 76, w: 280, r: -5, pf: 1.05 },
+  { slug: "redm", x: 74, y: 47, w: 240, r: 5, pf: 0.7 },
+  { slug: "rust", x: 70, y: 80, w: 270, r: -5, pf: 1.05 },
   { slug: "palworld", x: 93, y: 64, w: 220, r: -7, pf: 0.55 },
   { slug: "minecraft", x: 84, y: 4, w: 190, r: 8, pf: 0.4 },
   { slug: "valheim", x: 98, y: 93, w: 230, r: 6, pf: 0.6 },

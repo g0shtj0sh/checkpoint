@@ -53,6 +53,14 @@ function compter(el: HTMLElement) {
 }
 
 export function FondVivant() {
+  // the bar thickens once the page has scrolled
+  useEffect(() => {
+    const nav = document.querySelector(".nav");
+    const maj = () => nav?.classList.toggle("is-scrolled", scrollY > 12);
+    addEventListener("scroll", maj, { passive: true });
+    maj();
+    return () => removeEventListener("scroll", maj);
+  }, []);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     document.documentElement.classList.add("rv-on");

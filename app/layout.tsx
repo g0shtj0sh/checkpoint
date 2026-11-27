@@ -141,6 +141,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </nav>
             <div className="nav__actions">
+              <a className="nav__statut" href="/statut"><span className="nav__point" aria-hidden="true" />Statut</a>
               <a className="btn btn--primary" href="/serveur-de-jeux">Choisir un serveur</a>
             </div>
             <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">

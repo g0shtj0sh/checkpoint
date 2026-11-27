@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { VPS, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
 import { AvisClients, CarteJeu, Fiche, Fleche, HeroCollage, Icone, Logo, NoteClients, PanelDemo } from "./_ui";
@@ -16,6 +16,17 @@ async function GrilleJeux() {
   return <div className="grid">{jeux.map((j) => <CarteJeu key={j.slug} jeu={j} />)}</div>;
 }
 
+// The hero headline, word by word: each word rises from under its own line, one after another
+function Mots({ texte, depart }: { texte: string; depart: number }) {
+  return (
+    <>
+      {texte.split(" ").map((m, i) => (
+        <Fragment key={i}><span className="mot" aria-hidden="true"><span style={{ ["--s" as string]: depart + i }}>{m}</span></span>{" "}</Fragment>
+      ))}
+    </>
+  );
+}
+
 const ATOUTS: [string, string, string][] = [
   ["cpu", "Des processeurs à 5,7 GHz", "AMD Ryzen 9 7950X3D, mémoire DDR5 ECC dédiée et disques NVMe sur chaque serveur de jeu."],
   ["bouclier", "Anti-DDoS inclus", "Le trafic d'attaque est filtré en permanence, avant d'atteindre votre serveur, sans option à payer."],
@@ -28,7 +39,7 @@ const ATOUTS: [string, string, string][] = [
 export default function Accueil() {
   return (
     <main id="top">
-      <section className="hero hero-nexus" data-enter aria-labelledby="hero-h">
+      <section className="hero hero-nexus" aria-labelledby="hero-h">
         <div className="hn-fond" aria-hidden="true">
           <div className="hn-grille" />
           <div className="hn-blob hn-blob--1" /><div className="hn-blob hn-blob--2" /><div className="hn-blob hn-blob--3" />
@@ -37,14 +48,14 @@ export default function Accueil() {
         </div>
         <div className="wrap">
           <div className="hn-texte">
-            <p className="hn-badge"><span className="hn-point" />17 jeux en ligne<span className="hn-sep" />4,6/5 sur 412 avis</p>
-            <h1 id="hero-h">Serveurs de jeux et VPS <em>livrés en 60 secondes</em></h1>
-            <p className="t-lead">Minecraft, FiveM, Rust, Palworld ou ARK sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
-            <div className="btn-row">
+            <p className="hn-badge hn-seq" style={{ ["--s" as string]: 0 }}><span className="hn-point" />17 jeux en ligne<span className="hn-sep" />4,6/5 sur 412 avis</p>
+            <h1 id="hero-h" aria-label="Serveurs de jeux et VPS livrés en 60 secondes"><Mots texte="Serveurs de jeux et VPS" depart={2} /><em><Mots texte="livrés en 60 secondes" depart={7} /></em></h1>
+            <p className="t-lead hn-seq" style={{ ["--s" as string]: 12 }}>Minecraft, FiveM, Rust, Palworld ou ARK sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
+            <div className="btn-row hn-seq" style={{ ["--s" as string]: 14 }}>
               <a className="btn btn--primary" href="/serveur-de-jeux">Voir les 17 jeux<Fleche /></a>
               <a className="btn btn--secondary" href="/vps">Découvrir les VPS</a>
             </div>
-            <NoteClients />
+            <div className="hn-seq" style={{ ["--s" as string]: 16 }}><NoteClients /></div>
           </div>
         </div>
       </section>
