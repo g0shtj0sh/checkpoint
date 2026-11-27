@@ -1,10 +1,10 @@
 // Content pages: blog, glossary, legal. Checkpoint and JCorp are fictitious (BTS SIO SISR project).
 
-export type Article = { slug: string; titre: string; date: string; resume: string; corps: string[] };
+export type Article = { slug: string; titre: string; date: string; resume: string; image: string; corps: string[] };
 
 export const ARTICLES: Article[] = [
   {
-    slug: "choisir-la-ram-serveur-minecraft", titre: "Combien de mémoire pour un serveur Minecraft", date: "2026-11-12",
+    slug: "choisir-la-ram-serveur-minecraft", titre: "Combien de mémoire pour un serveur Minecraft", date: "2026-11-12", image: "/images/jeux/minecraft-960.jpg",
     resume: "Vanilla, plugins ou modpacks : la mémoire à prévoir selon le nombre de joueurs et les mods.",
     corps: [
       "Un serveur vanilla de dix joueurs tient dans 4 Go de mémoire. Au-delà, chaque joueur charge des morceaux du monde, et la mémoire monte avec la distance de vue.",
@@ -13,7 +13,7 @@ export const ARTICLES: Article[] = [
     ],
   },
   {
-    slug: "proteger-son-serveur-ddos", titre: "Comment un serveur de jeu est protégé contre les DDoS", date: "2026-10-28",
+    slug: "proteger-son-serveur-ddos", titre: "Comment un serveur de jeu est protégé contre les DDoS", date: "2026-10-28", image: "/images/illu/anti-ddos.jpg",
     resume: "Ce que fait le filtrage XDP, pourquoi il est inclus et ce qu'il ne remplace pas.",
     corps: [
       "Une attaque par déni de service envoie plus de trafic que la ligne n'en supporte. Le filtrage doit donc intervenir avant le serveur, au plus près de la carte réseau.",
@@ -22,7 +22,7 @@ export const ARTICLES: Article[] = [
     ],
   },
   {
-    slug: "supervision-prometheus-grafana", titre: "Comment nous surveillons nos serveurs", date: "2026-11-19",
+    slug: "supervision-prometheus-grafana", titre: "Comment nous surveillons nos serveurs", date: "2026-11-19", image: "/images/illu/datacenter.jpg",
     resume: "Prometheus, Grafana et des alertes Discord : la supervision qui tourne derrière Checkpoint.",
     corps: [
       "Chaque machine expose ses mesures (processeur, mémoire, disque, services) ; Prometheus les relève toutes les quinze secondes et les garde quinze jours.",

@@ -13,10 +13,12 @@ export default function Blog() {
           <div className="section-head"><h1 id="blog-h">Le blog Checkpoint</h1><p>Guides pour héberger et surveiller un serveur de jeu.</p></div>
           <div className="grid">
             {ARTICLES.map((a) => (
-              <a key={a.slug} className="card span-4 stack-4" href={`/blog/${a.slug}`}>
+              <a key={a.slug} className="card span-4 stack-4 carte-article" href={`/blog/${a.slug}`}>
+                <div className="carte-article__img"><img src={a.image} alt="" width={960} height={640} loading="lazy" /></div>
                 <p className="t-small muted">{date(a.date)}</p>
                 <h2 className="t-card">{a.titre}</h2>
                 <p>{a.resume}</p>
+                <span className="link">Lire l&apos;article</span>
               </a>
             ))}
           </div>

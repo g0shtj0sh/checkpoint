@@ -26,6 +26,23 @@ export default function APropos() {
           ]} /></div>
         </div>
       </section>
+
+      <section className="section" aria-labelledby="infra-h">
+        <div className="wrap grid grid--top">
+          <div className="span-6"><div className="illu"><img src="/images/illu/datacenter.jpg" alt="Une salle de serveurs éclairée de lumière ambrée" width={1200} height={800} loading="lazy" /></div></div>
+          <div className="span-5 start-8 section-head">
+            <h2 id="infra-h">Une vraie infrastructure derrière le site</h2>
+            <p>Les machines tournent sur un hyperviseur Proxmox : annuaire Active Directory, supervision Prometheus et Grafana, parc suivi dans GLPI, et ce site déployé par Dokploy à chaque modification.</p>
+            <div className="chiffres chiffres--2">
+              <div><b>6</b><span>machines supervisées</span></div>
+              <div><b>15 s</b><span>entre deux relevés</span></div>
+              <div><b>16</b><span>règles d&apos;alerte</span></div>
+              <div><b>1 min</b><span>pour être prévenu</span></div>
+            </div>
+            <p><a className="link" href="/statut">Voir le statut en direct</a></p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

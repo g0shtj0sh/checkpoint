@@ -388,3 +388,16 @@ main > section:first-child:not(.hero-nexus) :is(.hero-visual, .illu, .fenetre-co
 @media (prefers-reduced-motion: reduce) {
   main > section:first-child:not(.hero-nexus) *, main > section:first-child:not(.hero-nexus)::after { animation: none !important; }
 }
+
+/* inner pages: the first section starts clear of the fixed bar */
+main > section:first-child:not(.hero) { padding-top: calc(var(--nav, 72px) + clamp(40px, 6vw, 88px)) !important; }
+main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 72px) + clamp(32px, 5vw, 64px)) !important; }
+
+/* every game card's picture the same height, last row included */
+.carte-jeu .panel { flex: none; height: var(--p-h) !important; min-height: var(--p-h); }
+
+/* blog cards: a cover picture */
+.carte-article__img { margin: calc(var(--card-pad, 28px) * -1) calc(var(--card-pad, 28px) * -1) 8px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.carte-article__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.carte-article:hover .carte-article__img img { transform: scale(1.04); }
+.chiffres--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
