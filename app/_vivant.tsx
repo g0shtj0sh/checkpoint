@@ -25,10 +25,11 @@ function animations() {
       if (e.dataset.rv !== undefined || e.closest(".hero, .nav")) continue;
       const parent = e.parentElement!, n = rang.get(parent) ?? 0;
       rang.set(parent, n + 1);
+      // already on screen: never hide it (hiding then showing what is visible is what made pages blink)
+      if (e.getBoundingClientRect().top < innerHeight) { e.dataset.rv = "fixe"; continue; }
       e.dataset.rv = "";
       e.style.setProperty("--rv-d", `${Math.min(n, 8) * 70}ms`);
-      if (e.getBoundingClientRect().top < innerHeight * 0.92) requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add("vu")));
-      else vus.observe(e);
+      vus.observe(e);
     }
     for (const b of document.querySelectorAll<HTMLElement>(".chiffres b:not([data-compte])")) { b.dataset.compte = ""; comptes.observe(b); }
   };
