@@ -273,3 +273,48 @@ a.card:hover, .atout:hover, .carte-jeu:hover .panel { box-shadow: 0 14px 36px -2
 .nav__logo { display: inline-flex; align-items: center; gap: 10px; }
 .nav__logo .logo-drapeau { width: auto; height: 22px; flex: none; }
 .nav__logo:hover .logo-drapeau path:last-child { transform: translateX(1px); transition: transform .2s ease; }
+
+/* ===== v1.4: a livelier, smoother page ===== */
+html { scroll-behavior: smooth; }
+main { animation: page-entree .5s ease both; }
+@keyframes page-entree { from { opacity: 0; } }
+
+/* appear on scroll: up and in, one after another inside a group */
+.rv-on [data-rv] { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(4px);
+  transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--rv-d, 0ms), transform .8s cubic-bezier(.2,.7,.2,1) var(--rv-d, 0ms), filter .7s ease var(--rv-d, 0ms); }
+.rv-on [data-rv].vu { opacity: 1; transform: none; filter: none; }
+/* once shown, cards answer the pointer again with their own quicker transition */
+.rv-on .card[data-rv].vu, .rv-on .carte-jeu[data-rv].vu { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, opacity .7s ease; }
+
+/* a light that sweeps across a card on hover */
+.card, .carte-jeu .panel, .illu { position: relative; overflow: hidden; }
+.card::after, .carte-jeu .panel::after, .illu::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 240 220 / .10) 50%, transparent 65%); transform: translateX(-120%); }
+.card:hover::after, .carte-jeu:hover .panel::after, .illu:hover::after { transform: translateX(120%); transition: transform .9s ease; }
+
+/* icons breathe a little */
+.ico { transition: transform .3s ease, background .3s ease; }
+.card:hover .ico, .zones li:hover .ico { transform: translateY(-2px) rotate(-4deg); background: color-mix(in oklab, var(--accent) 22%, transparent); }
+
+/* the games strip under the hero */
+.defile { overflow: hidden; padding-block: 18px; border-block: 1px solid var(--line); background: color-mix(in oklab, var(--ink) 2%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.defile__piste { display: flex; width: max-content; animation: defile 60s linear infinite; }
+.defile:hover .defile__piste { animation-play-state: paused; }
+.defile__lot { display: flex; gap: 14px; padding-right: 14px; }
+.defile img { width: 150px; height: 84px; object-fit: cover; border-radius: 10px; opacity: .8; transition: opacity .3s ease, transform .3s ease; }
+.defile img:hover { opacity: 1; transform: translateY(-3px); }
+@keyframes defile { to { transform: translateX(-50%); } }
+
+/* game cards: the price line slides in a hint of colour */
+.carte-jeu h3 { transition: color .25s ease; }
+.carte-jeu:hover h3 { color: var(--accent); }
+/* links' underline draws */
+.link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s ease; }
+.link:hover { background-size: 100% 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  main, .defile__piste { animation: none; }
+  .card::after, .carte-jeu .panel::after, .illu::after { display: none; }
+}

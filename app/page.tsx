@@ -49,6 +49,18 @@ export default function Accueil() {
         </div>
       </section>
 
+      <div className="defile" aria-hidden="true">
+        <div className="defile__piste">
+          {[0, 1].map((k) => (
+            <div key={k} className="defile__lot">
+              {["minecraft", "fivem", "rust", "palworld", "valheim", "ark-survival-ascended", "7-days-to-die", "garrys-mod", "dayz", "terraria", "satisfactory", "redm"].map((s) => (
+                <img key={s} src={`/images/jeux/${s}-480.jpg`} alt="" width={180} height={120} loading="lazy" />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <section className="section" aria-labelledby="pourquoi-h">
         <div className="wrap stack-6">
           <div className="section-head"><h2 id="pourquoi-h">Pourquoi héberger son serveur chez Checkpoint</h2></div>
