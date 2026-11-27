@@ -18,19 +18,19 @@ export const metadata: Metadata = {
   other: { "site-kind": "software", "page-type": "software" },
 };
 
-export const viewport: Viewport = { themeColor: "#0d0a07" };
+export const viewport: Viewport = { themeColor: "#17120c" };
 
 const PALETTE = `:root {
-  --p-bg: #0d0a07; --p-surface: #1a140e; --p-ink: #f5eee4; --p-muted: #ab9c8b;
-  --p-accent: #ff9a3c; --p-accent-ink: #170d04; --p-action: #ff8a24; --p-action-ink: #170d04;
-  --p-inv-bg: #ff8a24; --p-inv-surface: #f07c18; --p-inv-ink: #140b03; --p-inv-muted: #4a2a10;
-  --p-inv-accent: #140b03; --p-inv-accent-ink: #ff8a24; --p-inv-action: #140b03; --p-inv-action-ink: #ff9a3c;
-  --font-display: "Chakra Petch", "Geist", system-ui, sans-serif;
+  --p-bg: #17120c; --p-surface: #221a12; --p-ink: #ece6dc; --p-muted: #a69a8a;
+  --p-accent: #c9a582; --p-accent-ink: #17120c; --p-action: #c9a582; --p-action-ink: #17120c;
+  --p-inv-bg: #c9a582; --p-inv-surface: #bb9874; --p-inv-ink: #111111; --p-inv-muted: #3a3129;
+  --p-inv-accent: #111111; --p-inv-accent-ink: #c9a582; --p-inv-action: #111111; --p-inv-action-ink: #c9a582;
+  --font-display: "Geist", system-ui, sans-serif;
   --font-text: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 700;
-  --display-tracking: -0.01em;
-  --display-tracking-xl: -0.015em;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
 }`;
 
 const ARROW = (
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             footer-dark · close-word · rhythm surface-pairs · buttons solid · mark arc · moment word-highlight */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/system.css" />
         <link rel="stylesheet" href="/assets/ui/cards.css" />
         <link rel="stylesheet" href="/assets/motion/motion.css" />

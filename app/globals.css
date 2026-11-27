@@ -226,3 +226,23 @@ a.card:hover, .atout:hover, .carte-jeu:hover .panel { box-shadow: 0 18px 50px -2
 
 /* console frames: a dark ground lit in amber, no beige */
 .fenetre-console:not([data-fx]) { background: radial-gradient(120% 90% at 70% 10%, rgb(255 140 40 / .28), transparent 60%), linear-gradient(160deg, #2a1a0c, #120c07); border: 1px solid rgb(255 255 255 / .08); }
+
+/* ===== v1.3: the walnut-tan look again, quieter: less neon, same structure ===== */
+main > section.hero-nexus { background: #120e09; }
+.hn-texte h1 { font-weight: 500; letter-spacing: -0.035em; font-size: clamp(38px, 4.8vw, 68px); }
+.hn-texte h1 em { text-shadow: none; color: var(--accent); }
+.hn-blob { filter: blur(90px); }
+.hn-blob--1 { background: radial-gradient(circle, rgb(201 165 130 / .20), transparent 62%); }
+.hn-blob--2 { background: radial-gradient(circle, rgb(150 95 55 / .22), transparent 64%); }
+.hn-blob--3 { background: radial-gradient(circle, rgb(201 165 130 / .08), transparent 62%); }
+.hn-grille { opacity: .45; }
+.hn-carte { border-color: rgb(255 255 255 / .08); box-shadow: 0 18px 40px rgb(0 0 0 / .5); }
+.hn-voile { background: linear-gradient(90deg, #120e09 0%, rgb(18 14 9 / .8) 36%, rgb(18 14 9 / 0) 76%),
+  radial-gradient(140% 120% at 30% 40%, transparent 46%, rgb(18 14 9 / .7) 100%), linear-gradient(transparent 80%, var(--bg) 100%); }
+.hn-point { background: var(--accent); animation: none; }
+.lueur { background: radial-gradient(480px circle at var(--cx, 50%) var(--cy, 30%), rgb(236 210 180 / .035), transparent 60%); }
+.btn--primary, .btn--primary:hover { box-shadow: none; }
+a.card:hover, .atout:hover, .carte-jeu:hover .panel { box-shadow: 0 14px 36px -22px rgb(0 0 0 / .8); }
+.chiffres b { color: var(--ink); }
+.fenetre-console:not([data-fx]) { background: linear-gradient(160deg, #2a2118, #17120c); }
+@media (max-width: 767px) { .hn-voile { background: linear-gradient(180deg, rgb(18 14 9 / .6) 0%, rgb(18 14 9 / .9) 55%, var(--bg) 100%); } }
