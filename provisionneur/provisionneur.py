@@ -208,7 +208,7 @@ def commande(cid, sid, action, arg):
                 ok = etat_conteneur(sid) is None
                 res = "Conteneur et données supprimés." if ok else "Suppression incomplète."
                 if ok:
-                    maj(cur, sid, statut="supprime", cpu_pct=None, ram_utilisee_mo=None, joueurs=None,
+                    maj(cur, sid, statut="supprime", port=None, cpu_pct=None, ram_utilisee_mo=None, joueurs=None,
                         message="Serveur supprimé.")
         except Exception as e:
             ok, res = False, str(e)

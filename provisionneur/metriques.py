@@ -42,13 +42,19 @@ def collecter(database_url, ram_max):
         cur.execute("SELECT statut, count(*) FROM demandes GROUP BY statut")
         for st, n in cur.fetchall():
             s.m("checkpoint_commandes", n, "Commandes par statut", statut=st)
-        cur.execute("""SELECT coalesce(sum(total_mensuel),0)/100.0, count(*),
+        # revenu mensuel : abonnements en cours seulement (un serveur supprimé met fin à l'abonnement)
+        cur.execute("""SELECT coalesce(sum(d.total_mensuel),0)/100.0 FROM demandes d
+                       WHERE d.statut='payee' AND (
+                         EXISTS (SELECT 1 FROM serveurs s WHERE s.commande=d.reference AND s.statut<>'supprime')
+                         -- offres sans serveur de jeu (VPS, bot) ; un jeu sans serveur (jeu retiré) ne compte pas
+                         OR (d.produit NOT LIKE 'jeu-%' AND NOT EXISTS (SELECT 1 FROM serveurs s WHERE s.commande=d.reference)))""")
+        s.m("checkpoint_revenu_mensuel_euros", cur.fetchone()[0], "Revenu mensuel récurrent TTC des abonnements en cours")
+        cur.execute("""SELECT 0, count(*),
                               count(*) FILTER (WHERE paye_le > now() - interval '24 hours'),
                               count(*) FILTER (WHERE paye_le > now() - interval '30 days'),
                               count(DISTINCT lower(email))
                        FROM demandes WHERE statut='payee'""")
         ca, payees, j1, j30, clients = cur.fetchone()
-        s.m("checkpoint_revenu_mensuel_euros", ca, "Revenu mensuel récurrent TTC des commandes payées")
         s.m("checkpoint_commandes_payees_total", payees, "Commandes payées depuis l'ouverture", "counter")
         s.m("checkpoint_commandes_payees_24h", j1, "Commandes payées sur 24 h")
         s.m("checkpoint_commandes_payees_30j", j30, "Commandes payées sur 30 jours")

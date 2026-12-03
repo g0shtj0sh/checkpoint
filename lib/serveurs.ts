@@ -128,11 +128,11 @@ export async function commandesEnAttente(id: string): Promise<number> {
 
 // Factures : la table demandes n'a pas de colonne client ; le seul lien réel avec CL-00412 est le serveur
 // créé par la commande. On ne montre donc que les commandes payées qui ont produit un serveur du client.
-export type Facture = { facture: string; reference: string; produit: string; total_mensuel: number; moyen_paiement: string | null; paye_le: string; serveur: string; nom: string };
+export type Facture = { facture: string; reference: string; produit: string; total_mensuel: number; moyen_paiement: string | null; paye_le: string; serveur: string; nom: string; actif: boolean };
 
 export async function listerFactures(): Promise<Facture[]> {
   return requete<Facture>(
-    `SELECT d.facture, d.reference, d.produit, d.total_mensuel, d.moyen_paiement, d.paye_le, s.id AS serveur, s.nom
+    `SELECT d.facture, d.reference, d.produit, d.total_mensuel, d.moyen_paiement, d.paye_le, s.id AS serveur, s.nom, s.statut <> 'supprime' AS actif
        FROM demandes d JOIN serveurs s ON s.commande = d.reference
       WHERE d.statut = 'payee' AND s.client = $1 ORDER BY d.paye_le DESC`,
     [CLIENT.numero],

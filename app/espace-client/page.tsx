@@ -22,12 +22,14 @@ async function Tableau() {
   const { serveurs, factures, activite, tickets } = donnees;
   const enLigne = serveurs.filter((s) => s.statut === "en_ligne").length;
   const ouverts = tickets.filter((t) => t.statut === "Ouvert").length;
-  const mensuel = factures.reduce((t, f) => t + f.total_mensuel, 0);
+  // a deleted server ends its subscription: its invoices stay in the history but no longer count per month
+  const abonnements = factures.filter((f) => f.actif);
+  const mensuel = abonnements.reduce((t, f) => t + f.total_mensuel, 0);
   return (
     <>
       <div className="ec-tuiles">
         <a className="ec-tuile" href="/espace-client/serveurs"><span>Serveurs</span><b>{serveurs.length}</b><small>{enLigne} en ligne</small></a>
-        <a className="ec-tuile" href="/espace-client/factures"><span>Abonnements</span><b>{factures.length ? prixEuros(mensuel) : "—"}</b><small>{factures.length ? "par mois au total" : "aucune commande"}</small></a>
+        <a className="ec-tuile" href="/espace-client/factures"><span>Abonnements</span><b>{abonnements.length ? prixEuros(mensuel) : "—"}</b><small>{abonnements.length ? "par mois au total" : "aucun abonnement en cours"}</small></a>
         <a className="ec-tuile" href="/espace-client/support"><span>Tickets ouverts</span><b>{ouverts}</b><small>réponse sous 24 h</small></a>
         <div className="ec-tuile"><span>Client depuis</span><b>{new Date(CLIENT.depuis).toLocaleDateString("fr-FR", { month: "short", year: "numeric" })}</b><small>{dateCourte(CLIENT.depuis)}</small></div>
       </div>
