@@ -39,8 +39,9 @@ Variables : `DATABASE_URL` (obligatoire), `CP_RACINE` (défaut `/srv/checkpoint`
 ## Métriques Prometheus (port 9105, `/metrics`)
 `metriques.py` lit la base à chaque collecte : commandes, revenu mensuel, clients, tickets, catalogue, et pour
 **chaque serveur** non supprimé une série `checkpoint_serveur_*` (statut, CPU, RAM, joueurs) étiquetée par
-`serveur`, `nom`, `jeu`, `client`. Un serveur commandé apparaît donc seul dans Grafana. Tableau et jobs
-Prometheus : dossier `supervision/` du dépôt.
+`serveur`, `nom`, `jeu`, `client`. Un serveur commandé apparaît donc seul dans Grafana. Les panneaux sont
+intégrés au tableau Grafana « JCorp — Supervision de l'infrastructure » ; `supervision/tableau.py` génère les
+sections Checkpoint (`checkpoint.json`), `supervision/prometheus-jobs.yml` contient les tâches Prometheus.
 
 ## Limites
 - FiveM exige une clé de licence Cfx.re gratuite (`configuration.licence`, à créer sur keymaster.fivem.net) ;
