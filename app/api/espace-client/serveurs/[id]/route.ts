@@ -51,6 +51,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   try {
     const s = await lireServeur(id);
     if (!s) return Response.json({ erreur: "Serveur introuvable" }, { status: 404 });
+    if (s.licenceManquante && (action === "demarrer" || action === "redemarrer" || action === "console")) {
+      return Response.json({ erreur: "Clé de licence FiveM manquante : ajoutez-la dans l'onglet Paramètres du serveur (gratuite sur portal.cfx.re).", code: "licence" }, { status: 409 });
+    }
     if (!PERMIS[action].includes(s.statut)) return Response.json({ erreur: "Action impossible dans l'état actuel du serveur" }, { status: 409 });
     if ((await commandesEnAttente(id)) >= 5) return Response.json({ erreur: "Trop de commandes en attente : patientez quelques secondes" }, { status: 429 });
     const n = await demanderAction(id, action, argument);
