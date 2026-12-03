@@ -163,17 +163,6 @@ body { background: var(--bg); }
 h1, h2, h3, .close__word, .recap__prix, .chiffres b { font-family: var(--font-display); }
 h1, h2 { text-transform: none; }
 
-/* the glow under the pointer: home hero only. Two eased layers (a warm core, a wide halo) instead of one linear
-   gradient, which drew visible rings on the dark ground; a light grain inside the glow hides the last steps. */
-.hn-lueur { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s ease; mix-blend-mode: screen;
-  background:
-    radial-gradient(240px circle at var(--lx, 50%) var(--ly, 40%), rgb(255 205 150 / .10), rgb(255 205 150 / .072) 18%, rgb(255 205 150 / .045) 36%, rgb(255 205 150 / .022) 56%, rgb(255 205 150 / .007) 78%, transparent),
-    radial-gradient(640px circle at var(--lx, 50%) var(--ly, 40%), rgb(240 145 70 / .085), rgb(240 145 70 / .062) 16%, rgb(240 145 70 / .04) 33%, rgb(240 145 70 / .021) 52%, rgb(240 145 70 / .008) 72%, rgb(240 145 70 / .002) 88%, transparent); }
-.hn-lueur::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E");
-  -webkit-mask-image: radial-gradient(560px circle at var(--lx, 50%) var(--ly, 40%), #000, transparent 75%);
-          mask-image: radial-gradient(560px circle at var(--lx, 50%) var(--ly, 40%), #000, transparent 75%); }
-.hn-lueur.is-on { opacity: 1; }
 
 /* the home hero: grid, drifting colour, the floating collage */
 main > section.hero-nexus { position: relative; overflow: hidden; isolation: isolate; background: #0b0806;

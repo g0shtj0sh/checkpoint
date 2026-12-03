@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 // The living ground: the pointer's position as CSS variables on <html>.
-// --mx/--my run from -1 to 1 (the hero collage leans on them). The glow itself lives in the home hero (_lueur.tsx).
+// --mx/--my run from -1 to 1 (the hero collage leans on them).
 // What appears as you scroll: headings, cards, pictures, rows, each after the one before it in the same group
 const APPARAIT = [
   "main > section:not(.hero) .section-head", "main > section:not(.hero) .section-head--row", "main .card", "main .carte-jeu", "main .illu",
