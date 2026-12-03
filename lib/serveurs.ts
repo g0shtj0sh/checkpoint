@@ -40,6 +40,8 @@ export type Serveur = {
   id: string; jeu: JeuServeur; nom: string; commande: string | null; statut: string; message: string | null;
   port: number | null; ram_mo: number; joueurs_max: number; cpu_pct: number | null; ram_utilisee_mo: number | null;
   joueurs: number | null; cree_le: string; maj_le: string | null; configuration: Record<string, string>;
+  /** FiveM : vrai si aucune clé de licence n'est enregistrée (la clé elle-même n'est jamais renvoyée) */
+  licenceManquante?: boolean;
 };
 
 const COLONNES = `id, jeu, nom, commande, statut, message, port, ram_mo, joueurs_max, cpu_pct, ram_utilisee_mo, joueurs, cree_le, maj_le, configuration`;
@@ -47,7 +49,7 @@ const COLONNES = `id, jeu, nom, commande, statut, message, port, ram_mo, joueurs
 function nettoyer(r: Serveur): Serveur {
   const c: Record<string, string> = {};
   for (const k of CONFIG_PUBLIQUE) if (r.configuration?.[k] != null) c[k] = String(r.configuration[k]);
-  return { ...r, configuration: c };
+  return { ...r, configuration: c, licenceManquante: r.jeu === "fivem" ? !r.configuration?.licence : undefined };
 }
 
 async function requete<T>(sql: string, params: unknown[] = []): Promise<T[]> {
