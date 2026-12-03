@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 import psycopg
 
+import api
 import metriques
 
 DATABASE_URL = os.environ["DATABASE_URL"]
@@ -140,7 +141,7 @@ def creer(sid):
                     args += ["-p", f"{port + dec}:{interne}/{pr}"]
             env = {}
             if jeu == "minecraft":
-                env = dict(EULA="TRUE", TYPE="PAPER", MEMORY=f"{max(512, int(limite * 0.75))}M",
+                env = dict(EULA="TRUE", TYPE=(conf.get("type") or "PAPER").upper(), MEMORY=f"{max(512, int(limite * 0.75))}M",
                            ENABLE_RCON="true", MAX_PLAYERS=str(jmax or 10), MOTD=nom or "Checkpoint",
                            VERSION=conf.get("version") or "LATEST")
             elif jeu == "fivem":
@@ -359,6 +360,8 @@ def main():
     threading.Thread(target=boucle_remontee, daemon=True).start()
     metriques.demarrer(DATABASE_URL, RAM_MAX, int(os.environ.get("CP_METRIQUES_PORT", "9105")))
     log("Métriques Prometheus sur :9105/metrics")
+    api.demarrer(DATABASE_URL, RACINE, sh)
+    log("API interne sur :9106 (réseau Docker seulement)")
     while True:
         try:
             with connexion() as c, c.cursor() as cur:

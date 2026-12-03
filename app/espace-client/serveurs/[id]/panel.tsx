@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Extensions, Fichiers, Joueurs, ReglagesJeu, Sauvegardes, Taches } from "./outils";
 import type { CommandeServeur, Journal, Serveur } from "@/lib/serveurs";
 
 // Panel réel d'un serveur de jeu : l'état, les mesures et le journal viennent de la base, tenue à jour
@@ -8,8 +9,9 @@ import type { CommandeServeur, Journal, Serveur } from "@/lib/serveurs";
 // (serveur_commandes) que le provisionneur exécute. Aucune donnée n'est inventée dans la page.
 
 type Etat = Serveur & { adresse?: string | null; jeuNom: string };
-const ONGLETS = ["Console", "Réseau", "Paramètres", "Fichiers", "Sauvegardes"] as const;
+const ONGLETS = ["Console", "Réseau", "Réglages", "Extensions", "Joueurs", "Fichiers", "Sauvegardes", "Tâches", "Paramètres"] as const;
 type Onglet = (typeof ONGLETS)[number];
+const SEULEMENT_MC: Onglet[] = ["Extensions", "Joueurs"];
 
 const LIBELLES: Record<string, { libelle: string; classe: string }> = {
   creation: { libelle: "Création", classe: "attente" }, installation: { libelle: "Installation", classe: "attente" },
@@ -170,7 +172,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
       )}
 
       <div className="pn-onglets" role="tablist" aria-label="Panel du serveur">
-        {ONGLETS.map((o) => (
+        {ONGLETS.filter((o) => s.jeu === "minecraft" || !SEULEMENT_MC.includes(o)).map((o) => (
           <button key={o} role="tab" type="button" aria-selected={onglet === o} className={onglet === o ? "is-actif" : undefined} onClick={() => setOnglet(o)}>{o}</button>
         ))}
       </div>
@@ -236,12 +238,12 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         </div>
       )}
 
-      {(onglet === "Fichiers" || onglet === "Sauvegardes") && (
-        <div className="ec-carte" role="tabpanel">
-          <div className="ec-carte__tete"><h2>{onglet}</h2><em className="ec-pastille">Bientôt</em></div>
-          <p className="ec-muted">{onglet === "Fichiers" ? "Le gestionnaire de fichiers n'est pas encore disponible." : "Les sauvegardes à la demande ne sont pas encore disponibles."} En attendant, le support peut intervenir sur demande.</p>
-        </div>
-      )}
+      {onglet === "Fichiers" && <Fichiers id={s.id} />}
+      {onglet === "Sauvegardes" && <Sauvegardes id={s.id} />}
+      {onglet === "Tâches" && <Taches id={s.id} />}
+      {onglet === "Réglages" && <ReglagesJeu id={s.id} jeu={s.jeu} agir={agir} />}
+      {onglet === "Extensions" && <Extensions id={s.id} />}
+      {onglet === "Joueurs" && <Joueurs id={s.id} enLigne={enLigne} agir={agir} />}
     </div>
   );
 }
