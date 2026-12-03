@@ -119,10 +119,6 @@ def creer(sid):
             conf = json.loads(conf)
         cfg = JEUX[jeu]
         try:
-            if jeu == "fivem" and not re.fullmatch(r"cfxk_\w+|\w{20,}", (conf.get("licence") or "").strip()):
-                maj(cur, sid, statut="erreur", message="Clé de licence FiveM manquante ou invalide. Créez une clé "
-                    "gratuite sur https://keymaster.fivem.net (portal.cfx.re) puis renseignez-la dans la configuration.")
-                return
             if port is None:
                 port = port_libre(cur, jeu)
                 if port is None:
@@ -132,6 +128,13 @@ def creer(sid):
             limite = min(int(ram or 1024), RAM_MAX)
             dossier = os.path.join(RACINE, sid)
             os.makedirs(dossier, exist_ok=True)
+            if jeu == "fivem" and not licence_ok(conf):
+                # FiveM sans clé : fichiers préparés (le client peut déjà les modifier), conteneur créé
+                # seulement quand la clé est saisie dans Paramètres (route fivem/licence -> statut creation)
+                preparer_fivem(dossier, nom, jmax)
+                maj(cur, sid, statut="arrete", conteneur=None, message=MSG_LICENCE)
+                journal(cur, sid, "[checkpoint] Fichiers du serveur préparés. " + MSG_LICENCE)
+                return
             maj(cur, sid, statut="installation", conteneur=nom_conteneur(sid),
                 message="Téléchargement de l'image et installation du serveur…")
             journal(cur, sid, f"[checkpoint] Création du conteneur {nom_conteneur(sid)} ({cfg['image']}), port {port}")
@@ -179,6 +182,14 @@ def console(sid, jeu, cmd):
     if jeu == "fivem":
         return rcon_fivem(sid, cmd)
     return 1, "Console non disponible pour ce jeu."
+
+
+MSG_LICENCE = ("Clé de licence FiveM manquante : ajoutez-la dans l'onglet Paramètres du serveur "
+               "(gratuite sur portal.cfx.re) pour le démarrer.")
+
+
+def licence_ok(conf):
+    return bool(re.fullmatch(r"cfxk_\w+|\w{20,}", str((conf or {}).get("licence") or "").strip()))
 
 
 def lire_cfg_fivem(dossier):
@@ -306,6 +317,15 @@ def commande(cid, sid, action, arg):
         n = nom_conteneur(sid)
         ok, res = True, ""
         try:
+            if action in ("demarrer", "redemarrer", "console") and jeu == "fivem":
+                cur.execute("SELECT configuration FROM serveurs WHERE id=%s", (sid,))
+                conf = cur.fetchone()[0] or {}
+                if not licence_ok(conf if isinstance(conf, dict) else json.loads(conf)):
+                    # pas d'erreur sur le serveur : il reste arrêté, le client est guidé vers Paramètres
+                    journal(cur, sid, "[checkpoint] " + MSG_LICENCE)
+                    cur.execute("UPDATE serveur_commandes SET statut='erreur', resultat=%s, traite_le=now() WHERE id=%s",
+                                (MSG_LICENCE, cid))
+                    return
             if action == "demarrer":
                 maj(cur, sid, statut="demarrage", message=None)
                 code, res = sh(["docker", "start", n])
