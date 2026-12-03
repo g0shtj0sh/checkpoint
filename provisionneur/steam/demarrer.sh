@@ -37,4 +37,9 @@ mkdir -p "$(dirname "$CMDS")"
 [ -f "$CMDS" ] || printf 'Name %s\nMaxPlayers %s\nMap PEI\nPerspective Both\nMode Normal\nPvP\n' "${NOM:-Checkpoint}" "${JOUEURS:-16}" > "$CMDS"
 sed -i '/^Port /d' "$CMDS"; echo "Port 27015" >> "$CMDS"
 export LD_LIBRARY_PATH="/data/lib:$LD_LIBRARY_PATH"
-exec ./Unturned_Headless.x86_64 -batchmode -nographics -bind 0.0.0.0 +InternetServer/unturned
+# Console du panel : le provisionneur ajoute les commandes à /data/.console, lu en continu par tail -F.
+# Unturned ne lit sa console que dans un vrai terminal (-ThreadedConsole + screen/tmux sur le wiki officiel) :
+# « script » lui en donne un virtuel et y recopie ce que tail lui envoie (docker attach livrait mal les commandes).
+: > .console
+exec script -qfec "./Unturned_Headless.x86_64 -batchmode -nographics -ThreadedConsole -bind 0.0.0.0 +InternetServer/unturned" /dev/null \
+  < <(tail -n0 -F .console 2>/dev/null)
