@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 // The living ground: the pointer's position as CSS variables on <html>.
-// --mx/--my run from -1 to 1 (the hero collage leans on them), --cx/--cy are pixels (the glow follows them).
+// --mx/--my run from -1 to 1 (the hero collage leans on them). The glow itself lives in the home hero (_lueur.tsx).
 // What appears as you scroll: headings, cards, pictures, rows, each after the one before it in the same group
 const APPARAIT = [
   "main > section:not(.hero) .section-head", "main > section:not(.hero) .section-head--row", "main .card", "main .carte-jeu", "main .illu",
@@ -75,8 +75,6 @@ export function FondVivant() {
       frame = 0;
       root.style.setProperty("--mx", ((x / innerWidth) * 2 - 1).toFixed(3));
       root.style.setProperty("--my", ((y / innerHeight) * 2 - 1).toFixed(3));
-      root.style.setProperty("--cx", `${x}px`);
-      root.style.setProperty("--cy", `${y}px`);
     };
     const bouger = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (!frame) frame = requestAnimationFrame(poser); };
     addEventListener("pointermove", bouger, { passive: true });
@@ -84,5 +82,5 @@ export function FondVivant() {
     poser();
     return () => { removeEventListener("pointermove", bouger); cancelAnimationFrame(frame); };
   }, []);
-  return <div className="lueur" aria-hidden="true" />;
+  return null;
 }
