@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Extensions, Fichiers, Joueurs, ReglagesJeu, Sauvegardes, Taches } from "./outils";
+import { Extensions, Fichiers, Joueurs, LicenceFiveM, ReglagesJeu, Sauvegardes, Taches } from "./outils";
 import type { CommandeServeur, Journal, Serveur } from "@/lib/serveurs";
 
 // Panel réel d'un serveur de jeu : l'état, les mesures et le journal viennent de la base, tenue à jour
@@ -51,6 +51,8 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
   const [onglet, setOnglet] = useState<Onglet>("Console");
   const [saisie, setSaisie] = useState("");
   const [alerte, setAlerte] = useState<string | null>(null);
+  const [popup, setPopup] = useState<string | null>(null);
+  const [lignesLocales, setLignesLocales] = useState<Journal[]>([]);
   const [hors, setHors] = useState(false);
   const [disparu, setDisparu] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
@@ -93,7 +95,15 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
     setEnvoi(true);
     try {
       const r = await fetch(`/api/espace-client/serveurs/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, argument }) });
-      if (!r.ok) setAlerte(((await r.json().catch(() => null)) as { erreur?: string } | null)?.erreur ?? "La demande a échoué.");
+      if (!r.ok) {
+        const d = (await r.json().catch(() => null)) as { erreur?: string; code?: string } | null;
+        const texte = d?.erreur ?? "La demande a échoué.";
+        if (d?.code === "licence") {
+          // FiveM sans clé : message dans le terminal et fenêtre qui mène à Paramètres
+          setLignesLocales((l) => [...l, { id: -Date.now(), ligne: `[checkpoint] ${texte}`, cree_le: new Date().toISOString() }]);
+          setPopup(texte);
+        } else setAlerte(texte);
+      }
       await charger();
       return r.ok;
     } catch {
@@ -146,6 +156,17 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
       </header>
 
       {alerte && <p className="ec-note" role="alert">{alerte}</p>}
+      {popup && (
+        <div className="pn-popup" role="alertdialog" aria-labelledby="pn-popup-t">
+          <b id="pn-popup-t">Clé de licence FiveM manquante</b>
+          <p>{popup}</p>
+          <div className="btn-row">
+            <button className="btn btn--primary" type="button" onClick={() => { setOnglet("Paramètres"); setPopup(null); }}>Ouvrir Paramètres</button>
+            <button className="btn btn--secondary" type="button" onClick={() => setPopup(null)}>Fermer</button>
+          </div>
+        </div>
+      )}
+      {s.licenceManquante && !popup && <p className="ec-note ec-note--ko" role="status">Ce serveur FiveM n&apos;a pas encore de clé de licence : il ne peut pas démarrer. <button type="button" className="fm-lien" onClick={() => setOnglet("Paramètres")}>Ajouter la clé dans Paramètres</button></p>}
       {hors && <p className="ec-note" role="status">Connexion au serveur perdue, nouvel essai toutes les 2 secondes…</p>}
       {enAttente.length > 0 && <p className="ec-note" role="status">{enAttente.map((c) => `${ACTIONS_LIB[c.action] ?? c.action} demandé`).join(", ")} : en attente du serveur d&apos;hébergement…</p>}
 
@@ -181,7 +202,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         <div className="pn-console-grille" role="tabpanel">
           <div className="pn-terminal">
             <div className="pn-terminal__sortie" ref={sortie} aria-live="polite">
-              {journal.length ? journal.map((l) => <div key={l.id} className="pn-l pn-l--info"><span>[{heure(l.cree_le)}]</span> {l.ligne}</div>)
+              {journal.length || lignesLocales.length ? [...journal, ...lignesLocales].map((l) => <div key={l.id} className="pn-l pn-l--info"><span>[{heure(l.cree_le)}]</span> {l.ligne}</div>)
                 : <div className="pn-l pn-l--info">Aucune ligne de journal pour l&apos;instant.</div>}
             </div>
             <form className="pn-terminal__saisie" onSubmit={envoyerConsole}>
@@ -218,8 +239,10 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
               <li><span><b>Joueurs maximum</b></span><span>{s.joueurs_max}</span></li>
               {s.commande && <li><span><b>Commande</b></span><span className="ec-mono">{s.commande}</span></li>}
               {Object.entries(s.configuration).filter(([k]) => k !== "palier").map(([k, v]) => <li key={k}><span><b>{k[0].toUpperCase() + k.slice(1)}</b></span><span>{v}</span></li>)}
+              {s.jeu === "fivem" && <li><span><b>Clé de licence</b></span><span>{s.licenceManquante ? "Manquante" : "Enregistrée (masquée)"}</span></li>}
             </ul>
           </section>
+          {s.jeu === "fivem" && <LicenceFiveM id={s.id} manquante={!!s.licenceManquante} />}
           <section className="ec-carte">
             <div className="ec-carte__tete"><h2>Supprimer le serveur</h2></div>
             <p className="ec-muted">Le conteneur et toutes ses données sont effacés définitivement. Cette action est irréversible.</p>
