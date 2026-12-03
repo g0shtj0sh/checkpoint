@@ -443,6 +443,78 @@ UNT_CHAMPS = {"servername": ("texte", 60), "map": ("choix", ["PEI", "Washington"
               "difficulty": ("choix", ["Easy", "Normal", "Hard"]), "pvp": ("bool",)}
 
 
+# FiveM : clé du panel -> (forme dans server.cfg, définition)
+FIVEM_CHAMPS = {
+    "sv_hostname": ("sv_hostname", ("texte", 80)),
+    "sv_projectName": ("sets sv_projectName", ("texte", 50)),
+    "sv_projectDesc": ("sets sv_projectDesc", ("texte", 120)),
+    "tags": ("sets tags", ("texte", 100)),
+    "locale": ("sets locale", ("choix", ["fr-FR", "en-US", "de-DE", "es-ES", "it-IT", "pt-BR", "nl-NL", "pl-PL"])),
+    "sv_maxclients": ("sv_maxclients", ("entier", 1, 48)),
+    "onesync": ("set onesync", ("choix", ["on", "legacy", "off"])),
+    "sv_enforceGameBuild": ("sv_enforceGameBuild", ("choix", ["", "2189", "2372", "2545", "2612", "2699", "2802",
+                                                               "2944", "3095", "3258", "3407", "3570"])),
+    "sv_scriptHookAllowed": ("sv_scriptHookAllowed", ("bool",)),
+    "sv_endpointprivacy": ("sv_endpointprivacy", ("bool",)),
+}
+FIVEM_LIGNE = re.compile(r'^\s*(?:(set[sr]?)\s+)?(\w+)\s+"?(.*?)"?\s*$')
+
+
+def lire_fivem(p):
+    vals = {}
+    if os.path.isfile(p):
+        for l in open(p, encoding="utf-8", errors="replace"):
+            m = FIVEM_LIGNE.match(l)
+            if m and m.group(2) in FIVEM_CHAMPS:
+                v = m.group(3)
+                if FIVEM_CHAMPS[m.group(2)][1][0] == "bool":
+                    v = "true" if v in ("1", "true") else "false"
+                vals[m.group(2)] = v
+    return vals
+
+
+def ecrire_fivem(p, maj):
+    def ligne(k, v):
+        forme, d = FIVEM_CHAMPS[k]
+        if d[0] == "bool":
+            return f"{forme} {1 if v == 'true' else 0}"
+        if v == "":
+            return None  # valeur vide : la ligne est retirée (ex. version du jeu non imposée)
+        return f'{forme} "{v}"' if d[0] == "texte" else f"{forme} {v}"
+
+    lignes = open(p, encoding="utf-8", errors="replace").read().splitlines() if os.path.isfile(p) else []
+    out, vus = [], set()
+    for l in lignes:
+        m = FIVEM_LIGNE.match(l)
+        k = m.group(2) if m else None
+        if k in maj:
+            if k not in vus:  # la valeur remplace la ligne à sa place ; les doublons sont retirés
+                vus.add(k)
+                n = ligne(k, maj[k])
+                if n:
+                    out.append(n)
+        else:
+            out.append(l)
+    out += [n for k, v in maj.items() if k not in vus for n in [ligne(k, v)] if n]
+    with open(p, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    chown(p)
+
+
+def fivem_licence(ctx, d):
+    """Nouvelle clé de licence FiveM : enregistrée en base puis serveur recréé (mêmes fichiers, même port)."""
+    if ctx.jeu != "fivem":
+        raise Erreur(400, "Réservé à FiveM")
+    licence = str(d.get("licence") or "").strip()
+    if not re.fullmatch(r"cfxk_\w+|\w{20,}", licence):
+        raise Erreur(400, "Clé invalide : elle commence par cfxk_ (portal.cfx.re, Server Registration Keys)")
+    with psycopg.connect(ctx.app.database_url, autocommit=True) as c, c.cursor() as cur:
+        cur.execute("""UPDATE serveurs SET configuration = configuration || jsonb_build_object('licence', %s::text),
+                       statut='creation', message=NULL WHERE id=%s""", (licence, ctx.sid))
+    ctx.journal("[checkpoint] Nouvelle clé de licence enregistrée : recréation du serveur")
+    return dict(ok=True)
+
+
 def lire_lgsm(p):
     vals = {}
     if os.path.isfile(p):
@@ -504,7 +576,11 @@ def r_lire(ctx, d):
                     vals["difficulty"] = v
         return dict(jeu="unturned", valeurs={k: vals.get(k, "") for k in UNT_CHAMPS},
                     schema={k: list(v) for k, v in UNT_CHAMPS.items()})
-    return dict(jeu=ctx.jeu, valeurs={}, schema={}, fichier="txData / server.cfg via le gestionnaire de fichiers")
+    if ctx.jeu == "fivem":
+        vals = lire_fivem(os.path.join(base, "server.cfg"))
+        return dict(jeu="fivem", valeurs={k: vals.get(k, "") for k in FIVEM_CHAMPS},
+                    schema={k: list(d) for k, (_, d) in FIVEM_CHAMPS.items()})
+    return dict(jeu=ctx.jeu, valeurs={}, schema={}, fichier="server.cfg")
 
 
 def r_ecrire(ctx, d):
@@ -537,6 +613,17 @@ def r_ecrire(ctx, d):
         with open(cmds, "w", encoding="utf-8") as f:
             f.write("\n".join(lignes) + "\n")
         chown(cmds)
+    elif ctx.jeu == "fivem":
+        maj = {}
+        for k, v in vals.items():
+            if k not in FIVEM_CHAMPS:
+                continue
+            v = "" if (k == "sv_enforceGameBuild" and v in ("", None)) else valider(FIVEM_CHAMPS[k][1], k, v)
+            # server.cfg est interprété comme des commandes : ni guillemet ni point-virgule
+            if re.search(r'["\\;]', v):
+                raise Erreur(400, f"{k} : caractères non permis (guillemet, point-virgule, barre oblique inverse)")
+            maj[k] = v
+        ecrire_fivem(os.path.join(base, "server.cfg"), maj)
     else:
         raise Erreur(400, "Ce jeu se règle par ses fichiers")
     ctx.journal("[checkpoint] Réglages enregistrés : redémarrez le serveur pour les appliquer")
@@ -799,6 +886,7 @@ ROUTES = {
     "minecraft/installer": mc_installer, "minecraft/basculer": mc_basculer,
     "workshop/collection": ws_collection, "workshop/objets": ws_lire,
     "taches/liste": t_liste, "taches/creer": t_creer, "taches/modifier": t_modifier,
+    "fivem/licence": fivem_licence,
     "minecraft/versions": mc_versions, "minecraft/changer": mc_changer,
 }
 

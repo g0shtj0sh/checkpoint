@@ -8,6 +8,7 @@ traite les commandes dans des threads (une erreur sur un serveur ne bloque pas
 les autres) ; un second thread (toutes les 5 s) remonte logs, stats et statuts.
 """
 import json
+import secrets
 import os
 import re
 import shutil
@@ -17,6 +18,7 @@ import subprocess
 import threading
 import time
 import traceback
+import urllib.request
 from datetime import datetime, timezone
 
 import psycopg
@@ -147,6 +149,7 @@ def creer(sid):
                            VERSION=conf.get("version") or "LATEST")
             elif jeu == "fivem":
                 env = dict(LICENSE_KEY=conf["licence"].strip())
+                preparer_fivem(dossier, nom, jmax)
             else:  # image Steam Checkpoint (SteamCMD), voir steam/
                 env = dict(JEU=jeu, JOUEURS=str(jmax or 16), NOM=nom or "Checkpoint")
             for k, v in env.items():
@@ -173,9 +176,80 @@ def console(sid, jeu, cmd):
         with open(os.path.join(RACINE, sid, ".console"), "a", encoding="utf-8") as f:
             f.write(" ".join(cmd.split()) + "\n")
         return 0, "Commande envoyée à la console du serveur."
-    # FiveM : on écrit sur l'entrée standard du conteneur (lancé avec -i)
-    code, out = sh(["sh", "-c", f'printf "%s\\n" "$0" | docker attach --no-stdin=false {n}', cmd], timeout=5)
-    return 0, "Commande envoyée à la console du serveur."
+    if jeu == "fivem":
+        return rcon_fivem(sid, cmd)
+    return 1, "Console non disponible pour ce jeu."
+
+
+def lire_cfg_fivem(dossier):
+    p = os.path.join(dossier, "server.cfg")
+    return open(p, encoding="utf-8", errors="replace").read() if os.path.isfile(p) else ""
+
+
+def preparer_fivem(dossier, nom, jmax):
+    """Première création : copie la configuration par défaut de l'image puis la personnalise
+    (mot de passe RCON propre au serveur, nom, places). L'image ne recopie rien si le dossier n'est pas vide."""
+    if os.path.isfile(os.path.join(dossier, "server.cfg")):
+        return
+    code, out = sh(["docker", "run", "--rm", "--entrypoint", "sh", "-v", f"{dossier}:/config",
+                    JEUX["fivem"]["image"], "-c", "cp -r /opt/cfx-server-data/. /config/"], timeout=600)
+    if code != 0:
+        raise RuntimeError("copie de la configuration FiveM : " + out[-300:])
+    cfg = lire_cfg_fivem(dossier)
+    mdp = secrets.token_hex(12)
+    nom = re.sub(r'["\\;\n\r]', "", nom or "Checkpoint")[:80]
+    jmax = max(1, min(int(jmax or 32), 48))
+    cfg = re.sub(r"(?m)^set rcon_password .*$", f'set rcon_password "{mdp}"', cfg)
+    cfg = re.sub(r"(?m)^sv_maxclients .*$", f"sv_maxclients {jmax}", cfg)
+    cfg = re.sub(r"(?m)^#?\s*sv_hostname .*$", "", cfg)
+    cfg += (f'\n# Réglages Checkpoint (modifiables dans l\'onglet Réglages du panel)\nsv_hostname "{nom}"\n'
+            f'sets sv_projectName "{nom}"\nsets sv_projectDesc "Serveur hébergé par Checkpoint"\nsets locale "fr-FR"\n'
+            'sets tags "checkpoint"\nset onesync on\n')
+    with open(os.path.join(dossier, "server.cfg"), "w", encoding="utf-8") as f:
+        f.write(cfg)
+
+
+def rcon_fivem(sid, cmd):
+    """RCON de FiveM : paquet UDP « rcon <mot de passe> <commande> » sur le port du jeu,
+    réponse en un ou plusieurs paquets « print … ». Mot de passe lu dans server.cfg."""
+    try:
+        m = re.search(r'(?m)^\s*set\s+rcon_password\s+"?([^"\s]+)"?', lire_cfg_fivem(os.path.join(RACINE, sid)))
+        if not m:
+            return 1, "rcon_password absent de server.cfg : la console du panel ne peut pas joindre le serveur."
+        with connexion() as c, c.cursor() as cur:
+            cur.execute("SELECT port FROM serveurs WHERE id=%s", (sid,))
+            port = cur.fetchone()[0]
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as so:
+            so.settimeout(3)
+            so.sendto(b"\xff\xff\xff\xffrcon " + m.group(1).encode() + b" " + cmd.encode("utf-8"), (HOTE, port))
+            sortie = []
+            try:
+                while True:
+                    d, _ = so.recvfrom(65535)
+                    sortie.append(d[4:].decode("utf-8", "replace").removeprefix("print "))
+                    so.settimeout(0.4)
+            except socket.timeout:
+                pass
+        if not sortie:
+            return 1, "Pas de réponse du serveur (arrêté ou en démarrage ?)."
+        txt = re.sub(r"\^\d", "", "".join(sortie)).strip()
+        if "Invalid password" in txt:
+            return 1, "Mot de passe RCON refusé (rcon_password modifié sans redémarrer ?)."
+        return 0, txt or "Commande exécutée."
+    except Exception as e:
+        return 1, f"Console injoignable : {e}"
+
+
+def joueurs_fivem(sid):
+    """Nombre de joueurs connectés, via /players.json que FiveM sert sur son port TCP."""
+    try:
+        with connexion() as c, c.cursor() as cur:
+            cur.execute("SELECT port FROM serveurs WHERE id=%s", (sid,))
+            port = cur.fetchone()[0]
+        with urllib.request.urlopen(f"http://{HOTE}:{port}/players.json", timeout=4) as r:
+            return len(json.load(r))
+    except Exception:
+        return None
 
 
 def rcon_source(sid, cmd):
@@ -311,6 +385,13 @@ def remonter_logs(cur, sid, jeu, statut):
             cur.execute("""DELETE FROM serveur_journal WHERE serveur=%s AND id <
                            (SELECT id FROM serveur_journal WHERE serveur=%s ORDER BY id DESC OFFSET %s LIMIT 1)""",
                         (sid, sid, JOURNAL_MAX - 1))
+        # FiveM : clé refusée par Cfx.re -> le serveur redémarrerait en boucle ; on l'arrête avec un message clair
+        if jeu == "fivem" and statut != "erreur" and any("Could not authenticate server license key" in t for t in nouvelles):
+            sh(["docker", "stop", "-t", "5", nom_conteneur(sid)], timeout=30)
+            maj(cur, sid, statut="erreur", cpu_pct=0, ram_utilisee_mo=0, joueurs=None,
+                message="Clé de licence FiveM refusée par Cfx.re. Saisissez une clé valide (portal.cfx.re) "
+                        "dans l'onglet Réglages : le serveur sera recréé avec ses fichiers.")
+            statut = "erreur"
         pret = JEUX[jeu]["pret"]
         if statut in ("installation", "demarrage") and pret and any(re.search(pret, t) for t in nouvelles):
             maj(cur, sid, _si=statut, statut="en_ligne", message=None)
@@ -376,6 +457,8 @@ def boucle_remontee():
                                 champs.update(statut="demarrage")
                             if jeu == "minecraft" and statut == "en_ligne":
                                 champs["joueurs"] = joueurs_mc(sid)
+                            elif jeu == "fivem" and statut == "en_ligne":
+                                champs["joueurs"] = joueurs_fivem(sid)
                             maj(cur, sid, _si=statut, **champs)
                         elif e["statut"] in ("exited", "dead") and statut in ("installation", "en_ligne", "demarrage"):
                             if e["code"] in (0, 143) and not e["oom"]:
