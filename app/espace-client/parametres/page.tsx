@@ -1,8 +1,27 @@
 import type { Metadata } from "next";
-import { CLIENT, SERVEURS } from "@/lib/espace";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { CLIENT } from "@/lib/espace";
+import { listerServeurs } from "@/lib/serveurs";
 import { Profil, Resiliation, Securite } from "../interactif";
 
 export const metadata: Metadata = { title: "Paramètres" };
+
+async function ListeResiliation() {
+  await connection(); // lecture en base à la requête, jamais pendant le build
+  let serveurs;
+  try {
+    serveurs = await listerServeurs();
+  } catch (e) {
+    console.error("Serveurs indisponibles :", e);
+    serveurs = null;
+  }
+  if (!serveurs) return <p className="ec-muted">Vos abonnements sont momentanément indisponibles.</p>;
+  if (!serveurs.length) return <p className="ec-muted">Aucun abonnement en cours.</p>;
+  // renouvellement : un mois après la création (abonnement mensuel)
+  const renouv = (iso: string) => { const d = new Date(iso); d.setMonth(d.getMonth() + 1); return d.toISOString(); };
+  return <Resiliation serveurs={serveurs.map((s) => ({ id: s.id, nom: s.nom, renouvellement: renouv(s.cree_le) }))} />;
+}
 
 export default function Parametres() {
   return (
@@ -20,7 +39,7 @@ export default function Parametres() {
         </section>
         <section className="ec-carte" aria-labelledby="r-h">
           <div className="ec-carte__tete"><h2 id="r-h">Résilier un abonnement</h2></div>
-          <Resiliation serveurs={SERVEURS.map((s) => ({ id: s.id, nom: s.nom, renouvellement: s.renouvellement }))} />
+          <Suspense fallback={<p className="ec-muted" role="status">Chargement…</p>}><ListeResiliation /></Suspense>
         </section>
       </div>
     </>

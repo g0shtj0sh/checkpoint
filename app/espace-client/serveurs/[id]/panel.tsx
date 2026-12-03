@@ -1,48 +1,37 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { Serveur } from "@/lib/espace";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CommandeServeur, Journal, Serveur } from "@/lib/serveurs";
 
-// The game server's control panel, in the manner of Pterodactyl: power controls, a live console that
-// answers commands, live resource graphs, files, backups, players, network and startup settings.
-// Demonstration account: the server is simulated in the page; nothing runs on a real machine.
+// Panel réel d'un serveur de jeu : l'état, les mesures et le journal viennent de la base, tenue à jour
+// par le provisionneur de la VM. Les boutons n'agissent pas directement : ils déposent une commande
+// (serveur_commandes) que le provisionneur exécute. Aucune donnée n'est inventée dans la page.
 
-type Etat = "en ligne" | "arrêté" | "démarrage" | "arrêt";
-type Ligne = { t: string; texte: string; type?: "info" | "warn" | "cmd" | "ok" };
-const ONGLETS = ["Console", "Fichiers", "Sauvegardes", "Joueurs", "Réseau", "Paramètres"] as const;
+type Etat = Serveur & { adresse?: string | null; jeuNom: string };
+const ONGLETS = ["Console", "Réseau", "Paramètres", "Fichiers", "Sauvegardes"] as const;
 type Onglet = (typeof ONGLETS)[number];
 
-const heure = () => new Date().toLocaleTimeString("fr-FR", { hour12: false });
-const JOUEURS = ["Nova_77", "Kaelith", "PixelMoustache", "Brindille", "Zorak", "LunaCraft"];
-
-const DEMARRAGE = [
-  "Starting minecraft server version 1.21.10",
-  "Loading properties",
-  "Default game type: SURVIVAL",
-  "Starting Minecraft server on *:25565",
-  "Using epoll channel type",
-  "Preparing level \"world\"",
-  "Preparing start region for dimension minecraft:overworld",
-  "Loaded 3 plugins: EssentialsX, LuckPerms, WorldEdit",
-  "Done (4.217s)! For help, type \"help\"",
+const LIBELLES: Record<string, { libelle: string; classe: string }> = {
+  creation: { libelle: "Création", classe: "attente" }, installation: { libelle: "Installation", classe: "attente" },
+  en_ligne: { libelle: "En ligne", classe: "ok" }, demarrage: { libelle: "Démarrage…", classe: "attente" },
+  arret: { libelle: "Arrêt…", classe: "attente" }, arrete: { libelle: "Arrêté", classe: "ko" },
+  erreur: { libelle: "Erreur", classe: "ko" }, suppression: { libelle: "Suppression…", classe: "attente" }, supprime: { libelle: "Supprimé", classe: "ko" },
+};
+const ACTIONS_LIB: Record<string, string> = { demarrer: "Démarrage", arreter: "Arrêt", redemarrer: "Redémarrage", console: "Commande", supprimer: "Suppression" };
+const ETAPES = [
+  { cle: "paye", libelle: "Commande payée" },
+  { cle: "creation", libelle: "Création du conteneur et attribution du port" },
+  { cle: "installation", libelle: "Installation du jeu" },
+  { cle: "en_ligne", libelle: "Serveur en ligne" },
 ];
 
-const FICHIERS: Record<string, string> = {
-  "server.properties": "motd=Survie entre amis §a| Checkpoint\nserver-port=25565\nmax-players=20\ndifficulty=normal\ngamemode=survival\npvp=true\nview-distance=10\nsimulation-distance=8\nwhite-list=true\nonline-mode=true\nspawn-protection=16",
-  "ops.json": "[\n  { \"name\": \"Nova_77\", \"level\": 4, \"bypassesPlayerLimit\": false }\n]",
-  "whitelist.json": "[\n  { \"name\": \"Nova_77\" },\n  { \"name\": \"Kaelith\" },\n  { \"name\": \"PixelMoustache\" },\n  { \"name\": \"Brindille\" },\n  { \"name\": \"Zorak\" },\n  { \"name\": \"LunaCraft\" }\n]",
-  "eula.txt": "# Accepted through the Checkpoint panel\neula=true",
-  "plugins/EssentialsX.jar": "", "plugins/LuckPerms.jar": "", "plugins/WorldEdit.jar": "",
-  "world/": "", "world_nether/": "", "world_the_end/": "", "logs/latest.log": "",
-};
-const TAILLES: Record<string, string> = {
-  "server.properties": "1,4 Ko", "ops.json": "92 o", "whitelist.json": "210 o", "eula.txt": "52 o", "plugins/EssentialsX.jar": "3,1 Mo",
-  "plugins/LuckPerms.jar": "1,7 Mo", "plugins/WorldEdit.jar": "4,8 Mo", "world/": "9,2 Go", "world_nether/": "1,6 Go", "world_the_end/": "410 Mo", "logs/latest.log": "38 Ko",
-};
+const heure = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour12: false, timeZone: "Europe/Paris" });
+const go = (mo: number) => (mo / 1024).toFixed(1).replace(".", ",");
 
 function Courbe({ valeurs, max, unite }: { valeurs: number[]; max: number; unite: string }) {
   const w = 240, h = 56;
-  const pts = valeurs.map((v, i) => `${(i / Math.max(1, valeurs.length - 1)) * w},${h - (Math.min(v, max) / max) * (h - 4) - 2}`).join(" ");
+  if (valeurs.length < 2) return null;
+  const pts = valeurs.map((v, i) => `${(i / (valeurs.length - 1)) * w},${h - (Math.min(v, max) / max) * (h - 4) - 2}`).join(" ");
   return (
     <svg className="pn-courbe" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={`Dernière valeur : ${valeurs.at(-1)} ${unite}`}>
       <polyline points={`0,${h} ${pts} ${w},${h}`} className="pn-courbe__aire" />
@@ -51,107 +40,134 @@ function Courbe({ valeurs, max, unite }: { valeurs: number[]; max: number; unite
   );
 }
 
-export function Panel({ serveur }: { serveur: Serveur }) {
+export function Panel({ id, initial }: { id: string; initial: Etat }) {
+  const [s, setS] = useState<Etat>(initial);
+  const [journal, setJournal] = useState<Journal[]>([]);
+  const [commandes, setCommandes] = useState<CommandeServeur[]>([]);
+  const [cpu, setCpu] = useState<number[]>([]);
+  const [ram, setRam] = useState<number[]>([]);
   const [onglet, setOnglet] = useState<Onglet>("Console");
-  const [etat, setEtat] = useState<Etat>("en ligne");
-  const [lignes, setLignes] = useState<Ligne[]>(() => DEMARRAGE.map((texte): Ligne => ({ t: "09:02:14", texte, type: "info" })).concat([
-    { t: "09:14:52", texte: "Nova_77 joined the game", type: "ok" }, { t: "09:16:03", texte: "Kaelith joined the game", type: "ok" },
-  ]));
   const [saisie, setSaisie] = useState("");
-  const [cpu, setCpu] = useState<number[]>(() => Array.from({ length: 30 }, (_, i) => 30 + Math.round(Math.sin(i / 3) * 12)));
-  const [ram, setRam] = useState<number[]>(() => Array.from({ length: 30 }, () => 3400));
-  const [reseau, setReseau] = useState<number[]>(() => Array.from({ length: 30 }, (_, i) => 120 + (i % 5) * 20));
-  const [connectes, setConnectes] = useState<string[]>(JOUEURS.slice(0, 6));
-  const [fichier, setFichier] = useState<string | null>(null);
-  const [sauvegardes, setSauvegardes] = useState([
-    { nom: "Sauvegarde automatique", date: "Aujourd'hui, 09:12", taille: "1,8 Go" },
-    { nom: "Avant mise à jour 1.21.10", date: "22 nov. 2026, 20:41", taille: "1,7 Go" },
-    { nom: "Sauvegarde automatique", date: "21 nov. 2026, 09:12", taille: "1,7 Go" },
-  ]);
-  const [enCours, setEnCours] = useState(false);
-  const fin = useRef<HTMLDivElement>(null);
+  const [alerte, setAlerte] = useState<string | null>(null);
+  const [hors, setHors] = useState(false);
+  const [disparu, setDisparu] = useState(false);
+  const [confirmer, setConfirmer] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
+  const sortie = useRef<HTMLDivElement>(null);
+  const derniere = useRef<string | null>(null);
 
-  const ecrire = (texte: string, type: Ligne["type"] = "info") => setLignes((l) => [...l.slice(-200), { t: heure(), texte, type }]);
+  const charger = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/espace-client/serveurs/${id}`, { cache: "no-store" });
+      if (r.status === 404) { setDisparu(true); return; }
+      if (!r.ok) { setHors(true); return; }
+      const d: { serveur: Etat; journal: Journal[]; commandes: CommandeServeur[] } = await r.json();
+      setHors(false);
+      setS((avant) => ({ ...d.serveur, jeuNom: avant.jeuNom }));
+      setJournal(d.journal);
+      setCommandes(d.commandes);
+      // une mesure n'est ajoutée aux courbes que si le provisionneur l'a renouvelée
+      if (d.serveur.maj_le && d.serveur.maj_le !== derniere.current) {
+        derniere.current = d.serveur.maj_le;
+        if (d.serveur.cpu_pct != null) setCpu((v) => [...v.slice(-29), Math.round(d.serveur.cpu_pct!)]);
+        if (d.serveur.ram_utilisee_mo != null) setRam((v) => [...v.slice(-29), d.serveur.ram_utilisee_mo!]);
+      }
+    } catch {
+      setHors(true);
+    }
+  }, [id]);
 
-  // live resources and the occasional log line while the server runs
   useEffect(() => {
-    const id = setInterval(() => {
-      if (etat !== "en ligne") return;
-      setCpu((v) => [...v.slice(1), Math.max(8, Math.min(95, v.at(-1)! + Math.round((Math.random() - 0.5) * 18)))]);
-      setRam((v) => [...v.slice(1), Math.max(2600, Math.min(6200, v.at(-1)! + Math.round((Math.random() - 0.45) * 120)))]);
-      setReseau((v) => [...v.slice(1), Math.max(40, Math.round(80 + Math.random() * 220))]);
-      if (Math.random() < 0.12) ecrire(["Saving the game (auto-save)", "Saved the game", "Can't keep up! Is the server overloaded? Running 2051ms behind", "[EssentialsX] Kaelith a reçu un kit de départ"][Math.floor(Math.random() * 4)], Math.random() < 0.2 ? "warn" : "info");
-    }, 2000);
-    return () => clearInterval(id);
-  }, [etat]);
+    if (disparu) return;
+    const premier = setTimeout(charger, 0);
+    const minuterie = setInterval(charger, 2000);
+    return () => { clearTimeout(premier); clearInterval(minuterie); };
+  }, [charger, disparu]);
 
-  useEffect(() => { fin.current?.scrollTo({ top: fin.current.scrollHeight }); }, [lignes]);
+  useEffect(() => { sortie.current?.scrollTo({ top: sortie.current.scrollHeight }); }, [journal.length]);
 
-  const demarrer = () => {
-    if (etat !== "arrêté") return;
-    setEtat("démarrage");
-    DEMARRAGE.forEach((t, i) => setTimeout(() => ecrire(t, i === DEMARRAGE.length - 1 ? "ok" : "info"), 350 * (i + 1)));
-    setTimeout(() => setEtat("en ligne"), 350 * (DEMARRAGE.length + 1));
+  const agir = async (action: string, argument?: string) => {
+    setAlerte(null);
+    setEnvoi(true);
+    try {
+      const r = await fetch(`/api/espace-client/serveurs/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, argument }) });
+      if (!r.ok) setAlerte(((await r.json().catch(() => null)) as { erreur?: string } | null)?.erreur ?? "La demande a échoué.");
+      await charger();
+      return r.ok;
+    } catch {
+      setAlerte("Le site ne répond pas : vérifiez votre connexion.");
+      return false;
+    } finally {
+      setEnvoi(false);
+    }
   };
-  const arreter = (puis?: () => void) => {
-    if (etat !== "en ligne") return;
-    setEtat("arrêt");
-    ["Stopping the server", "Stopping server", "Saving players", "Saving worlds", "Saving chunks for level 'ServerLevel[world]'/minecraft:overworld", "ThreadedAnvilChunkStorage: All dimensions are saved"]
-      .forEach((t, i) => setTimeout(() => ecrire(t), 300 * (i + 1)));
-    setTimeout(() => { setEtat("arrêté"); setConnectes([]); setCpu((v) => [...v.slice(1), 0]); ecrire("Le conteneur s'est arrêté.", "warn"); puis?.(); }, 2200);
-  };
-  const redemarrer = () => arreter(() => setTimeout(() => {
-    setEtat("démarrage");
-    DEMARRAGE.forEach((t, i) => setTimeout(() => ecrire(t, i === DEMARRAGE.length - 1 ? "ok" : "info"), 350 * (i + 1)));
-    setTimeout(() => { setEtat("en ligne"); setConnectes(JOUEURS.slice(0, 2)); }, 350 * (DEMARRAGE.length + 1));
-  }, 400));
 
-  const commande = (e: React.FormEvent) => {
+  const envoyerConsole = async (e: React.FormEvent) => {
     e.preventDefault();
     const c = saisie.trim();
     if (!c) return;
-    setSaisie("");
-    ecrire(`> ${c}`, "cmd");
-    if (etat !== "en ligne") return ecrire("Le serveur est arrêté : démarrez-le pour envoyer des commandes.", "warn");
-    const [mot, ...reste] = c.replace(/^\//, "").split(" ");
-    const arg = reste.join(" ");
-    const rep: Record<string, () => void> = {
-      help: () => ecrire("Commandes : help, list, say <message>, time set <day|night>, weather <clear|rain>, op <joueur>, kick <joueur>, save-all, stop"),
-      list: () => ecrire(`There are ${connectes.length} of a max of ${serveur.joueursMax} players online: ${connectes.join(", ") || "personne"}`),
-      say: () => ecrire(`[Server] ${arg || "…"}`),
-      time: () => ecrire(`Set the time to ${arg.includes("night") ? 13000 : 1000}`, "ok"),
-      weather: () => ecrire(`Set the weather to ${arg.includes("rain") ? "rain" : "clear"}`, "ok"),
-      op: () => ecrire(arg ? `Made ${arg} a server operator` : "Usage : op <joueur>", arg ? "ok" : "warn"),
-      kick: () => { if (connectes.includes(arg)) { setConnectes((j) => j.filter((x) => x !== arg)); ecrire(`Kicked ${arg}: Kicked by an operator`, "ok"); } else ecrire(`Joueur introuvable : ${arg || "?"}`, "warn"); },
-      "save-all": () => { ecrire("Saving the game (this may take a moment!)"); setTimeout(() => ecrire("Saved the game", "ok"), 900); },
-      stop: () => arreter(),
-    };
-    (rep[mot] ?? (() => ecrire(`Unknown or incomplete command, see below for error : ${mot}<--[HERE]`, "warn")))();
+    if (await agir("console", c)) setSaisie("");
   };
 
-  const sauvegarder = () => {
-    setEnCours(true);
-    setTimeout(() => { setSauvegardes((s) => [{ nom: "Sauvegarde manuelle", date: "À l'instant", taille: "1,8 Go" }, ...s]); setEnCours(false); }, 2200);
-  };
+  if (disparu) {
+    return (
+      <div className="ec-carte">
+        <h1>Serveur supprimé</h1>
+        <p className="ec-muted">Ce serveur n&apos;existe plus ou a été supprimé.</p>
+        <div className="btn-row"><a className="btn btn--primary" href="/espace-client/serveurs">Retour aux serveurs</a></div>
+      </div>
+    );
+  }
 
-  const enLigne = etat === "en ligne";
-  const ramMo = ram.at(-1)!;
+  const st = LIBELLES[s.statut] ?? LIBELLES.erreur;
+  const enAttente = commandes.filter((c) => c.statut === "en_attente");
+  const occupe = envoi || enAttente.some((c) => c.action !== "console");
+  const enLigne = s.statut === "en_ligne";
+  const preparation = s.statut === "creation" || s.statut === "installation";
+  const suppression = s.statut === "suppression" || enAttente.some((c) => c.action === "supprimer");
+  const indexEtape = s.statut === "creation" ? 1 : s.statut === "installation" ? 2 : 3;
 
   return (
     <div className="pn">
       <header className="pn-tete">
         <div className="pn-titre">
           <a className="pn-fil" href="/espace-client/serveurs">Serveurs</a>
-          <h1>{serveur.nom}</h1>
-          <p className="ec-muted">{serveur.offre} · {serveur.logiciel} {serveur.version} · <span className="ec-mono">{serveur.adresse}:{serveur.port}</span></p>
+          <h1>{s.nom}</h1>
+          <p className="ec-muted">{s.jeuNom} · {go(s.ram_mo)} Go de mémoire · {s.joueurs_max} joueurs · <span className="ec-mono">{s.adresse ?? "adresse : attribution en cours"}</span></p>
         </div>
         <div className="pn-alim">
-          <span className={`ec-etat ${enLigne ? "ec-etat--ok" : etat === "arrêté" ? "ec-etat--ko" : "ec-etat--attente"}`}><span />{etat === "en ligne" ? "En ligne" : etat === "arrêté" ? "Arrêté" : etat === "démarrage" ? "Démarrage…" : "Arrêt…"}</span>
-          <button className="btn btn--secondary pn-btn pn-btn--ok" type="button" onClick={demarrer} disabled={etat !== "arrêté"}>Démarrer</button>
-          <button className="btn btn--secondary pn-btn" type="button" onClick={redemarrer} disabled={!enLigne}>Redémarrer</button>
-          <button className="btn btn--secondary pn-btn pn-btn--ko" type="button" onClick={() => arreter()} disabled={!enLigne}>Arrêter</button>
+          <span className={`ec-etat ec-etat--${st.classe}`}><span />{st.libelle}</span>
+          <button className="btn btn--secondary pn-btn pn-btn--ok" type="button" onClick={() => agir("demarrer")} disabled={occupe || suppression || !["arrete", "erreur"].includes(s.statut)}>Démarrer</button>
+          <button className="btn btn--secondary pn-btn" type="button" onClick={() => agir("redemarrer")} disabled={occupe || suppression || !enLigne}>Redémarrer</button>
+          <button className="btn btn--secondary pn-btn pn-btn--ko" type="button" onClick={() => agir("arreter")} disabled={occupe || suppression || !["en_ligne", "demarrage"].includes(s.statut)}>Arrêter</button>
         </div>
       </header>
+
+      {alerte && <p className="ec-note" role="alert">{alerte}</p>}
+      {hors && <p className="ec-note" role="status">Connexion au serveur perdue, nouvel essai toutes les 2 secondes…</p>}
+      {enAttente.length > 0 && <p className="ec-note" role="status">{enAttente.map((c) => `${ACTIONS_LIB[c.action] ?? c.action} demandé`).join(", ")} : en attente du serveur d&apos;hébergement…</p>}
+
+      {s.statut === "erreur" && (
+        <div className="ec-carte" role="alert">
+          <div className="ec-carte__tete"><h2>Le serveur a rencontré une erreur</h2></div>
+          <p className="ec-mono">{s.message ?? "Aucun détail transmis."}</p>
+          <p className="ec-muted">Essayez de le démarrer de nouveau ; si l&apos;erreur persiste, <a className="link" href="/espace-client/support">ouvrez un ticket</a> en citant l&apos;identifiant {s.id}.</p>
+        </div>
+      )}
+
+      {preparation && (
+        <div className="ec-carte" role="status" aria-live="polite">
+          <div className="ec-carte__tete"><h2>Préparation de votre serveur</h2><span className="ec-muted">quelques minutes</span></div>
+          <ol className="ec-liste">
+            {ETAPES.map((e, i) => (
+              <li key={e.cle}>
+                <span><b>{e.libelle}</b>{i === indexEtape && s.message ? <small>{s.message}</small> : null}</span>
+                <em className={i < indexEtape ? "ec-pastille ec-pastille--ok" : i === indexEtape ? "ec-pastille ec-pastille--attente" : "ec-pastille"}>{i < indexEtape ? "Fait" : i === indexEtape ? "En cours" : "À venir"}</em>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       <div className="pn-onglets" role="tablist" aria-label="Panel du serveur">
         {ONGLETS.map((o) => (
@@ -162,65 +178,20 @@ export function Panel({ serveur }: { serveur: Serveur }) {
       {onglet === "Console" && (
         <div className="pn-console-grille" role="tabpanel">
           <div className="pn-terminal">
-            <div className="pn-terminal__sortie" ref={fin} aria-live="polite">
-              {lignes.map((l, i) => <div key={i} className={`pn-l pn-l--${l.type ?? "info"}`}><span>[{l.t} INFO]</span> {l.texte}</div>)}
+            <div className="pn-terminal__sortie" ref={sortie} aria-live="polite">
+              {journal.length ? journal.map((l) => <div key={l.id} className="pn-l pn-l--info"><span>[{heure(l.cree_le)}]</span> {l.ligne}</div>)
+                : <div className="pn-l pn-l--info">Aucune ligne de journal pour l&apos;instant.</div>}
             </div>
-            <form className="pn-terminal__saisie" onSubmit={commande}>
+            <form className="pn-terminal__saisie" onSubmit={envoyerConsole}>
               <span aria-hidden="true">$</span>
-              <input value={saisie} onChange={(e) => setSaisie(e.target.value)} placeholder={enLigne ? "Tapez une commande, par exemple help ou list" : "Serveur arrêté"} aria-label="Commande du serveur" autoComplete="off" spellCheck={false} />
+              <input value={saisie} onChange={(e) => setSaisie(e.target.value)} maxLength={200} disabled={!enLigne || envoi} placeholder={enLigne ? "Tapez une commande du serveur puis Entrée" : "Le serveur doit être en ligne pour recevoir des commandes"} aria-label="Commande du serveur" autoComplete="off" spellCheck={false} />
             </form>
           </div>
           <div className="pn-stats">
-            <div className="pn-stat"><span>Processeur</span><b>{enLigne ? cpu.at(-1) : 0} %</b><small>sur {serveur.cpu} %</small><Courbe valeurs={cpu} max={100} unite="%" /></div>
-            <div className="pn-stat"><span>Mémoire</span><b>{enLigne ? (ramMo / 1024).toFixed(1).replace(".", ",") : "0"} Go</b><small>sur {serveur.ram / 1024} Go</small><Courbe valeurs={ram} max={serveur.ram} unite="Mo" /></div>
-            <div className="pn-stat"><span>Réseau</span><b>{enLigne ? reseau.at(-1) : 0} Ko/s</b><small>entrant et sortant</small><Courbe valeurs={reseau} max={400} unite="Ko/s" /></div>
-            <div className="pn-stat"><span>Joueurs</span><b>{connectes.length} / {serveur.joueursMax}</b><small>Disque 12,6 / 40 Go</small></div>
+            <div className="pn-stat"><span>Processeur</span><b>{s.cpu_pct != null ? `${Math.round(s.cpu_pct)} %` : "—"}</b><small>mesuré par l&apos;hébergeur</small><Courbe valeurs={cpu} max={Math.max(100, ...cpu)} unite="%" /></div>
+            <div className="pn-stat"><span>Mémoire</span><b>{s.ram_utilisee_mo != null ? `${go(s.ram_utilisee_mo)} Go` : "—"}</b><small>sur {go(s.ram_mo)} Go</small><Courbe valeurs={ram} max={s.ram_mo} unite="Mo" /></div>
+            <div className="pn-stat"><span>Joueurs</span><b>{s.joueurs ?? 0} / {s.joueurs_max}</b><small>{s.maj_le ? `mis à jour à ${heure(s.maj_le)}` : "pas encore de mesure"}</small></div>
           </div>
-        </div>
-      )}
-
-      {onglet === "Fichiers" && (
-        <div className="pn-fichiers" role="tabpanel">
-          <ul className="pn-arbo">
-            {Object.keys(FICHIERS).map((f) => (
-              <li key={f}><button type="button" className={fichier === f ? "is-actif" : undefined} onClick={() => setFichier(f)} disabled={!FICHIERS[f]}>
-                <span className="pn-type">{f.endsWith("/") ? "📁" : f.endsWith(".jar") ? "☕" : "📄"}</span>{f}<small>{TAILLES[f]}</small>
-              </button></li>
-            ))}
-          </ul>
-          <div className="pn-editeur">
-            {fichier && FICHIERS[fichier] ? (
-              <>
-                <div className="pn-editeur__tete"><b>{fichier}</b><button className="btn btn--primary pn-btn" type="button" onClick={() => ecrire(`Fichier ${fichier} enregistré`, "ok")}>Enregistrer</button></div>
-                <textarea className="ec-mono" defaultValue={FICHIERS[fichier]} spellCheck={false} aria-label={`Contenu de ${fichier}`} />
-              </>
-            ) : <p className="ec-muted">Choisissez un fichier texte pour l&apos;ouvrir. Les dossiers et les fichiers .jar se gèrent aussi en SFTP.</p>}
-          </div>
-        </div>
-      )}
-
-      {onglet === "Sauvegardes" && (
-        <div className="ec-carte" role="tabpanel">
-          <div className="ec-carte__tete"><h2>Sauvegardes</h2><button className="btn btn--primary pn-btn" type="button" onClick={sauvegarder} disabled={enCours}>{enCours ? "Sauvegarde en cours…" : "Créer une sauvegarde"}</button></div>
-          <p className="ec-muted">Une sauvegarde automatique est faite chaque nuit ; les 7 dernières sont gardées.</p>
-          <ul className="ec-liste">
-            {sauvegardes.map((b, i) => (
-              <li key={i}><span><b>{b.nom}</b><small>{b.date} · {b.taille}</small></span><button className="btn btn--secondary pn-btn" type="button" onClick={() => ecrire(`Restauration de « ${b.nom} » planifiée au prochain redémarrage`, "warn")}>Restaurer</button></li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {onglet === "Joueurs" && (
-        <div className="ec-carte" role="tabpanel">
-          <div className="ec-carte__tete"><h2>Joueurs connectés</h2><span className="ec-muted">{connectes.length} / {serveur.joueursMax}</span></div>
-          {connectes.length ? (
-            <ul className="ec-liste">
-              {connectes.map((j) => (
-                <li key={j}><span className="pn-joueur"><span className="ec-avatar">{j[0]}</span><b>{j}</b></span><button className="btn btn--secondary pn-btn" type="button" onClick={() => { setConnectes((c) => c.filter((x) => x !== j)); ecrire(`Kicked ${j}: Kicked by an operator`, "ok"); }}>Expulser</button></li>
-              ))}
-            </ul>
-          ) : <p className="ec-muted">Personne n&apos;est connecté{enLigne ? "" : " : le serveur est arrêté"}.</p>}
         </div>
       )}
 
@@ -228,10 +199,8 @@ export function Panel({ serveur }: { serveur: Serveur }) {
         <div className="ec-carte" role="tabpanel">
           <div className="ec-carte__tete"><h2>Réseau</h2></div>
           <ul className="ec-liste">
-            <li><span><b>Adresse de connexion</b><small>À donner aux joueurs</small></span><span className="ec-mono">{serveur.adresse}</span></li>
-            <li><span><b>Port principal</b><small>TCP, Minecraft Java</small></span><span className="ec-mono">{serveur.port}</span></li>
-            <li><span><b>Port Bedrock</b><small>UDP, via Geyser</small></span><span className="ec-mono">19132</span></li>
-            <li><span><b>Protection anti-DDoS</b><small>Filtrage XDP permanent</small></span><em className="ec-pastille ec-pastille--ok">Active</em></li>
+            <li><span><b>Adresse de connexion</b><small>À donner aux joueurs</small></span><span className="ec-mono">{s.adresse ?? "Attribution en cours"}</span></li>
+            <li><span><b>Port</b><small>Attribué par l&apos;hébergeur</small></span><span className="ec-mono">{s.port ?? "—"}</span></li>
           </ul>
         </div>
       )}
@@ -239,26 +208,40 @@ export function Panel({ serveur }: { serveur: Serveur }) {
       {onglet === "Paramètres" && (
         <div className="ec-grille" role="tabpanel">
           <section className="ec-carte">
-            <div className="ec-carte__tete"><h2>Accès SFTP</h2></div>
+            <div className="ec-carte__tete"><h2>Configuration</h2></div>
             <ul className="ec-liste">
-              <li><span><b>Hôte</b></span><span className="ec-mono">sftp://{serveur.adresse}:2022</span></li>
-              <li><span><b>Utilisateur</b></span><span className="ec-mono">alex.survie-entre-amis</span></li>
-              <li><span><b>Mot de passe</b><small>Celui de votre compte</small></span><span className="ec-mono">••••••••</span></li>
+              <li><span><b>Identifiant</b></span><span className="ec-mono">{s.id}</span></li>
+              <li><span><b>Jeu</b></span><span>{s.jeuNom}</span></li>
+              <li><span><b>Mémoire allouée</b></span><span>{s.ram_mo} Mo</span></li>
+              <li><span><b>Joueurs maximum</b></span><span>{s.joueurs_max}</span></li>
+              {s.commande && <li><span><b>Commande</b></span><span className="ec-mono">{s.commande}</span></li>}
+              {Object.entries(s.configuration).filter(([k]) => k !== "palier").map(([k, v]) => <li key={k}><span><b>{k[0].toUpperCase() + k.slice(1)}</b></span><span>{v}</span></li>)}
             </ul>
           </section>
           <section className="ec-carte">
-            <div className="ec-carte__tete"><h2>Démarrage</h2></div>
-            <ul className="ec-liste">
-              <li><span><b>Logiciel</b></span><span>{serveur.logiciel}</span></li>
-              <li><span><b>Version</b></span><span>{serveur.version}</span></li>
-              <li><span><b>Mémoire allouée</b></span><span>{serveur.ram} Mo</span></li>
-              <li><span><b>Commande</b></span><span className="ec-mono">java -Xms128M -Xmx{serveur.ram}M -jar server.jar</span></li>
-            </ul>
-            <div className="btn-row"><button className="btn btn--secondary pn-btn" type="button" onClick={() => ecrire("Réinstallation demandée : les fichiers seront remplacés au prochain démarrage", "warn")}>Réinstaller le serveur</button></div>
+            <div className="ec-carte__tete"><h2>Supprimer le serveur</h2></div>
+            <p className="ec-muted">Le conteneur et toutes ses données sont effacés définitivement. Cette action est irréversible.</p>
+            {suppression ? <p className="ec-note" role="status">Suppression demandée : le serveur va disparaître de votre compte.</p> : !confirmer ? (
+              <div className="btn-row"><button className="btn btn--secondary ec-danger" type="button" onClick={() => setConfirmer(true)}>Supprimer le serveur</button></div>
+            ) : (
+              <div className="ec-confirmer" role="alertdialog" aria-labelledby="sup-h">
+                <p id="sup-h"><b>Supprimer « {s.nom} » ?</b> Les fichiers et les mondes seront perdus.</p>
+                <div className="btn-row">
+                  <button className="btn btn--primary ec-danger" type="button" disabled={envoi} onClick={async () => { if (await agir("supprimer")) setConfirmer(false); }}>Confirmer la suppression</button>
+                  <button className="btn btn--secondary" type="button" onClick={() => setConfirmer(false)}>Annuler</button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       )}
-      <p className="ec-note">Compte de démonstration : le serveur, ses joueurs et ses mesures sont simulés dans la page.</p>
+
+      {(onglet === "Fichiers" || onglet === "Sauvegardes") && (
+        <div className="ec-carte" role="tabpanel">
+          <div className="ec-carte__tete"><h2>{onglet}</h2><em className="ec-pastille">Bientôt</em></div>
+          <p className="ec-muted">{onglet === "Fichiers" ? "Le gestionnaire de fichiers n'est pas encore disponible." : "Les sauvegardes à la demande ne sont pas encore disponibles."} En attendant, le support peut intervenir sur demande.</p>
+        </div>
+      )}
     </div>
   );
 }

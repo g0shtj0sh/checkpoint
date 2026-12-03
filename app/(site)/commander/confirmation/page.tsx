@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { prixEuros } from "@/lib/catalogue";
 import { lireDemande } from "@/lib/offres";
+import { serveurDeCommande } from "@/lib/serveurs";
 
 export const metadata: Metadata = { title: "Commande confirmée" };
 
@@ -18,13 +19,14 @@ async function Confirmation({ searchParams }: { searchParams: Promise<{ ref?: st
       </div>
     );
   }
+  const serveur = await serveurDeCommande(d.reference);
   return (
     <div className="grid grid--top">
       <div className="span-5 section-head">
         <h1>Commande confirmée</h1>
-        <p>Paiement accepté par {d.moyen_paiement}. Projet de démonstration : rien n&apos;a été débité et aucun serveur réel n&apos;est créé.</p>
+        <p>Paiement accepté par {d.moyen_paiement}. Projet de démonstration : rien n&apos;a été débité.{serveur ? " Votre serveur est en cours de création : suivez son installation en direct dans le panel." : ""}</p>
         <div className="btn-row">
-          <a className="btn btn--primary" href="/espace-client">Aller à mon espace client</a>
+          {serveur ? <a className="btn btn--primary" href={`/espace-client/serveurs/${serveur}`}>Ouvrir le panel du serveur</a> : <a className="btn btn--primary" href="/espace-client">Aller à mon espace client</a>}
           <a className="btn btn--secondary" href="/serveur-de-jeux">Voir les autres jeux</a>
         </div>
       </div>

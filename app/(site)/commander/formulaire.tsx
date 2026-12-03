@@ -27,6 +27,21 @@ export function Formulaire({ produit, parametres }: { produit: string; parametre
           <input id="f-email" name="email" type="email" inputMode="email" autoComplete="email" defaultValue={v?.email} aria-invalid={!!e.email} aria-describedby="f-email-err" />
           <Erreur id="f-email-err" texte={e.email} />
         </div>
+        {produit.startsWith("jeu-") && (
+          <div className="field field--full">
+            <label htmlFor="f-nomserveur">Nom du serveur, facultatif</label>
+            <input id="f-nomserveur" name="nomServeur" type="text" maxLength={40} placeholder="Par exemple : Survie entre amis" defaultValue={v?.nomServeur} aria-invalid={!!e.nomServeur} aria-describedby="f-nomserveur-err" />
+            <Erreur id="f-nomserveur-err" texte={e.nomServeur} />
+          </div>
+        )}
+        {produit === "jeu-fivem" && (
+          <div className="field field--full">
+            <label htmlFor="f-licence">Clé de licence Cfx.re</label>
+            <input id="f-licence" name="licence" type="password" autoComplete="off" spellCheck={false} required placeholder="cfxk_…" aria-invalid={!!e.licence} aria-describedby="f-licence-aide f-licence-err" />
+            <p className="t-small muted" id="f-licence-aide">FiveM exige une clé gratuite, à créer sur <a className="link" href="https://portal.cfx.re" target="_blank" rel="noreferrer">portal.cfx.re</a>. Elle sert uniquement à démarrer votre serveur et n&apos;est plus jamais affichée.</p>
+            <Erreur id="f-licence-err" texte={e.licence} />
+          </div>
+        )}
         <div className="field field--full">
           <label htmlFor="f-message">Message, facultatif</label>
           <textarea id="f-message" name="message" rows={4} defaultValue={v?.message} aria-invalid={!!e.message} aria-describedby="f-message-err" />

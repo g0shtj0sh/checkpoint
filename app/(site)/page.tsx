@@ -50,7 +50,7 @@ export default function Accueil() {
           <div className="hn-texte">
             <p className="hn-badge hn-seq" style={{ ["--s" as string]: 0 }}><span className="hn-point" />4 jeux en ligne<span className="hn-sep" />4,6/5 sur 412 avis</p>
             <h1 id="hero-h" aria-label="Serveurs de jeux et VPS livrés en 60 secondes"><Mots texte="Serveurs de jeux et VPS" depart={2} /><em><Mots texte="livrés en 60 secondes" depart={7} /></em></h1>
-            <p className="t-lead hn-seq" style={{ ["--s" as string]: 12 }}>Minecraft, FiveM, Unturned ou Garry's Mod sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
+            <p className="t-lead hn-seq" style={{ ["--s" as string]: 12 }}>Minecraft, FiveM, Unturned ou Garry&apos;s Mod sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
             <div className="btn-row hn-seq" style={{ ["--s" as string]: 14 }}>
               <a className="btn btn--primary" href="/serveur-de-jeux">Voir les jeux<Fleche /></a>
               <a className="btn btn--secondary" href="/vps">Découvrir les VPS</a>
