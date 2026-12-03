@@ -7,11 +7,11 @@ import { FondVivant } from "./_vivant";
 export const metadata: Metadata = {
   title: { default: "Checkpoint : hébergeur de serveurs de jeux et de VPS", template: "%s · Checkpoint" },
   description:
-    "Serveurs Minecraft, FiveM, Rust, Palworld, ARK et 12 autres jeux, VPS Linux et Windows, et bots Discord, à partir de 2,99 € par mois.",
+    "Serveurs Minecraft, FiveM, Unturned et Garry's Mod, VPS Linux et Windows, et bots Discord, à partir de 2,99 € par mois.",
   openGraph: {
     type: "website",
     title: "Checkpoint : serveurs de jeux et VPS",
-    description: "17 jeux, 2 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
+    description: "4 jeux, 2 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
   },
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-touch-icon.png" },
   manifest: "/site.webmanifest",

@@ -247,16 +247,16 @@ export function Mosaique({ jeux }: { jeux: Jeu[] }) {
 // with the pointer by its depth (--pf); the far ones are smaller, dimmer and slightly blurred.
 const COLLAGE: { slug: string; x: number; y: number; w: number; r: number; pf: number }[] = [
   { slug: "fivem", x: 56, y: 8, w: 300, r: -6, pf: 0.95 },
-  { slug: "ark-survival-ascended", x: 86, y: 26, w: 330, r: 4, pf: 1.2 },
-  { slug: "redm", x: 74, y: 47, w: 240, r: 5, pf: 0.7 },
-  { slug: "rust", x: 70, y: 80, w: 270, r: -5, pf: 1.05 },
+  { slug: "minecraft", x: 86, y: 26, w: 330, r: 4, pf: 1.2 },
+  { slug: "garrys-mod", x: 74, y: 47, w: 240, r: 5, pf: 0.7 },
+  { slug: "unturned", x: 70, y: 80, w: 270, r: -5, pf: 1.05 },
   { slug: "palworld", x: 93, y: 64, w: 220, r: -7, pf: 0.55 },
-  { slug: "minecraft", x: 84, y: 4, w: 190, r: 8, pf: 0.4 },
-  { slug: "valheim", x: 98, y: 93, w: 230, r: 6, pf: 0.6 },
-  { slug: "7-days-to-die", x: 52, y: 90, w: 180, r: -4, pf: 0.35 },
-  { slug: "dayz", x: 42, y: 22, w: 160, r: 7, pf: 0.3 },
-  { slug: "satisfactory", x: 46, y: 66, w: 170, r: -8, pf: 0.3 },
-  { slug: "terraria", x: 99, y: 44, w: 170, r: -3, pf: 0.35 },
+  { slug: "hytale", x: 84, y: 4, w: 190, r: 8, pf: 0.4 },
+  { slug: "redm", x: 98, y: 93, w: 230, r: 6, pf: 0.6 },
+  { slug: "satisfactory", x: 52, y: 90, w: 180, r: -4, pf: 0.35 },
+  { slug: "arma-reforger", x: 42, y: 22, w: 160, r: 7, pf: 0.3 },
+  { slug: "minecraft", x: 46, y: 66, w: 170, r: -8, pf: 0.3 },
+  { slug: "garrys-mod", x: 99, y: 44, w: 170, r: -3, pf: 0.35 },
 ];
 
 export function HeroCollage() {
@@ -265,7 +265,7 @@ export function HeroCollage() {
       {COLLAGE.map((c, i) => {
         const prof = Math.min(1, c.pf);
         return (
-          <div key={c.slug} className="hn-item" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, ["--pf" as string]: c.pf, ["--d" as string]: `${(i * 0.73) % 4}s`, ["--t" as string]: `${7 + (i % 4) * 0.7}s` }}>
+          <div key={`${c.slug}-${i}`} className="hn-item" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, ["--pf" as string]: c.pf, ["--d" as string]: `${(i * 0.73) % 4}s`, ["--t" as string]: `${7 + (i % 4) * 0.7}s` }}>
             <div className="hn-flotte">
               <div className="hn-carte" style={{ transform: `translate(-50%, -50%) rotate(${c.r}deg)`, opacity: 0.45 + prof * 0.55, filter: prof < 0.5 ? `blur(${(0.5 - prof) * 3}px)` : undefined }}>
                 <img src={`/images/jeux/${c.slug}-${c.w > 240 ? 960 : 480}.jpg`} alt="" width={c.w} height={Math.round(c.w * 0.6)} {...(i < 4 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} />

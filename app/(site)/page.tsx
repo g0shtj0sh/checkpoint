@@ -48,11 +48,11 @@ export default function Accueil() {
         </div>
         <div className="wrap">
           <div className="hn-texte">
-            <p className="hn-badge hn-seq" style={{ ["--s" as string]: 0 }}><span className="hn-point" />17 jeux en ligne<span className="hn-sep" />4,6/5 sur 412 avis</p>
+            <p className="hn-badge hn-seq" style={{ ["--s" as string]: 0 }}><span className="hn-point" />4 jeux en ligne<span className="hn-sep" />4,6/5 sur 412 avis</p>
             <h1 id="hero-h" aria-label="Serveurs de jeux et VPS livrés en 60 secondes"><Mots texte="Serveurs de jeux et VPS" depart={2} /><em><Mots texte="livrés en 60 secondes" depart={7} /></em></h1>
-            <p className="t-lead hn-seq" style={{ ["--s" as string]: 12 }}>Minecraft, FiveM, Rust, Palworld ou ARK sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
+            <p className="t-lead hn-seq" style={{ ["--s" as string]: 12 }}>Minecraft, FiveM, Unturned ou Garry's Mod sur Ryzen 9 à 5,7 GHz, anti-DDoS et panel inclus, à partir de 2,99 € par mois.</p>
             <div className="btn-row hn-seq" style={{ ["--s" as string]: 14 }}>
-              <a className="btn btn--primary" href="/serveur-de-jeux">Voir les 17 jeux<Fleche /></a>
+              <a className="btn btn--primary" href="/serveur-de-jeux">Voir les jeux<Fleche /></a>
               <a className="btn btn--secondary" href="/vps">Découvrir les VPS</a>
             </div>
             <div className="hn-seq" style={{ ["--s" as string]: 16 }}><NoteClients /></div>
@@ -64,8 +64,8 @@ export default function Accueil() {
         <div className="defile__piste">
           {[0, 1].map((k) => (
             <div key={k} className="defile__lot">
-              {["minecraft", "fivem", "rust", "palworld", "valheim", "ark-survival-ascended", "7-days-to-die", "garrys-mod", "dayz", "terraria", "satisfactory", "redm"].map((s) => (
-                <img key={s} src={`/images/jeux/${s}-480.jpg`} alt="" width={180} height={120} loading="lazy" />
+              {["minecraft", "fivem", "unturned", "garrys-mod", "palworld", "hytale", "redm", "satisfactory", "arma-reforger", "minecraft", "fivem", "garrys-mod"].map((s, i) => (
+                <img key={`${s}-${i}`} src={`/images/jeux/${s}-480.jpg`} alt="" width={180} height={120} loading="lazy" />
               ))}
             </div>
           ))}
@@ -84,7 +84,7 @@ export default function Accueil() {
       <section className="section" aria-label="Checkpoint en chiffres">
         <div className="wrap">
           <div className="chiffres">
-            <div><b>17</b><span>jeux prêts à installer</span></div>
+            <div><b>4</b><span>jeux prêts à installer</span></div>
             <div><b>60 s</b><span>pour livrer un serveur</span></div>
             <div><b>5,7 GHz</b><span>par cœur, Ryzen 9 7950X3D</span></div>
             <div><b>7 j/7</b><span>support en français</span></div>

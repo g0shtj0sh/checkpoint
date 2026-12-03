@@ -5,7 +5,7 @@ import { JEUX } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
 import { CarteJeu, NoteClients } from "@/app/_ui";
 
-export const metadata: Metadata = { title: "Serveurs de jeux : 17 jeux à partir de 2,99 € par mois" };
+export const metadata: Metadata = { title: "Serveurs de jeux : 4 jeux à partir de 2,99 € par mois" };
 
 async function Grille() {
   await connection(); // the database is read at request time, never during the build

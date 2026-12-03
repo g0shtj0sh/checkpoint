@@ -42,7 +42,7 @@ export const LEXIQUE: [string, string][] = [
   ["Panel", "Interface web qui sert à gérer son serveur : console, fichiers, mods, sauvegardes."],
   ["Slot", "Place de joueur connecté en même temps sur un serveur."],
   ["SRV (enregistrement)", "Entrée DNS qui indique le port d'un service, pour se connecter avec un nom seul."],
-  ["Wipe", "Remise à zéro d'un monde ou des inventaires, courante sur Rust."],
+  ["Wipe", "Remise à zéro d'un monde ou des inventaires, courante sur les serveurs de survie."],
 ];
 
 // The software behind Checkpoint (shown as tools, never as partners)
