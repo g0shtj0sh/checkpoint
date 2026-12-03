@@ -2,7 +2,6 @@ import { connection } from "next/server";
 import { Fragment, Suspense } from "react";
 import { VPS, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
-import { LueurHero } from "@/app/_lueur";
 import { AvisClients, CarteJeu, Fiche, Fleche, HeroCollage, Icone, Logo, NoteClients, PanelDemo } from "@/app/_ui";
 
 async function GrilleJeux() {
@@ -46,7 +45,6 @@ export default function Accueil() {
           <div className="hn-blob hn-blob--1" /><div className="hn-blob hn-blob--2" /><div className="hn-blob hn-blob--3" />
           <HeroCollage />
           <div className="hn-voile" />
-          <LueurHero />
         </div>
         <div className="wrap">
           <div className="hn-texte">
