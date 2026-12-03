@@ -28,13 +28,19 @@ docker build -t checkpoint-provisionneur /opt/checkpoint-provisionneur
 # /etc/checkpoint-provisionneur.env (root, 600) contient DATABASE_URL=...
 docker run -d --name checkpoint-provisionneur --restart unless-stopped \
   --network dokploy-network --env-file /etc/checkpoint-provisionneur.env \
-  -v /var/run/docker.sock:/var/run/docker.sock -v /srv/checkpoint:/srv/checkpoint \
+  -p 9105:9105 -v /var/run/docker.sock:/var/run/docker.sock -v /srv/checkpoint:/srv/checkpoint \
   checkpoint-provisionneur
 ```
 Le réseau overlay `dokploy-network` est `attachable` : un conteneur simple peut y joindre PostgreSQL par son nom
 de service Swarm, sans publier le port de la base.
 
 Variables : `DATABASE_URL` (obligatoire), `CP_RACINE` (défaut `/srv/checkpoint`), `CP_RAM_MAX_MO` (défaut 3072).
+
+## Métriques Prometheus (port 9105, `/metrics`)
+`metriques.py` lit la base à chaque collecte : commandes, revenu mensuel, clients, tickets, catalogue, et pour
+**chaque serveur** non supprimé une série `checkpoint_serveur_*` (statut, CPU, RAM, joueurs) étiquetée par
+`serveur`, `nom`, `jeu`, `client`. Un serveur commandé apparaît donc seul dans Grafana. Tableau et jobs
+Prometheus : dossier `supervision/` du dépôt.
 
 ## Limites
 - FiveM exige une clé de licence Cfx.re gratuite (`configuration.licence`, à créer sur keymaster.fivem.net) ;

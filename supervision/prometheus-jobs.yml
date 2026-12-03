@@ -1,0 +1,30 @@
+
+  # AP 2 : hôte des applications (Dokploy, site, serveurs de jeu)
+  - job_name: app01
+    static_configs:
+      - targets: ['10.2.101.154:9100']
+        labels:
+          instance: JCORP-APP01
+
+  # AP 2 : exporteur Checkpoint (activité de l'entreprise + un jeu de séries par serveur de jeu)
+  - job_name: checkpoint
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['10.2.101.154:9105']
+        labels:
+          instance: checkpoint-provisionneur
+
+  # AP 2 : disponibilité HTTP du site, sondée par le Blackbox Exporter local
+  - job_name: checkpoint-site
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['http://checkpoint.ad.jcorp/']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: localhost:9115

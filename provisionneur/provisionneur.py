@@ -19,6 +19,8 @@ from datetime import datetime, timezone
 
 import psycopg
 
+import metriques
+
 DATABASE_URL = os.environ["DATABASE_URL"]
 RACINE = os.environ.get("CP_RACINE", "/srv/checkpoint")       # volumes des serveurs (même chemin hôte/conteneur)
 ETAT = os.path.join(RACINE, ".etat")                          # curseurs de logs
@@ -355,6 +357,8 @@ def main():
     os.makedirs(ETAT, exist_ok=True)
     log("Provisionneur Checkpoint démarré")
     threading.Thread(target=boucle_remontee, daemon=True).start()
+    metriques.demarrer(DATABASE_URL, RAM_MAX, int(os.environ.get("CP_METRIQUES_PORT", "9105")))
+    log("Métriques Prometheus sur :9105/metrics")
     while True:
         try:
             with connexion() as c, c.cursor() as cur:
