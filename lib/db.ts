@@ -88,6 +88,48 @@ async function preparerSchema(pool: Pool): Promise<void> {
     );
   }
 
+  // Game servers really created by the provisioner (provisionneur/ on JCORP-APP01). The site only writes
+  // rows here; the provisioner creates the Docker containers, runs the commands and reports back.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS serveurs (
+      id            TEXT PRIMARY KEY,
+      client        TEXT NOT NULL,
+      commande      TEXT,
+      jeu           TEXT NOT NULL CHECK (jeu IN ('minecraft', 'fivem', 'unturned', 'garrys-mod')),
+      nom           TEXT NOT NULL,
+      configuration JSONB NOT NULL DEFAULT '{}',
+      ram_mo        INTEGER NOT NULL,
+      joueurs_max   INTEGER NOT NULL,
+      port          INTEGER UNIQUE,
+      conteneur     TEXT,
+      statut        TEXT NOT NULL DEFAULT 'creation'
+                    CHECK (statut IN ('creation', 'installation', 'en_ligne', 'demarrage', 'arret', 'arrete', 'erreur', 'suppression', 'supprime')),
+      message       TEXT,
+      cpu_pct       REAL,
+      ram_utilisee_mo INTEGER,
+      joueurs       INTEGER,
+      cree_le       TIMESTAMPTZ NOT NULL DEFAULT now(),
+      maj_le        TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS serveur_commandes (
+      id        SERIAL PRIMARY KEY,
+      serveur   TEXT NOT NULL REFERENCES serveurs(id),
+      action    TEXT NOT NULL CHECK (action IN ('demarrer', 'arreter', 'redemarrer', 'console', 'supprimer')),
+      argument  TEXT,
+      statut    TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'faite', 'erreur')),
+      resultat  TEXT,
+      cree_le   TIMESTAMPTZ NOT NULL DEFAULT now(),
+      traite_le TIMESTAMPTZ
+    );
+    CREATE TABLE IF NOT EXISTS serveur_journal (
+      id      BIGSERIAL PRIMARY KEY,
+      serveur TEXT NOT NULL REFERENCES serveurs(id),
+      ligne   TEXT NOT NULL,
+      cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS serveur_journal_par_serveur ON serveur_journal (serveur, id);
+  `);
+
   // support tickets of the demonstration account: every message is kept, with its time, for traceability
   await pool.query(`
     CREATE TABLE IF NOT EXISTS tickets (
