@@ -33,7 +33,8 @@ export async function envoyerDemande(_etat: EtatFormulaire, formData: FormData):
   if (valeurs.message.length > 1000) erreurs.message = "Raccourcissez le message à 1 000 caractères.";
   // consumer law: the terms are accepted, and the immediate start is asked for (L221-28 1° du Code de la consommation)
   if (valeurs.nomServeur && !NOM_SERVEUR.test(valeurs.nomServeur)) erreurs.nomServeur = "De 3 à 40 caractères : lettres, chiffres, espaces, tirets, apostrophes.";
-  if (produit === "jeu-fivem" && !LICENCE_CFX.test(licence)) erreurs.licence = "Collez la clé de licence créée sur portal.cfx.re (elle commence par cfxk_).";
+  // clé facultative à la commande : elle peut être ajoutée plus tard dans Paramètres du panel
+  if (produit === "jeu-fivem" && licence && !LICENCE_CFX.test(licence)) erreurs.licence = "Cette clé ne ressemble pas à une clé Cfx.re (elle commence par cfxk_). Laissez vide pour l'ajouter plus tard.";
   if (formData.get("cgv") !== "on") erreurs.cgv = "Acceptez les conditions générales de vente pour commander.";
   if (formData.get("execution") !== "on") erreurs.execution = "Le serveur démarre tout de suite : confirmez la demande d'exécution immédiate.";
   if (Object.keys(erreurs).length) return { erreurs, valeurs };
@@ -52,7 +53,7 @@ export async function envoyerDemande(_etat: EtatFormulaire, formData: FormData):
   try {
     const configuration: Record<string, string> = { ...d.parametres };
     if (valeurs.nomServeur) configuration.nom_serveur = valeurs.nomServeur;
-    if (d.produit === "jeu-fivem") configuration.licence = licence;
+    if (d.produit === "jeu-fivem" && licence) configuration.licence = licence;
     reference = await enregistrerDemande({ produit: d.produit, configuration, totalMensuel: d.mensuel, nom: valeurs.nom, email: valeurs.email, message: valeurs.message });
   } catch (e) {
     console.error("Demande non enregistrée :", e);

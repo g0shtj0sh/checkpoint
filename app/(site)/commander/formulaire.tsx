@@ -36,9 +36,9 @@ export function Formulaire({ produit, parametres }: { produit: string; parametre
         )}
         {produit === "jeu-fivem" && (
           <div className="field field--full">
-            <label htmlFor="f-licence">Clé de licence Cfx.re</label>
-            <input id="f-licence" name="licence" type="password" autoComplete="off" spellCheck={false} required placeholder="cfxk_…" aria-invalid={!!e.licence} aria-describedby="f-licence-aide f-licence-err" />
-            <p className="t-small muted" id="f-licence-aide">FiveM exige une clé gratuite, à créer sur <a className="link" href="https://portal.cfx.re" target="_blank" rel="noreferrer">portal.cfx.re</a>. Elle sert uniquement à démarrer votre serveur et n&apos;est plus jamais affichée.</p>
+            <label htmlFor="f-licence">Clé de licence Cfx.re, facultative</label>
+            <input id="f-licence" name="licence" type="password" autoComplete="off" spellCheck={false} placeholder="cfxk_…" aria-invalid={!!e.licence} aria-describedby="f-licence-aide f-licence-err" />
+            <p className="t-small muted" id="f-licence-aide">FiveM exige une clé gratuite, à créer sur <a className="link" href="https://portal.cfx.re" target="_blank" rel="noreferrer">portal.cfx.re</a>. Elle sert uniquement à démarrer votre serveur et n&apos;est plus jamais affichée. Sans clé, le serveur est préparé mais ne démarre pas : ajoutez-la ensuite dans l&apos;onglet Paramètres du panel.</p>
             <Erreur id="f-licence-err" texte={e.licence} />
           </div>
         )}
