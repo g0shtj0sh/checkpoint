@@ -330,7 +330,6 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
         <Message m={m} />
         {champs.length > 0 && <div className="btn-row"><button className="btn btn--primary" type="submit">Enregistrer</button><button className="btn btn--secondary" type="button" onClick={() => agir("redemarrer")}>Redémarrer maintenant</button></div>}
       </form>
-      {jeu === "fivem" && <LicenceFiveM id={id} />}
       {versions && (
         <section className="ec-carte fm-formulaire">
           <div className="ec-carte__tete"><h2>Logiciel et version</h2></div>
@@ -348,7 +347,7 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
 }
 
 // ------------------------------------------------------------------ FiveM : clé de licence
-function LicenceFiveM({ id }: { id: string }) {
+export function LicenceFiveM({ id, manquante }: { id: string; manquante: boolean }) {
   const appel = useOutil(id);
   const [cle, setCle] = useState("");
   const [m, setM] = useState<{ ok?: string; ko?: string }>({});
@@ -356,13 +355,13 @@ function LicenceFiveM({ id }: { id: string }) {
     <form className="ec-carte fm-formulaire" onSubmit={async (e) => {
       e.preventDefault(); setM({});
       const r = await appel("fivem/licence", { licence: cle });
-      if (r.erreur) setM({ ko: r.erreur }); else { setCle(""); setM({ ok: "Clé enregistrée : le serveur est recréé avec ses fichiers, suivez la console." }); }
+      if (r.erreur) setM({ ko: r.erreur }); else { setCle(""); setM({ ok: "Clé enregistrée : le serveur est créé ou recréé avec ses fichiers, suivez la console." }); }
     }}>
       <div className="ec-carte__tete"><h2>Clé de licence Cfx.re</h2></div>
-      <p className="ec-muted">Gratuite sur portal.cfx.re (Server Registration Keys). Elle n&apos;est jamais réaffichée ; en saisir une nouvelle recrée le serveur sans toucher à ses fichiers.</p>
-      <label>Nouvelle clé<input type="password" autoComplete="off" value={cle} placeholder="cfxk_…" onChange={(e) => setCle(e.target.value)} /></label>
+      <p className="ec-muted">{manquante ? "Aucune clé enregistrée : le serveur ne peut pas démarrer. " : "Une clé est enregistrée. "}Clé gratuite sur portal.cfx.re (Server Registration Keys). Elle n&apos;est jamais réaffichée ; l&apos;enregistrer démarre le serveur sans toucher à ses fichiers.</p>
+      <label>{manquante ? "Clé de licence" : "Nouvelle clé"}<input type="password" autoComplete="off" value={cle} placeholder="cfxk_…" onChange={(e) => setCle(e.target.value)} /></label>
       <Message m={m} />
-      <div className="btn-row"><button className="btn btn--primary" type="submit" disabled={!cle.trim()}>Remplacer la clé</button></div>
+      <div className="btn-row"><button className="btn btn--primary" type="submit" disabled={!cle.trim()}>{manquante ? "Enregistrer la clé" : "Remplacer la clé"}</button></div>
     </form>
   );
 }
