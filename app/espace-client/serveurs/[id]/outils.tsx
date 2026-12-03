@@ -275,6 +275,10 @@ const LIBELLES_REGLAGES: Record<string, string> = {
   "level-type": "Type de monde", "max-world-size": "Taille maximale du monde", "player-idle-timeout": "Expulsion après inactivité (min, 0 = jamais)",
   gamemode_gmod: "Mode de jeu", defaultmap: "Carte de départ", wscollectionid: "Collection du Workshop", maxplayers: "Joueurs maximum", tickrate: "Tickrate",
   servername: "Nom du serveur", map: "Carte", perspective: "Vue",
+  sv_hostname: "Nom dans la liste des serveurs", sv_projectName: "Nom du projet", sv_projectDesc: "Description du projet",
+  tags: "Mots-clés (séparés par des virgules)", locale: "Langue du serveur", sv_maxclients: "Joueurs maximum",
+  onesync: "OneSync (synchronisation serveur)", sv_enforceGameBuild: "Version de GTA V imposée (build)",
+  sv_scriptHookAllowed: "Autoriser les menus ScriptHook", sv_endpointprivacy: "Masquer l'adresse IP des joueurs",
 };
 
 export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: (a: string) => Promise<boolean> }) {
@@ -313,7 +317,7 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
           const lib = LIBELLES_REGLAGES[jeu === "garrys-mod" && k === "gamemode" ? "gamemode_gmod" : k] ?? k;
           const v = vals[k] ?? "";
           if (def[0] === "bool") return <label key={k} className="fm-case"><input type="checkbox" checked={v === "true"} onChange={(e) => setVals({ ...vals, [k]: e.target.checked ? "true" : "false" })} /> {lib}</label>;
-          if (def[0] === "choix") return <label key={k}>{lib}<select value={v} onChange={(e) => setVals({ ...vals, [k]: e.target.value })}>{!v && <option value="">—</option>}{(def[1] as string[]).map((o) => <option key={o}>{o}</option>)}</select></label>;
+          if (def[0] === "choix") return <label key={k}>{lib}<select value={v} onChange={(e) => setVals({ ...vals, [k]: e.target.value })}>{!v && !(def[1] as string[]).includes("") && <option value="">—</option>}{(def[1] as string[]).map((o) => <option key={o} value={o}>{o || "Non imposée (la plus récente)"}</option>)}</select></label>;
           if (def[0] === "entier") return <label key={k}>{lib}<input type="number" min={def[1] as number} max={def[2] as number} value={v} onChange={(e) => setVals({ ...vals, [k]: e.target.value })} /></label>;
           return (
             <label key={k}>{lib}
@@ -326,6 +330,7 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
         <Message m={m} />
         {champs.length > 0 && <div className="btn-row"><button className="btn btn--primary" type="submit">Enregistrer</button><button className="btn btn--secondary" type="button" onClick={() => agir("redemarrer")}>Redémarrer maintenant</button></div>}
       </form>
+      {jeu === "fivem" && <LicenceFiveM id={id} />}
       {versions && (
         <section className="ec-carte fm-formulaire">
           <div className="ec-carte__tete"><h2>Logiciel et version</h2></div>
@@ -339,6 +344,26 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
         </section>
       )}
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ FiveM : clé de licence
+function LicenceFiveM({ id }: { id: string }) {
+  const appel = useOutil(id);
+  const [cle, setCle] = useState("");
+  const [m, setM] = useState<{ ok?: string; ko?: string }>({});
+  return (
+    <form className="ec-carte fm-formulaire" onSubmit={async (e) => {
+      e.preventDefault(); setM({});
+      const r = await appel("fivem/licence", { licence: cle });
+      if (r.erreur) setM({ ko: r.erreur }); else { setCle(""); setM({ ok: "Clé enregistrée : le serveur est recréé avec ses fichiers, suivez la console." }); }
+    }}>
+      <div className="ec-carte__tete"><h2>Clé de licence Cfx.re</h2></div>
+      <p className="ec-muted">Gratuite sur portal.cfx.re (Server Registration Keys). Elle n&apos;est jamais réaffichée ; en saisir une nouvelle recrée le serveur sans toucher à ses fichiers.</p>
+      <label>Nouvelle clé<input type="password" autoComplete="off" value={cle} placeholder="cfxk_…" onChange={(e) => setCle(e.target.value)} /></label>
+      <Message m={m} />
+      <div className="btn-row"><button className="btn btn--primary" type="submit" disabled={!cle.trim()}>Remplacer la clé</button></div>
+    </form>
   );
 }
 
