@@ -433,8 +433,8 @@ def valider(defs, cle_, v):
     return v[:defs[1]]
 
 
-GMOD_CFG = "lgsm/config-lgsm/gmodserver/gmodserver.cfg"
-UNT_CFG = "lgsm/config-lgsm/untserver/untserver.cfg"
+GMOD_CFG = "checkpoint.cfg"  # lu par steam/demarrer.sh
+UNT_CMDS = "Servers/unturned/Server/Commands.dat"
 GMOD_CHAMPS = {"gamemode": ("texte", 40), "defaultmap": ("texte", 64), "wscollectionid": ("texte", 20),
                "maxplayers": ("entier", 1, 128), "tickrate": ("entier", 10, 100)}
 UNT_CHAMPS = {"servername": ("texte", 60), "map": ("choix", ["PEI", "Washington", "Russia", "Yukon", "Germany",
@@ -490,14 +490,18 @@ def r_lire(ctx, d):
         return dict(jeu="garrys-mod", valeurs={k: vals.get(k, "") for k in GMOD_CHAMPS},
                     schema={k: list(v) for k, v in GMOD_CHAMPS.items()})
     if ctx.jeu == "unturned":
-        vals = lire_lgsm(os.path.join(base, UNT_CFG))
-        cmds = os.path.join(base, "serverfiles/Servers/unturned/Server/Commands.dat")
+        vals = {}
+        cmds = os.path.join(base, UNT_CMDS)
         if os.path.isfile(cmds):
             for l in open(cmds, encoding="utf-8", errors="replace"):
                 k, _, v = l.strip().partition(" ")
-                if k.lower() in ("map", "maxplayers", "perspective", "pvp", "pve", "name"):
-                    vals[{"name": "servername", "pve": "pvp"}.get(k.lower(), k.lower())] = (
-                        "false" if k.lower() == "pve" else v)
+                kl = k.lower()
+                if kl in ("map", "maxplayers", "perspective", "name"):
+                    vals[{"name": "servername"}.get(kl, kl)] = v
+                elif kl in ("pvp", "pve"):
+                    vals["pvp"] = "true" if kl == "pvp" else "false"
+                elif kl == "mode":
+                    vals["difficulty"] = v
         return dict(jeu="unturned", valeurs={k: vals.get(k, "") for k in UNT_CHAMPS},
                     schema={k: list(v) for k, v in UNT_CHAMPS.items()})
     return dict(jeu=ctx.jeu, valeurs={}, schema={}, fichier="txData / server.cfg via le gestionnaire de fichiers")
@@ -511,14 +515,18 @@ def r_ecrire(ctx, d):
         ecrire_props(os.path.join(base, "server.properties"), maj)
     elif ctx.jeu == "garrys-mod":
         maj = {k: valider(GMOD_CHAMPS[k], k, v) for k, v in vals.items() if k in GMOD_CHAMPS}
+        # checkpoint.cfg est lu par le shell au démarrage : lettres, chiffres, _ et - seulement
+        for k, v in maj.items():
+            if not re.fullmatch(r"[\w-]*", v) or (k == "wscollectionid" and not re.fullmatch(r"\d*", v)):
+                raise Erreur(400, f"{k} : caractères non permis")
         ecrire_lgsm(os.path.join(base, GMOD_CFG), maj)
     elif ctx.jeu == "unturned":
         maj = {k: valider(UNT_CHAMPS[k], k, v) for k, v in vals.items() if k in UNT_CHAMPS}
-        cmds = os.path.join(base, "serverfiles/Servers/unturned/Server/Commands.dat")
+        cmds = os.path.join(base, UNT_CMDS)
         os.makedirs(os.path.dirname(cmds), exist_ok=True)
         lignes = [l.rstrip("\n") for l in open(cmds, encoding="utf-8", errors="replace")] if os.path.isfile(cmds) else []
         cles = {"servername": "Name", "map": "Map", "maxplayers": "MaxPlayers", "perspective": "Perspective"}
-        lignes = [l for l in lignes if l.split(" ")[0].lower() not in ("name", "map", "maxplayers", "perspective", "pvp", "pve")]
+        lignes = [l for l in lignes if l.split(" ")[0].lower() not in ("name", "map", "maxplayers", "perspective", "pvp", "pve", "mode")]
         for k, v in maj.items():
             if k in cles:
                 lignes.append(f"{cles[k]} {v}")

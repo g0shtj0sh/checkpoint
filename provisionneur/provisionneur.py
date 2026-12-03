@@ -11,6 +11,8 @@ import json
 import os
 import re
 import shutil
+import socket
+import struct
 import subprocess
 import threading
 import time
@@ -25,6 +27,7 @@ import metriques
 DATABASE_URL = os.environ["DATABASE_URL"]
 RACINE = os.environ.get("CP_RACINE", "/srv/checkpoint")       # volumes des serveurs (même chemin hôte/conteneur)
 ETAT = os.path.join(RACINE, ".etat")                          # curseurs de logs
+HOTE = os.environ.get("CP_HOTE", "172.17.0.1")  # passerelle Docker : les ports publiés des serveurs y répondent
 RAM_MAX = int(os.environ.get("CP_RAM_MAX_MO", "3072"))
 JOURNAL_MAX = 1000
 
@@ -36,10 +39,10 @@ JEUX = {
                       ports=[(0, 25565, ("tcp",))], pret=r"Done \(\d"),
     "fivem": dict(plage=(30120, 30139), pas=1, image="spritsail/fivem:latest", monte="/config",
                   ports=[(0, 30120, ("tcp", "udp"))], pret=r"(Authenticated with cfx\.re|Started resource)"),
-    "unturned": dict(plage=(27015, 27034), pas=2, image="gameservermanagers/gameserver:unt", monte="/data",
-                     ports=[(0, 27015, ("tcp", "udp")), (1, 27016, ("udp",))], pret=None),
-    "garrys-mod": dict(plage=(27100, 27119), pas=1, image="gameservermanagers/gameserver:gmod", monte="/data",
-                       ports=[(0, 27015, ("tcp", "udp"))], pret=None),
+    "unturned": dict(plage=(27015, 27034), pas=2, image="checkpoint-steam", monte="/data",
+                     ports=[(0, 27015, ("tcp", "udp")), (1, 27016, ("udp",))], pret=r"(Loading level: 100|Successfully connected|Game server)"),
+    "garrys-mod": dict(plage=(27100, 27119), pas=1, image="checkpoint-steam", monte="/data",
+                       ports=[(0, 27015, ("tcp", "udp"))], pret=r"Executing dedicated server config file"),
 }
 
 verrou = threading.Lock()
@@ -127,8 +130,6 @@ def creer(sid):
             limite = min(int(ram or 1024), RAM_MAX)
             dossier = os.path.join(RACINE, sid)
             os.makedirs(dossier, exist_ok=True)
-            if cfg["image"].startswith("gameservermanagers"):
-                os.chown(dossier, 1000, 1000)
             maj(cur, sid, statut="installation", conteneur=nom_conteneur(sid),
                 message="Téléchargement de l'image et installation du serveur…")
             journal(cur, sid, f"[checkpoint] Création du conteneur {nom_conteneur(sid)} ({cfg['image']}), port {port}")
@@ -146,6 +147,8 @@ def creer(sid):
                            VERSION=conf.get("version") or "LATEST")
             elif jeu == "fivem":
                 env = dict(LICENSE_KEY=conf["licence"].strip())
+            else:  # image Steam Checkpoint (SteamCMD), voir steam/
+                env = dict(JEU=jeu, JOUEURS=str(jmax or 16), NOM=nom or "Checkpoint")
             for k, v in env.items():
                 args += ["-e", f"{k}={v}"]
             args.append(cfg["image"])
@@ -163,12 +166,51 @@ def console(sid, jeu, cmd):
     n = nom_conteneur(sid)
     if jeu == "minecraft":
         return sh(["docker", "exec", n, "rcon-cli", cmd], timeout=30)
-    if jeu in ("unturned", "garrys-mod"):
-        return sh(["docker", "exec", "-u", "linuxgsm", n, "sh", "-c",
-                   'cd /app 2>/dev/null; ./$GAMESERVER send "$0"', cmd], timeout=60)
-    # FiveM : on écrit sur l'entrée standard du conteneur (lancé avec -i)
+    if jeu == "garrys-mod":
+        return rcon_source(sid, cmd)
+    # FiveM et Unturned : on écrit sur l'entrée standard du conteneur (lancé avec -i)
     code, out = sh(["sh", "-c", f'printf "%s\\n" "$0" | docker attach --no-stdin=false {n}', cmd], timeout=5)
-    return 0, "Commande envoyée à la console FiveM."
+    return 0, "Commande envoyée à la console du serveur."
+
+
+def rcon_source(sid, cmd):
+    """Console distante Source (RCON) de Garry's Mod ; mot de passe tiré au démarrage par steam/demarrer.sh."""
+    try:
+        mdp = open(os.path.join(RACINE, sid, ".rcon"), encoding="utf-8").read().strip()
+        with connexion() as c, c.cursor() as cur:
+            cur.execute("SELECT port FROM serveurs WHERE id=%s", (sid,))
+            port = cur.fetchone()[0]
+        with socket.create_connection((HOTE, port), timeout=8) as so:
+            def envoyer(i, t, corps):
+                b = corps.encode() + bytes(2)
+                so.sendall(struct.pack("<iii", len(b) + 8, i, t) + b)
+
+            def recevoir():
+                n = struct.unpack("<i", so.recv(4))[0]
+                d = b""
+                while len(d) < n:
+                    d += so.recv(n - len(d))
+                i, t = struct.unpack("<ii", d[:8])
+                return i, t, d[8:-2].decode("utf-8", "replace")
+
+            envoyer(1, 3, mdp)
+            while True:
+                i, t, _ = recevoir()
+                if t == 2:
+                    break
+            if i == -1:
+                return 1, "Mot de passe RCON refusé."
+            envoyer(2, 2, cmd)
+            envoyer(3, 2, "")  # marqueur de fin de réponse
+            sortie = []
+            while True:
+                i, t, corps = recevoir()
+                if i == 3:
+                    break
+                sortie.append(corps)
+            return 0, "".join(sortie).strip() or "Commande exécutée."
+    except Exception as e:
+        return 1, f"Console injoignable : {e}"
 
 
 def commande(cid, sid, action, arg):
