@@ -64,7 +64,7 @@ export default function Accueil() {
         <div className="defile__piste">
           {[0, 1].map((k) => (
             <div key={k} className="defile__lot">
-              {["minecraft", "fivem", "unturned", "garrys-mod", "palworld", "hytale", "redm", "satisfactory", "arma-reforger", "minecraft", "fivem", "garrys-mod"].map((s, i) => (
+              {["minecraft", "fivem", "unturned", "garrys-mod", "satisfactory", "arma-reforger", "unturned", "minecraft", "fivem", "garrys-mod"].map((s, i) => (
                 <img key={`${s}-${i}`} src={`/images/jeux/${s}-480.jpg`} alt="" width={180} height={120} loading="lazy" />
               ))}
             </div>

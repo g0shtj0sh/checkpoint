@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Crédits" };
 const SECTIONS: [string, string[]][] = [
   ["Visuels des jeux", [
     "Les visuels des jeux sont les images officielles de leurs éditeurs, reproduites pour illustrer les offres dans un projet scolaire sans but commercial ; ils restent leur propriété.",
-    "Minecraft : Mojang Studios et Microsoft (minecraft.net). Hytale : Hypixel Studios (hytale.com). FiveM : visuels de Grand Theft Auto V, Rockstar Games. RedM : visuels de Red Dead Redemption 2, Rockstar Games.",
-    "Garry's Mod : Facepunch Studios. Unturned : Smartly Dressed Games. Palworld : Pocketpair. Satisfactory : Coffee Stain Studios. Arma Reforger : Bohemia Interactive. Images issues de leurs pages Steam.",
+    "Minecraft : Mojang Studios et Microsoft (minecraft.net). FiveM : visuels de Grand Theft Auto V, Rockstar Games.",
+    "Garry's Mod : Facepunch Studios. Unturned : Smartly Dressed Games. Satisfactory : Coffee Stain Studios. Arma Reforger : Bohemia Interactive. Images issues de leurs pages Steam.",
   ]],
   ["Illustrations", ["Les illustrations de la protection anti-DDoS et de la salle de serveurs ont été générées avec ChatGPT (OpenAI) pour ce projet."]],
   ["Logo", ["Le logo Checkpoint a été dessiné pour ce projet ; son mot est construit d'après la police Geist."]],

@@ -41,29 +41,10 @@ export const JEUX: Jeu[] = [
     atout: "Builds Legacy et Enhanced, txAdmin préinstallé et base MariaDB incluse pour vos ressources.",
   },
   {
-    slug: "palworld", nom: "Palworld", genre: "survie et capture de créatures en coopération", unite: "slots",
-    paliers: slots([8, 1099], [12, 1499], [16, 1899], [20, 2299], [24, 2599], [32, 3199]),
-    remises: R(4, 10, 17), bientot: true, photo: "f143579481",
-    types: ["Coopération entre amis", "Communauté publique", "PvP"],
-    atout: "Réglages du monde modifiables depuis le panel : taux d'expérience, de capture et de récolte.",
-  },
-  {
     slug: "garrys-mod", nom: "Garry's Mod", genre: "bac à sable physique et modes de jeu", unite: "slots",
     paliers: slots([16, 399], [32, 699], [64, 1199], [128, 1999]),
     remises: R(5, 10, 20), photo: "f123085284",
     types: ["DarkRP", "Trouble in Terrorist Town", "Sandbox", "Prop Hunt"], atout: "Collections du Workshop Steam chargées au démarrage.",
-  },
-  {
-    slug: "hytale", nom: "Hytale", genre: "aventure et création en monde de cubes", unite: "ram",
-    paliers: [{ libelle: "4 Go", valeur: 4, prix: 899 }, { libelle: "8 Go", valeur: 8, prix: 1499 }, { libelle: "12 Go", valeur: 12, prix: 2099 }, { libelle: "16 Go", valeur: 16, prix: 2699 }],
-    remises: R(5, 10, 20), bientot: true, photo: "f175754824",
-    types: ["Aventure", "Créatif", "Mini-jeux"], atout: "Serveur prêt pour les mods et les modes de jeu de la communauté.",
-  },
-  {
-    slug: "redm", nom: "RedM", genre: "jeu de rôle multijoueur sur Red Dead Redemption 2", unite: "slots",
-    paliers: slots([4, 299], [16, 699], [32, 1299], [64, 2199]),
-    remises: R(5, 10, 20), bientot: true, photo: "f159182147",
-    types: ["Roleplay western", "Freeroam"], atout: "txAdmin préinstallé et base MariaDB incluse, comme pour FiveM.",
   },
   {
     slug: "unturned", nom: "Unturned", genre: "survie face aux zombies", unite: "slots",
