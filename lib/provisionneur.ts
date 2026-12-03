@@ -14,7 +14,7 @@ export const OPERATIONS = new Set([
   "reglages/lire", "reglages/ecrire",
   "minecraft/joueurs", "minecraft/extensions", "minecraft/recherche", "minecraft/installer", "minecraft/basculer",
   "minecraft/versions", "minecraft/changer",
-  "workshop/collection", "workshop/objets",
+  "workshop/collection", "workshop/objets", "fivem/licence",
   "taches/liste", "taches/creer", "taches/modifier",
 ]);
 export const TELECHARGEMENTS = new Set(["fichiers/telecharger", "sauvegardes/telecharger"]);
