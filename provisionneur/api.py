@@ -479,8 +479,11 @@ def r_lire(ctx, d):
     base = os.path.join(ctx.racine, ctx.sid)
     if ctx.jeu == "minecraft":
         vals, _ = lire_props(os.path.join(base, "server.properties"))
-        return dict(jeu="minecraft", valeurs={k: vals.get(k, "") for k in MC_PROPRIETES},
-                    schema={k: list(v) for k, v in MC_PROPRIETES.items()}, version=ctx.conf.get("version") or "LATEST",
+        # les versions récentes ont déplacé certaines clés (pvp, monstres, nether…) vers les règles de jeu :
+        # on ne propose que celles que le fichier du serveur contient vraiment
+        cles = [k for k in MC_PROPRIETES if k in vals] or list(MC_PROPRIETES)
+        return dict(jeu="minecraft", valeurs={k: vals.get(k, "") for k in cles},
+                    schema={k: list(MC_PROPRIETES[k]) for k in cles}, version=ctx.conf.get("version") or "LATEST",
                     type=ctx.conf.get("type") or "PAPER")
     if ctx.jeu == "garrys-mod":
         vals = lire_lgsm(os.path.join(base, GMOD_CFG))
