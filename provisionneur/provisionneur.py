@@ -168,7 +168,12 @@ def console(sid, jeu, cmd):
         return sh(["docker", "exec", n, "rcon-cli", cmd], timeout=30)
     if jeu == "garrys-mod":
         return rcon_source(sid, cmd)
-    # FiveM et Unturned : on écrit sur l'entrée standard du conteneur (lancé avec -i)
+    if jeu == "unturned":
+        # steam/demarrer.sh fait lire ce fichier au serveur (tail -F) : une ligne = une commande
+        with open(os.path.join(RACINE, sid, ".console"), "a", encoding="utf-8") as f:
+            f.write(" ".join(cmd.split()) + "\n")
+        return 0, "Commande envoyée à la console du serveur."
+    # FiveM : on écrit sur l'entrée standard du conteneur (lancé avec -i)
     code, out = sh(["sh", "-c", f'printf "%s\\n" "$0" | docker attach --no-stdin=false {n}', cmd], timeout=5)
     return 0, "Commande envoyée à la console du serveur."
 
@@ -213,6 +218,13 @@ def rcon_source(sid, cmd):
         return 1, f"Console injoignable : {e}"
 
 
+def sauver_avant_arret(sid, jeu):
+    """Unturned ne sauvegarde pas le monde quand Docker l'arrête : on lui envoie « save » avant."""
+    if jeu == "unturned" and (etat_conteneur(sid) or {}).get("statut") == "running":
+        console(sid, jeu, "save")
+        time.sleep(5)
+
+
 def commande(cid, sid, action, arg):
     with connexion() as c, c.cursor() as cur:
         cur.execute("SELECT jeu FROM serveurs WHERE id=%s", (sid,))
@@ -226,12 +238,14 @@ def commande(cid, sid, action, arg):
                 ok = code == 0
             elif action == "arreter":
                 maj(cur, sid, statut="arret")
+                sauver_avant_arret(sid, jeu)
                 code, res = sh(["docker", "stop", "-t", "60", n], timeout=90)
                 ok = code == 0
                 if ok:
                     maj(cur, sid, statut="arrete", cpu_pct=0, ram_utilisee_mo=0, joueurs=None)
             elif action == "redemarrer":
                 maj(cur, sid, statut="demarrage", message=None)
+                sauver_avant_arret(sid, jeu)
                 code, res = sh(["docker", "restart", "-t", "60", n], timeout=120)
                 ok = code == 0
             elif action == "console":
