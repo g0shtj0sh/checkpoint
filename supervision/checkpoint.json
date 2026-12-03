@@ -1,6 +1,6 @@
 {
  "uid": "checkpoint",
- "title": "Checkpoint — entreprise et serveurs de jeu",
+ "title": "Checkpoint â€” entreprise et serveurs de jeu",
  "tags": [
   "checkpoint",
   "ap2"
@@ -10,7 +10,7 @@
  "schemaVersion": 39,
  "editable": true,
  "time": {
-  "from": "now-6h",
+  "from": "now-1h",
   "to": "now"
  },
  "templating": {
@@ -126,7 +126,7 @@
   {
    "id": 3,
    "type": "stat",
-   "title": "Revenu mensuel récurrent",
+   "title": "Revenu mensuel rÃ©current",
    "datasource": {
     "type": "prometheus"
    },
@@ -179,7 +179,7 @@
   {
    "id": 4,
    "type": "stat",
-   "title": "Commandes payées",
+   "title": "Commandes payÃ©es",
    "datasource": {
     "type": "prometheus"
    },
@@ -351,7 +351,7 @@
      "datasource": {
       "type": "prometheus"
      },
-     "expr": "sum(checkpoint_tickets{statut!=\"Résolu\"}) or vector(0)",
+     "expr": "sum(checkpoint_tickets{statut!=\"RÃ©solu\"}) or vector(0)",
      "instant": true
     }
    ],
@@ -447,7 +447,7 @@
   {
    "id": 9,
    "type": "stat",
-   "title": "Serveurs hébergés",
+   "title": "Serveurs hÃ©bergÃ©s",
    "datasource": {
     "type": "prometheus"
    },
@@ -555,7 +555,7 @@
   {
    "id": 11,
    "type": "stat",
-   "title": "Joueurs connectés",
+   "title": "Joueurs connectÃ©s",
    "datasource": {
     "type": "prometheus"
    },
@@ -607,7 +607,7 @@
   {
    "id": 12,
    "type": "stat",
-   "title": "Temps de réponse du site",
+   "title": "Temps de rÃ©ponse du site",
    "datasource": {
     "type": "prometheus"
    },
@@ -739,7 +739,7 @@
   {
    "id": 14,
    "type": "timeseries",
-   "title": "Revenu mensuel récurrent",
+   "title": "Revenu mensuel rÃ©current",
    "datasource": {
     "type": "prometheus"
    },
@@ -873,7 +873,7 @@
   {
    "id": 17,
    "type": "timeseries",
-   "title": "JCORP-APP01 — CPU",
+   "title": "JCORP-APP01 â€” CPU",
    "datasource": {
     "type": "prometheus"
    },
@@ -921,7 +921,7 @@
   {
    "id": 18,
    "type": "timeseries",
-   "title": "JCORP-APP01 — Mémoire",
+   "title": "JCORP-APP01 â€” MÃ©moire",
    "datasource": {
     "type": "prometheus"
    },
@@ -938,7 +938,7 @@
       "type": "prometheus"
      },
      "expr": "(node_memory_MemTotal_bytes{instance=\"JCORP-APP01\"} - node_memory_MemAvailable_bytes{instance=\"JCORP-APP01\"})",
-     "legendFormat": "Utilisée"
+     "legendFormat": "UtilisÃ©e"
     },
     {
      "refId": "B",
@@ -976,7 +976,7 @@
   {
    "id": 19,
    "type": "timeseries",
-   "title": "JCORP-APP01 — Disque /",
+   "title": "JCORP-APP01 â€” Disque /",
    "datasource": {
     "type": "prometheus"
    },
@@ -993,7 +993,7 @@
       "type": "prometheus"
      },
      "expr": "100 - node_filesystem_avail_bytes{mountpoint=\"/\",instance=\"JCORP-APP01\"} / node_filesystem_size_bytes{mountpoint=\"/\",instance=\"JCORP-APP01\"} * 100",
-     "legendFormat": "Occupé %"
+     "legendFormat": "OccupÃ© %"
     }
    ],
    "fieldConfig": {
@@ -1024,7 +1024,7 @@
   {
    "id": 20,
    "type": "row",
-   "title": "Serveurs de jeu des clients (ajoutés automatiquement)",
+   "title": "Serveurs de jeu des clients (ajoutÃ©s automatiquement)",
    "collapsed": false,
    "gridPos": {
     "x": 0,
@@ -1062,7 +1062,7 @@
      "datasource": {
       "type": "prometheus"
      },
-     "expr": "checkpoint_serveur_cpu_pct",
+     "expr": "sum by (serveur) (checkpoint_serveur_cpu_pct)",
      "format": "table",
      "instant": true
     },
@@ -1071,7 +1071,7 @@
      "datasource": {
       "type": "prometheus"
      },
-     "expr": "checkpoint_serveur_ram_mo",
+     "expr": "sum by (serveur) (checkpoint_serveur_ram_mo)",
      "format": "table",
      "instant": true
     },
@@ -1080,7 +1080,7 @@
      "datasource": {
       "type": "prometheus"
      },
-     "expr": "checkpoint_serveur_joueurs",
+     "expr": "sum by (serveur) (checkpoint_serveur_joueurs)",
      "format": "table",
      "instant": true
     },
@@ -1089,21 +1089,29 @@
      "datasource": {
       "type": "prometheus"
      },
-     "expr": "checkpoint_serveur_joueurs_max",
+     "expr": "sum by (serveur) (checkpoint_serveur_joueurs_max)",
      "format": "table",
      "instant": true
     }
    ],
    "transformations": [
     {
-     "id": "merge",
-     "options": {}
+     "id": "joinByField",
+     "options": {
+      "byField": "serveur",
+      "mode": "outer"
+     }
     },
     {
      "id": "organize",
      "options": {
       "excludeByName": {
        "Time": true,
+       "Time 1": true,
+       "Time 2": true,
+       "Time 3": true,
+       "Time 4": true,
+       "Time 5": true,
        "__name__": true,
        "instance": true,
        "job": true,
@@ -1174,7 +1182,7 @@
             "color": "red"
            },
            "arrete": {
-            "text": "Arrêté",
+            "text": "ArrÃªtÃ©",
             "color": "orange"
            },
            "installation": {
@@ -1182,11 +1190,11 @@
             "color": "blue"
            },
            "demarrage": {
-            "text": "Démarrage",
+            "text": "DÃ©marrage",
             "color": "blue"
            },
            "creation": {
-            "text": "Création",
+            "text": "CrÃ©ation",
             "color": "blue"
            }
           }
@@ -1227,7 +1235,7 @@
   {
    "id": 23,
    "type": "stat",
-   "title": "État",
+   "title": "Ã‰tat",
    "datasource": {
     "type": "prometheus"
    },
@@ -1345,7 +1353,7 @@
   {
    "id": 25,
    "type": "timeseries",
-   "title": "Mémoire",
+   "title": "MÃ©moire",
    "datasource": {
     "type": "prometheus"
    },
@@ -1362,7 +1370,7 @@
       "type": "prometheus"
      },
      "expr": "checkpoint_serveur_ram_mo{serveur=\"$serveur\"}",
-     "legendFormat": "Utilisée"
+     "legendFormat": "UtilisÃ©e"
     },
     {
      "refId": "B",
@@ -1417,7 +1425,7 @@
       "type": "prometheus"
      },
      "expr": "checkpoint_serveur_joueurs{serveur=\"$serveur\"}",
-     "legendFormat": "Connectés"
+     "legendFormat": "ConnectÃ©s"
     },
     {
      "refId": "B",

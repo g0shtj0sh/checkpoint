@@ -104,15 +104,15 @@ y += 7
 panneaux.append(ligne("Serveurs de jeu des clients (ajoutés automatiquement)", y)); y += 1
 tab = p("table", "Tous les serveurs", 0, y, 24, 7, [
     {"expr": "checkpoint_serveur_info", "format": "table", "instant": True},
-    {"expr": "checkpoint_serveur_cpu_pct", "format": "table", "instant": True},
-    {"expr": "checkpoint_serveur_ram_mo", "format": "table", "instant": True},
-    {"expr": "checkpoint_serveur_joueurs", "format": "table", "instant": True},
-    {"expr": "checkpoint_serveur_joueurs_max", "format": "table", "instant": True},
+    {"expr": "sum by (serveur) (checkpoint_serveur_cpu_pct)", "format": "table", "instant": True},
+    {"expr": "sum by (serveur) (checkpoint_serveur_ram_mo)", "format": "table", "instant": True},
+    {"expr": "sum by (serveur) (checkpoint_serveur_joueurs)", "format": "table", "instant": True},
+    {"expr": "sum by (serveur) (checkpoint_serveur_joueurs_max)", "format": "table", "instant": True},
 ])
 tab["transformations"] = [
-    {"id": "merge", "options": {}},
+    {"id": "joinByField", "options": {"byField": "serveur", "mode": "outer"}},
     {"id": "organize", "options": {
-        "excludeByName": {"Time": True, "__name__": True, "instance": True, "job": True, "Value #A": True},
+        "excludeByName": {"Time": True, "Time 1": True, "Time 2": True, "Time 3": True, "Time 4": True, "Time 5": True, "__name__": True, "instance": True, "job": True, "Value #A": True},
         "indexByName": {"serveur": 0, "nom": 1, "jeu": 2, "statut": 3, "adresse": 4, "client": 5, "commande": 6,
                         "Value #B": 7, "Value #C": 8, "Value #D": 9, "Value #E": 10, "port": 11},
         "renameByName": {"serveur": "Serveur", "nom": "Nom", "jeu": "Jeu", "statut": "Statut", "adresse": "Adresse",
@@ -147,7 +147,7 @@ panneaux[-4]["gridPos"]["h"] = 6
 tableau = {
     "uid": "checkpoint", "title": "Checkpoint — entreprise et serveurs de jeu", "tags": ["checkpoint", "ap2"],
     "timezone": "browser", "refresh": "10s", "schemaVersion": 39, "editable": True,
-    "time": {"from": "now-6h", "to": "now"},
+    "time": {"from": "now-1h", "to": "now"},
     "templating": {"list": [{
         "name": "serveur", "label": "Serveur", "type": "query", "datasource": DS,
         "query": {"query": "label_values(checkpoint_serveur_info, serveur)", "refId": "V"},
