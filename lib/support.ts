@@ -40,7 +40,7 @@ export async function creerTicket(sujet: string, texte: string): Promise<string>
   await pool.query("INSERT INTO tickets (numero, client, sujet, statut, serveur) VALUES ($1, $2, $3, 'Ouvert', 'survie-entre-amis')", [numero, CLIENT.numero, sujet]);
   await pool.query("INSERT INTO ticket_messages (numero, auteur, nom, texte) VALUES ($1, 'client', $2, $3)", [numero, nomClient, texte]);
   await pool.query("INSERT INTO ticket_messages (numero, auteur, nom, texte, cree_le) VALUES ($1, 'systeme', 'Checkpoint', $2, now() + interval '1 second')",
-    [numero, "Ticket ouvert. L'équipe répond sous 24 heures ; vous serez prévenu par e-mail."]);
+    [numero, "Ticket ouvert. L'équipe répond sous 24 heures : sa réponse apparaîtra dans cette conversation."]);
   return numero;
 }
 

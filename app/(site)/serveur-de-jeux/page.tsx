@@ -1,11 +1,11 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { JEUX } from "@/lib/catalogue";
+import { JEUX, PRIX_MIN_JEU } from "@/lib/catalogue";
 import { listerJeux } from "@/lib/offres";
 import { CarteJeu, NoteClients } from "@/app/_ui";
 
-export const metadata: Metadata = { title: "Serveurs de jeux : 4 jeux à partir de 2,99 € par mois" };
+export const metadata: Metadata = { title: `Serveurs de jeux : ${JEUX.filter((j) => !j.bientot).length} jeux à partir de ${PRIX_MIN_JEU}${"\u00a0"}par${"\u00a0"}mois` };
 
 async function Grille() {
   await connection(); // the database is read at request time, never during the build
@@ -27,8 +27,8 @@ export default function TousLesJeux() {
         <div className="wrap stack-6">
           <div className="section-head">
             <p className="hero-notice">{dispo} jeux disponibles, {JEUX.length - dispo} en préparation</p>
-            <h1 id="jeux-h">Serveurs de jeux à partir de 2,99 € par mois</h1>
-            <p>Choisissez un jeu : chaque serveur est livré en moins d&apos;une minute, avec le panel, l&apos;anti-DDoS et le support inclus.</p>
+            <h1 id="jeux-h">Serveurs de jeux à partir de {PRIX_MIN_JEU}&nbsp;par&nbsp;mois</h1>
+            <p>Choisissez un jeu : chaque serveur est livré en moins d&apos;une minute, avec le panel, l&apos;anti‑DDoS et le support inclus.</p>
             <NoteClients />
           </div>
           <Suspense fallback={<p className="t-small muted" role="status">Chargement des jeux…</p>}>

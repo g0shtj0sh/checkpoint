@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { connection } from "next/server";
 import { db } from "./db";
-import type { Avis, GammeVps, Jeu } from "./catalogue";
+import { sujetsAvis, type Avis, type GammeVps, type Jeu } from "./catalogue";
 
 // Every read waits for a request (never runs during the build) and goes to PostgreSQL.
 
@@ -39,14 +39,14 @@ export async function lireBot(): Promise<Bot> {
   return rows[0].donnees;
 }
 
-export async function listerAvis(jeu?: string): Promise<Avis[]> {
+// Reviews, newest first. With a subject ("jeu:minecraft", "vps" or "bot") only the reviews about it are returned:
+// a FiveM review has no place on the VPS page.
+export async function listerAvis(sujet?: string): Promise<Avis[]> {
   const rows = await lire<{ auteur: string; jeu: string | null; note: number; texte: string; publie: Date }>(
-    jeu
-      ? "SELECT auteur, jeu, note, texte, publie FROM avis WHERE jeu = $1 OR jeu IS NULL ORDER BY (jeu IS NULL), publie DESC LIMIT 6"
-      : "SELECT auteur, jeu, note, texte, publie FROM avis ORDER BY publie DESC LIMIT 9",
-    jeu ? [jeu] : [],
+    "SELECT auteur, jeu, note, texte, publie FROM avis ORDER BY publie DESC LIMIT 30",
   );
-  return rows.map((r) => ({ auteur: r.auteur, jeu: r.jeu, note: r.note, texte: r.texte, date: new Date(r.publie).toISOString().slice(0, 10) }));
+  const avis = rows.map((r) => ({ auteur: r.auteur, jeu: r.jeu, note: r.note, texte: r.texte, date: new Date(r.publie).toISOString().slice(0, 10) }));
+  return (sujet ? avis.filter((a) => sujetsAvis(a).includes(sujet)) : avis).slice(0, 9);
 }
 
 export async function enregistrerDemande(d: {

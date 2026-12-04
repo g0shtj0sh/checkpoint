@@ -2,28 +2,26 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { JEUX, prixAppel, prixEuros, type Jeu } from "@/lib/catalogue";
+import { JEUX, OPTIONS_JEU, nbsp, parMois, prixAppel, prixEuros, type Jeu } from "@/lib/catalogue";
 import { listerJeux, trouverJeu } from "@/lib/offres";
 import { ConfigurateurJeu } from "@/app/_client";
-import { AfficheJeu, AvisClients, CarteJeu, Faq, Fiche, Fleche, NoteClients, PanelDemo } from "@/app/_ui";
+import { AfficheJeu, Ariane, AvisClients, CarteJeu, Faq, Fiche, Fleche, NoteClients, PanelDemo } from "@/app/_ui";
 
 export async function generateMetadata({ params }: PageProps<"/jeux/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const j = JEUX.find((x) => x.slug === slug);
   if (!j || j.bientot) return { title: "Jeu introuvable" };
-  return { title: `Serveur ${j.nom} à partir de ${prixEuros(prixAppel(j)!)} par mois`, description: `Hébergement de serveur ${j.nom} : ${j.genre}. Livraison immédiate, anti-DDoS et panel inclus.` };
+  return { title: `Serveur ${j.nom} à partir de ${parMois(prixAppel(j)!)}`, description: `Hébergement de serveur ${j.nom} : ${j.genre}. Livraison immédiate, anti‑DDoS et panel inclus.` };
 }
 
-const unite = (j: Jeu) => (j.unite === "ram" ? "de mémoire" : "joueurs");
-
 function faq(j: Jeu): [string, string][] {
-  const min = prixEuros(prixAppel(j)!);
+  const min = parMois(prixAppel(j)!);
   return [
-    [`Combien coûte un serveur ${j.nom} ?`, `À partir de ${min} par mois, sans engagement. La remise monte à ${j.remises.annuel} % sur 12 mois.`],
-    [`Combien ${j.unite === "ram" ? "de mémoire" : "de joueurs"} choisir ?`, j.unite === "ram" ? "4 Go suffisent pour une dizaine d'amis en vanilla ; un modpack lourd demande 8 à 12 Go." : `Prenez le nombre de joueurs connectés en même temps, pas le nombre de membres : ${j.paliers[0].libelle} suffisent souvent pour débuter.`],
+    [`Combien coûte un serveur ${j.nom} ?`, `À partir de ${min}, sans engagement. La remise monte à ${j.remises.annuel} % sur 12 mois.`],
+    [`Combien ${j.unite === "ram" ? "de mémoire" : "de joueurs"} choisir ?`, j.unite === "ram" ? "4 Go suffisent pour une dizaine d'amis en vanilla ; un modpack lourd demande 8 à 12 Go." : `Prenez le nombre de joueurs connectés en même temps, pas le nombre de membres : ${nbsp(j.paliers[0].libelle)} suffisent souvent pour débuter.`],
     ["Puis-je changer d'offre plus tard ?", "Oui, à tout moment depuis le panel. La différence est calculée au prorata des jours restants."],
     ["En combien de temps le serveur est-il prêt ?", "Il démarre dans la minute qui suit la demande, avec le jeu déjà installé."],
-    ["Mon serveur est-il protégé contre les attaques ?", "Oui : la protection anti-DDoS filtre le trafic en permanence, sans option à ajouter."],
+    ["Mon serveur est-il protégé contre les attaques ?", "Oui : la protection anti‑DDoS filtre le trafic en permanence, sans option à ajouter."],
     ["Que se passe-t-il si le serveur tombe ?", "La supervision le détecte en moins de deux minutes et prévient l'équipe ; la page Statut montre l'état des services."],
   ];
 }
@@ -41,8 +39,12 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
     return <section className="section"><div className="wrap"><h1>Page momentanément indisponible</h1><p>La base de données ne répond pas. Réessayez dans quelques minutes.</p></div></section>;
   }
   if (!jeu || jeu.bientot) notFound();
-  const min = prixEuros(prixAppel(jeu)!);
-  const max = prixEuros(Math.max(...jeu.paliers.map((p) => p.prix)));
+  const min = parMois(prixAppel(jeu)!);
+  // The price appears once in the page's body (the configurator): here only a short advice on the size to choose
+  const conseil = jeu.unite === "ram"
+    ? "4 Go suffisent pour un petit groupe en vanilla, 8 à 12 Go pour un modpack, 16 Go et plus pour un réseau."
+    : "Comptez les joueurs connectés en même temps, pas les membres de votre communauté.";
+  const sauvegarde = OPTIONS_JEU.sauvegarde[1];
 
   return (
     <>
@@ -50,12 +52,13 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
         <div className="wrap">
           <div className="hero-text grid hero-split">
             <div className="hero-copy span-5">
+              <Ariane chemin={[["Serveurs de jeux", "/serveur-de-jeux"], [jeu.nom]]} />
               <p className="hero-notice">Serveur {jeu.nom} · livré en moins d&apos;une minute</p>
-              <h1 id="hero-h">Serveur {jeu.nom} à partir de {min} par mois</h1>
-              <p className="t-lead">Hébergement {jeu.nom} sur Ryzen 9 7950X3D et NVMe, protection anti-DDoS et panel inclus. {jeu.atout}</p>
+              <h1 id="hero-h">Serveur {jeu.nom} à partir de {min}</h1>
+              <p className="t-lead">Hébergement {jeu.nom} sur Ryzen 9 7950X3D et NVMe, protection anti&#8209;DDoS et panel inclus. {nbsp(jeu.atout)}</p>
               <div className="btn-row">
                 <a className="btn btn--primary" href="#configurer">Configurer mon serveur<Fleche /></a>
-                <a className="btn btn--secondary" href="#paliers">Comparer les offres</a>
+                <a className="btn btn--secondary" href="#faq-h">Questions fréquentes</a>
               </div>
               <NoteClients />
             </div>
@@ -68,15 +71,14 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
         <div className="wrap grid grid--top">
           <div className="span-5 section-head">
             <h2 id="bref-h">{jeu.nom} en bref</h2>
-            <p>Un serveur {jeu.nom} ({jeu.genre}) {min === max ? `à ${min}` : `de ${min} à ${max}`} par mois, sur des processeurs à 5,7 GHz et de la mémoire DDR5 dédiée.</p>
+            <p>Un serveur {jeu.nom} ({jeu.genre}) sur des processeurs à 5,7&nbsp;GHz et de la mémoire DDR5 dédiée.</p>
           </div>
           <div className="span-6 start-7">
             <Fiche lignes={[
-              ["Prix d'entrée", `${min} par mois`],
-              ["Offres", `${jeu.paliers.length} paliers, de ${jeu.paliers[0].libelle} à ${jeu.paliers.at(-1)!.libelle}`],
-              ["Processeur", "AMD Ryzen 9 7950X3D, 5,7 GHz"],
-              ["Mémoire et stockage", "DDR5 ECC dédiée, NVMe de 40 à 150 Go"],
-              ["Protection", "Anti-DDoS permanent inclus"],
+              ["Offres", nbsp(`${jeu.paliers.length} paliers, de ${jeu.paliers[0].libelle} à ${jeu.paliers.at(-1)!.libelle}`)],
+              ["Processeur", "AMD Ryzen 9 7950X3D, 5,7 GHz"],
+              ["Mémoire et stockage", "DDR5 ECC dédiée, NVMe de 40 à 150 Go"],
+              ["Protection", "Anti‑DDoS permanent inclus"],
               ["Emplacement", "Paris ou États-Unis (Est)"],
             ]} />
           </div>
@@ -85,24 +87,11 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
 
       <section className="section" id="configurer" aria-labelledby="conf-h">
         <div className="wrap stack-6">
-          <div className="section-head"><h2 id="conf-h">Configurer mon serveur {jeu.nom}</h2><p>Le prix se met à jour à chaque choix ; la remise s&apos;applique sur 3, 6 ou 12 mois.</p></div>
+          <div className="section-head">
+            <h2 id="conf-h">Configurer mon serveur {jeu.nom}</h2>
+            <p>{jeu.unite === "ram" ? "Quelle mémoire choisir ?" : "Combien de joueurs ?"} {conseil} Le prix se met à jour à chaque choix, la remise s&apos;applique sur 3, 6 ou 12&nbsp;mois, et vous changez de palier à tout moment, au prorata.</p>
+          </div>
           <ConfigurateurJeu jeu={jeu} />
-        </div>
-      </section>
-
-      <section className="section" id="paliers" aria-labelledby="paliers-h">
-        <div className="wrap grid grid--top">
-          <div className="span-5 section-head">
-            <h2 id="paliers-h">{jeu.unite === "ram" ? "Combien de mémoire" : "Combien de joueurs"} pour votre serveur</h2>
-            <p>{jeu.unite === "ram" ? "4 Go pour un petit groupe en vanilla, 8 à 12 Go pour un modpack, 16 Go et plus pour un réseau." : `Comptez les joueurs connectés en même temps ; vous changez de palier au prorata, à tout moment.`}</p>
-          </div>
-          <div className="span-6 start-7">
-            <ul className="rows">
-              {jeu.paliers.map((p) => (
-                <li key={p.valeur}><span className="rows__name">{p.libelle} {unite(jeu) === "joueurs" ? "" : "de mémoire"}</span><span className="rows__value">{prixEuros(p.prix)} par mois</span></li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
 
@@ -115,14 +104,13 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
             <table className="tableau">
               <thead><tr><th>Critère</th><th>Ce qu&apos;il faut vérifier</th><th>Chez Checkpoint</th></tr></thead>
               <tbody>
-                <tr><th>Processeur</th><td>La fréquence par cœur, décisive pour les jeux</td><td>Ryzen 9 7950X3D à 5,7 GHz</td></tr>
+                <tr><th>Processeur</th><td>La fréquence par cœur, décisive pour les jeux</td><td>Ryzen 9 7950X3D à 5,7&nbsp;GHz</td></tr>
                 <tr><th>Mémoire</th><td>Dédiée ou partagée avec d&apos;autres clients</td><td>DDR5 ECC dédiée</td></tr>
-                <tr><th>Disque</th><td>SSD NVMe plutôt que SATA</td><td>NVMe, 40 Go inclus</td></tr>
+                <tr><th>Disque</th><td>SSD NVMe plutôt que SATA</td><td>NVMe, 40&nbsp;Go inclus</td></tr>
                 <tr><th>Mods</th><td>Installation guidée ou manuelle</td><td>En un clic depuis le panel</td></tr>
-                <tr><th>Anti-DDoS</th><td>Inclus ou en option payante</td><td>Inclus, permanent</td></tr>
-                <tr><th>Sauvegardes</th><td>Automatiques et restaurables</td><td>Option quotidienne à 2,49 €</td></tr>
-                <tr><th>Support</th><td>Langue et délai de réponse</td><td>En français sur Discord, 7 jours sur 7</td></tr>
-                <tr><th>Prix d&apos;entrée</th><td>Le prix réel une fois les options ajoutées</td><td>{min} par mois</td></tr>
+                <tr><th>Anti&#8209;DDoS</th><td>Inclus ou en option payante</td><td>Inclus, permanent</td></tr>
+                <tr><th>Sauvegardes</th><td>Automatiques et restaurables</td><td>Option quotidienne à {prixEuros(sauvegarde.prix)}</td></tr>
+                <tr><th>Support</th><td>Langue et délai de réponse</td><td>En français sur Discord, 7&nbsp;jours sur&nbsp;7</td></tr>
               </tbody>
             </table>
           </div>
@@ -147,8 +135,8 @@ async function ContenuJeu({ params }: { params: Promise<{ slug: string }> }) {
 
       <section className="section" aria-labelledby="autres-h">
         <div className="wrap stack-6">
-          <div className="section-head--row"><h2 id="autres-h">Autres jeux populaires</h2><a className="link" href="/serveur-de-jeux">Voir les {JEUX.filter((j) => !j.bientot).length} jeux</a></div>
-          <div className="grid">{autres.map((j) => <CarteJeu key={j.slug} jeu={j} />)}</div>
+          <div className="section-head--row"><h2 id="autres-h">Autres jeux populaires</h2><a className="link" href="/serveur-de-jeux">Voir tous les jeux</a></div>
+          <div className="grid grille-jeux grille-jeux--3">{autres.map((j) => <CarteJeu key={j.slug} jeu={j} />)}</div>
         </div>
       </section>
     </>

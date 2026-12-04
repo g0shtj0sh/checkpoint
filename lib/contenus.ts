@@ -33,7 +33,7 @@ export const ARTICLES: Article[] = [
 ];
 
 export const LEXIQUE: [string, string][] = [
-  ["Anti-DDoS", "Protection qui filtre le trafic d'attaque destiné à saturer un serveur."],
+  ["Anti‑DDoS", "Protection qui filtre le trafic d'attaque destiné à saturer un serveur."],
   ["Bungee, Velocity", "Proxys qui relient plusieurs serveurs Minecraft en un seul réseau."],
   ["KVM", "Technologie de virtualisation qui réserve des ressources à chaque VPS."],
   ["Modpack", "Ensemble de mods installés ensemble, avec leurs versions compatibles."],

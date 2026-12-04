@@ -1,0 +1,42 @@
+/* Tunnel de commande : indicateur d'étapes, récapitulatif, « et après ? ». Les règles du site (globals.css, system.css) ne sont pas modifiées. */
+
+.cmd-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* indicateur d'étapes */
+.cmd-etapes { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 0; margin: 0 0 var(--s-6, 32px); padding: 0; }
+.cmd-etapes li { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; line-height: 1.2; }
+.cmd-etapes li + li::before { content: ""; width: 28px; height: 1px; margin-inline: 10px; background: var(--line-strong, var(--line)); }
+.cmd-etapes__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-strong, var(--line)); font-size: 13px; font-weight: 500; }
+.cmd-etapes__n svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cmd-etapes li.is-fait { color: var(--ink); }
+.cmd-etapes li.is-fait .cmd-etapes__n { background: color-mix(in oklab, var(--accent) 85%, transparent); border-color: transparent; color: var(--accent-ink, var(--bg)); }
+.cmd-etapes li[aria-current="step"] { color: var(--ink); font-weight: 500; }
+.cmd-etapes li[aria-current="step"] .cmd-etapes__n { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* liens dans une phrase : soulignés, sans flèche (la flèche de .link est réservée aux liens d'action) */
+.cmd-lien { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 3px; }
+.cmd-lien:hover { text-decoration-color: currentColor; }
+.cmd-retour { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
+.cmd-retour:hover { color: var(--ink); }
+
+/* récapitulatif : titre séparé de la première ligne, prix bien visible (system.css colore `.card > p` à la taille du texte courant) */
+.card.recap { gap: var(--s-4, 20px); }
+.card.recap > h2, .card.recap > h3 { margin: 0 0 var(--s-3, 12px); }
+.cmd-recap .rows__value { overflow-wrap: anywhere; }
+.cmd-total { display: grid; gap: 6px; padding-top: var(--s-4, 20px); border-top: 1px solid var(--line); }
+.cmd-total__lib { color: var(--muted); font-size: 14px; }
+.card.recap .recap__prix, .cmd-total .recap__prix { margin: 0; max-width: none; color: var(--ink); font-family: var(--font-display); font-size: 32px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+.cmd-total .recap__prix small { font-family: var(--font-text); font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.cmd-total__note { margin: 0; max-width: none; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* « et après ? » */
+.cmd-apres { list-style: none; display: grid; gap: var(--s-4, 20px); margin: 0; padding: 0; }
+.cmd-apres li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; }
+.cmd-apres__n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in oklab, var(--accent) 18%, transparent); font-weight: 500; font-size: 14px; }
+.cmd-apres b { display: block; font-weight: 500; }
+.cmd-apres p { margin: 2px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+@media (max-width: 639px) {
+  .cmd-etapes li:not([aria-current="step"]) .cmd-etapes__t { display: none; }
+  .cmd-etapes li + li::before { width: 14px; margin-inline: 6px; }
+}

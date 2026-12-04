@@ -10,13 +10,14 @@
 /* game cards: one picture height for the whole grid */
 .carte-jeu .panel, .offer-cards .panel { --p-h: 180px; height: var(--p-h); }
 .carte-jeu .panel > .frame__img, .offer-cards .panel > .frame__img { width: 100%; height: 100%; object-fit: cover; }
-.carte-jeu.is-bientot { opacity: .6; }
+.carte-jeu.is-bientot .panel { opacity: .55; filter: grayscale(.5); }
 .carte-jeu h3 { margin-bottom: 2px; }
 
-/* stars: five glyphs filled to the rating */
-.etoiles { position: relative; display: inline-block; font-size: 15px; letter-spacing: 2px; line-height: 1;
-  background: linear-gradient(90deg, var(--accent) calc(var(--note) / 5 * 100%), color-mix(in oklab, var(--ink) 22%, transparent) 0);
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* stars: five drawn stars in the faint ink, the same five in the accent cut to the rating (--note out of 5) */
+.etoiles { position: relative; display: inline-block; flex: none; width: 90px; height: 18px; line-height: 0; vertical-align: middle; }
+.etoiles svg { display: block; width: 90px; height: 18px; max-width: none; fill: currentColor; }
+.etoiles__vide { position: absolute; inset: 0; color: color-mix(in oklab, var(--ink) 24%, transparent); }
+.etoiles__plein { position: absolute; inset: 0 auto 0 0; width: calc(var(--note) / 5 * 100%); overflow: hidden; color: var(--accent); }
 .note-clients { display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-small); }
 .avis figure { margin: 0; display: grid; gap: var(--s-4); align-content: start; }
 .avis blockquote { margin: 0; font-size: var(--t-body); }
@@ -24,14 +25,17 @@
 /* configurators: choice buttons, the summary, the plan cards */
 .choix { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
 .choix legend { padding: 0; margin-bottom: var(--s-3); font-weight: 500; }
-.choix__options { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+/* a regular grid: every choice the same width, no orphan stretched or left alone on a second line */
+.choix__options { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--s-2); }
 .choix__btn { display: grid; gap: 2px; min-height: 44px; padding: 8px 14px; text-align: left; cursor: pointer;
   border: 1px solid var(--line-strong, var(--line)); border-radius: var(--r-btn, 8px); background: transparent; color: var(--ink);
   font: 500 15px/1.3 var(--font-text); transition: border-color var(--dur, .18s), background var(--dur, .18s); }
 .choix__btn:hover { border-color: var(--accent); }
 .choix__btn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 16%, transparent); }
 .recap { display: grid; gap: var(--s-4); align-content: start; position: sticky; top: calc(var(--nav, 72px) + 24px); }
-.recap__prix { font-family: var(--font-display); font-size: 32px; font-weight: 500; letter-spacing: -0.02em; }
+/* one rule for every price figure; ".card > p" (system.css) would shrink it to the body size, so the selector is as specific */
+.recap__prix, .card > .recap__prix { font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; max-width: none; }
+.configurateur .recap { align-self: start; }
 .paliers .card--plan { display: grid; gap: var(--s-4); align-content: start; }
 .paliers .card--plan .badge { margin-left: var(--s-3); }
 
@@ -52,8 +56,6 @@
   .closing__cta, .closing__cta .section-head--split { min-width: 0; max-width: 100%; }
   .closing__cta .section-head--split > * { min-width: 0; max-width: 100%; }
   .closing__cta .btn { width: 100%; justify-content: center; }
-  /* "Checkpoint" is ten letters: at the kit's 19vw it runs past a phone's width */
-  .close__word { font-size: 13vw; }
   /* the main action's words are long: the small button fits the bar at 320 */
   .nav__actions .btn { padding-inline: 8px; font-size: 12.5px; }
   .nav__logo { font-size: 15px; }
@@ -83,7 +85,8 @@ main > section.hero > .wrap { height: auto; }
 @media (max-width: 639px) {
   .rows--spec > li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .rows--spec .rows__value { grid-column: 1; grid-row: auto; text-align: left; }
-  footer .close__word, .close__word { font-size: 10.5vw !important; letter-spacing: -0.03em; }
+  /* "Checkpoint" is ten letters: at the kit's 19vw it runs past a phone's width */
+  footer .close__word { font-size: 10.5vw; letter-spacing: -0.03em; }
 }
 
 /* hero mosaic: the games' own art, floating gently */
@@ -142,7 +145,13 @@ main > section.hero > .wrap { height: auto; }
 .carte-jeu .panel { overflow: hidden; }
 .carte-jeu .frame__img { transition: transform .5s ease; }
 .carte-jeu:hover .frame__img { transform: scale(1.05); }
-@media (max-width: 639px) { .carte-jeu .panel { --p-h: 200px; } }
+/* phone: the game cards go two by two (a card is a picture and two lines), an odd last one takes the row */
+@media (max-width: 639px) {
+  .carte-jeu .panel { --p-h: 112px; }
+  .grid > .carte-jeu.span-3 { grid-column: span 6; }
+  .grid > .carte-jeu.span-3:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .carte-jeu h3 { font-size: 17px; }
+}
 @media (min-width: 640px) and (max-width: 1023px) { .grid > .carte-jeu.span-3 { grid-column: span 6; } }
 
 /* the panel's areas: an icon, a name, a line */
@@ -243,7 +252,7 @@ a.card:hover, .atout:hover, .carte-jeu:hover .panel { box-shadow: 0 14px 36px -2
 @media (max-width: 767px) { .hn-voile { background: linear-gradient(180deg, rgb(18 14 9 / .6) 0%, rgb(18 14 9 / .9) 55%, var(--bg) 100%); } }
 
 /* mega-menu entries: an icon tile, the name, one detail line */
-.menu-col a.mi { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 10px; margin-inline: -10px; border-radius: 10px; transition: background .2s ease; }
+.menu-col .mi { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 10px; margin-inline: -10px; border-radius: 10px; transition: background .2s ease; }
 .menu-col a.mi:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
 .mi__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; color: var(--accent);
   background: color-mix(in oklab, var(--accent) 12%, transparent); border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent); transition: transform .2s ease; }
@@ -419,7 +428,7 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
   .menu-tete__lien { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--accent); }
   .menu-tete__lien:hover { color: var(--ink); }
   .menu-col.menu-jeux { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 6px; padding: 10px; }
-  .nav .menu-col a.mi { margin: 0; padding: 8px 10px; gap: 11px; grid-template-columns: 36px minmax(0, 1fr); }
+  .nav .menu-col .mi { margin: 0; padding: 8px 10px; gap: 11px; grid-template-columns: 36px minmax(0, 1fr); }
   .nav .mi__ico { width: 36px; height: 36px; border-radius: 9px; }
   .nav .mi b { font-size: 14.5px; }
   .nav .mi small { font-size: 12.5px; }
@@ -536,3 +545,89 @@ main > section.hero:first-child:not(.hero-nexus) { padding-top: calc(var(--nav, 
 /* the customer area button carries a small person icon */
 .btn--client { display: inline-flex; align-items: center; gap: 8px; }
 .btn--client svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== v2.0: consistency and readability pass ===== */
+/* typography: a figure never stays alone from its unit */
+.nowrap { white-space: nowrap; }
+/* headings break at spaces only: no "héberge-/ment" (an over-long word still wraps through overflow-wrap) */
+html :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-card, .close__word) { hyphens: manual; -webkit-hyphens: manual; }
+
+/* one arrow: the link's text arrow is the drawn arrow of the buttons (same two strokes), not the "→" glyph */
+html .link::after { content: ""; flex: none; width: 12px; height: 12px; background: currentColor;
+  -webkit-mask: var(--fleche) center / contain no-repeat; mask: var(--fleche) center / contain no-repeat; }
+:root { --fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6h8'/%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5'/%3E%3C/svg%3E"); }
+
+/* breadcrumb of the deep pages: quiet, on one line that wraps */
+.ariane { font-size: var(--t-label); }
+.ariane ol { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 0; padding: 0; list-style: none; color: var(--muted); }
+.ariane li + li::before { content: "/"; margin-right: 8px; opacity: .55; }
+.ariane a { color: inherit; text-decoration: none; }
+.ariane a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.ariane [aria-current] { color: var(--ink); }
+@media (pointer: coarse) { .ariane a { display: inline-block; padding-block: 12px; margin-block: -12px; } }
+
+/* menu: a game that is not on sale yet is shown, but is not a link */
+.mi--inactif { opacity: .55; cursor: default; }
+
+/* offer cards (VPS on the home page and /vps): same height, the link pushed to the bottom */
+.card.carte-offre { display: flex; flex-direction: column; gap: var(--s-4); align-content: normal; }
+.carte-offre > .recap__prix { margin-top: auto; }
+.carte-offre > .link { align-self: flex-start; }
+
+/* game grids: balanced columns (3 + 3 for six games, 3 for the "other games" row) */
+@media (min-width: 1024px) {
+  .grille-jeux > .carte-jeu.span-3 { grid-column: auto / span 4; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .grid.grille-jeux--3 > .carte-jeu.span-3 { grid-column: auto / span 4; }
+  .grid.grille-jeux--3 .carte-jeu .panel { --p-h: 140px; }
+}
+
+/* reviews: as many columns as cards (one, two or three), never a card among empty columns */
+.avis { display: grid; gap: var(--card-gap, 24px); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .avis { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+  .avis[data-n="1"] { max-width: 420px; }
+  .avis[data-n="2"] { max-width: 820px; }
+}
+
+/* comparison tables: a table keeps its width and scrolls sideways inside its frame on a phone */
+.tableau-defile { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+@media (max-width: 767px) {
+  .tableau { min-width: 620px; }
+  .tableau th, .tableau td { padding-right: 20px; }
+  .tableau tbody th { white-space: nowrap; }
+}
+
+/* values of a list: never cut to a column of 11 characters (a price, "1 493 pts"); a long text value wraps in the spec lists */
+@media (max-width: 479px) {
+  html .rows__value { max-width: none; }
+  html .rows:not(.rows--spec) .rows__value { white-space: nowrap; }
+}
+
+/* touch: links and secondary buttons are at least 44px tall, the footer's links too */
+@media (max-width: 1023px), (pointer: coarse) {
+  html .link { min-height: 44px; }
+  html .btn { min-height: 44px; }
+  .footer ul { gap: 0; }
+  .footer ul a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* the footer's closing block: the button and, beside it, text links to the other offers */
+.closing__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+/* order tunnel: the footer shrinks to its legal links */
+.footer.footer--reduit { padding-block: var(--s-6); }
+.footer__reduit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-6); font-size: var(--t-label); }
+.footer__reduit ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
+
+/* blog: a lower cover on the article, and the offer it leads to at its end */
+.illu.illu--bandeau { aspect-ratio: 21 / 9; }
+@media (max-width: 639px) { .illu.illu--bandeau { aspect-ratio: 16 / 9; } }
+.card.suite-article { gap: var(--s-3); align-items: flex-start; margin-top: var(--s-4); }
+
+/* status page: the machine's technical name, small, under its public name */
+.statut-tech { display: block; margin-top: 2px; font: 400 var(--t-label)/1.4 var(--font-mono); color: var(--muted); }
+.tableau .link::after { display: none; }
+/* home assets: two by two on a tablet, one column on a phone */
+@media (max-width: 1023px) { .grid > .atout.span-3 { grid-column: span 6; } }
+@media (max-width: 639px) { .grid > .atout.span-3 { grid-column: 1 / -1; } }

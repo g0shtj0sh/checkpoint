@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Extensions, Fichiers, Joueurs, LicenceFiveM, ReglagesJeu, Sauvegardes, Taches } from "./outils";
+import { heureSec, ramEffective, ramLimitee, tailleMo } from "@/lib/format";
 import type { CommandeServeur, Journal, Serveur } from "@/lib/serveurs";
 
 // Panel réel d'un serveur de jeu : l'état, les mesures et le journal viennent de la base, tenue à jour
@@ -9,7 +11,7 @@ import type { CommandeServeur, Journal, Serveur } from "@/lib/serveurs";
 // (serveur_commandes) que le provisionneur exécute. Aucune donnée n'est inventée dans la page.
 
 type Etat = Serveur & { adresse?: string | null; jeuNom: string };
-const ONGLETS = ["Console", "Réseau", "Réglages", "Extensions", "Joueurs", "Fichiers", "Sauvegardes", "Tâches", "Paramètres"] as const;
+const ONGLETS = ["Console", "Réseau", "Réglages du jeu", "Extensions", "Joueurs", "Fichiers", "Sauvegardes", "Tâches", "Infos et suppression"] as const;
 type Onglet = (typeof ONGLETS)[number];
 const SEULEMENT_MC: Onglet[] = ["Extensions", "Joueurs"];
 
@@ -22,13 +24,14 @@ const LIBELLES: Record<string, { libelle: string; classe: string }> = {
 const ACTIONS_LIB: Record<string, string> = { demarrer: "Démarrage", arreter: "Arrêt", redemarrer: "Redémarrage", console: "Commande", supprimer: "Suppression" };
 const ETAPES = [
   { cle: "paye", libelle: "Commande payée" },
-  { cle: "creation", libelle: "Création du conteneur et attribution du port" },
+  { cle: "creation", libelle: "Préparation de votre serveur et de son adresse" },
   { cle: "installation", libelle: "Installation du jeu" },
   { cle: "en_ligne", libelle: "Serveur en ligne" },
 ];
 
-const heure = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour12: false, timeZone: "Europe/Paris" });
-const go = (mo: number) => (mo / 1024).toFixed(1).replace(".", ",");
+// une ligne du journal qui commence déjà par une heure (« [12:34:56 INFO] … » ou « 12:34:56 … ») n'est pas préfixée une seconde fois
+const A_UNE_HEURE = /^\s*\[?(\d{4}-\d{2}-\d{2}[ T])?\d{1,2}:\d{2}:\d{2}/;
+const NOMS_CONFIG: Record<string, string> = { stockage: "Stockage", emplacement: "Emplacement", sauvegarde: "Sauvegarde", duree: "Durée d'engagement" };
 
 function Courbe({ valeurs, max, unite }: { valeurs: number[]; max: number; unite: string }) {
   const w = 240, h = 56;
@@ -99,7 +102,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         const d = (await r.json().catch(() => null)) as { erreur?: string; code?: string } | null;
         const texte = d?.erreur ?? "La demande a échoué.";
         if (d?.code === "licence") {
-          // FiveM sans clé : message dans le terminal et fenêtre qui mène à Paramètres
+          // FiveM sans clé : message dans le terminal et fenêtre qui mène à l'onglet « Infos et suppression »
           setLignesLocales((l) => [...l, { id: -Date.now(), ligne: `[checkpoint] ${texte}`, cree_le: new Date().toISOString() }]);
           setPopup(texte);
         } else setAlerte(texte);
@@ -126,7 +129,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
       <div className="ec-carte">
         <h1>Serveur supprimé</h1>
         <p className="ec-muted">Ce serveur n&apos;existe plus ou a été supprimé.</p>
-        <div className="btn-row"><a className="btn btn--primary" href="/espace-client/serveurs">Retour aux serveurs</a></div>
+        <div className="btn-row"><Link className="btn btn--primary" href="/espace-client/serveurs">Retour aux serveurs</Link></div>
       </div>
     );
   }
@@ -138,14 +141,17 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
   const preparation = s.statut === "creation" || s.statut === "installation";
   const suppression = s.statut === "suppression" || enAttente.some((c) => c.action === "supprimer");
   const indexEtape = s.statut === "creation" ? 1 : s.statut === "installation" ? 2 : 3;
+  const ramLimite = ramEffective(s.ram_mo);
+  // journal du serveur + lignes locales du site, dans l'ordre chronologique
+  const lignes = [...journal, ...lignesLocales].sort((a, b) => Date.parse(a.cree_le) - Date.parse(b.cree_le));
 
   return (
     <div className="pn">
       <header className="pn-tete">
         <div className="pn-titre">
-          <a className="pn-fil" href="/espace-client/serveurs">Serveurs</a>
+          <Link className="pn-fil" href="/espace-client/serveurs">← Serveurs</Link>
           <h1>{s.nom}</h1>
-          <p className="ec-muted">{s.jeuNom} · {go(s.ram_mo)} Go de mémoire · {s.joueurs_max} joueurs · <span className="ec-mono">{s.adresse ?? "adresse : attribution en cours"}</span></p>
+          <p className="ec-muted">{s.jeuNom} · {tailleMo(ramLimite)} de mémoire · {s.joueurs_max} joueurs · <span className="ec-mono">{s.adresse ?? "adresse : attribution en cours"}</span></p>
         </div>
         <div className="pn-alim">
           <span className={`ec-etat ec-etat--${st.classe}`}><span />{st.libelle}</span>
@@ -155,18 +161,18 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         </div>
       </header>
 
-      {alerte && <p className="ec-note" role="alert">{alerte}</p>}
+      {alerte && <p className="ec-note ec-note--ko" role="alert">{alerte}</p>}
       {popup && (
         <div className="pn-popup" role="alertdialog" aria-labelledby="pn-popup-t">
           <b id="pn-popup-t">Clé de licence FiveM manquante</b>
           <p>{popup}</p>
           <div className="btn-row">
-            <button className="btn btn--primary" type="button" onClick={() => { setOnglet("Paramètres"); setPopup(null); }}>Ouvrir Paramètres</button>
+            <button className="btn btn--primary" type="button" onClick={() => { setOnglet("Infos et suppression"); setPopup(null); }}>Ajouter la clé</button>
             <button className="btn btn--secondary" type="button" onClick={() => setPopup(null)}>Fermer</button>
           </div>
         </div>
       )}
-      {s.licenceManquante && !popup && <p className="ec-note ec-note--ko" role="status">Ce serveur FiveM n&apos;a pas encore de clé de licence : il ne peut pas démarrer. <button type="button" className="fm-lien" onClick={() => setOnglet("Paramètres")}>Ajouter la clé dans Paramètres</button></p>}
+      {s.licenceManquante && !popup && <p className="ec-note ec-note--ko" role="status">Ce serveur FiveM n&apos;a pas encore de clé de licence : il ne peut pas démarrer. <button type="button" className="fm-lien" onClick={() => setOnglet("Infos et suppression")}>Ajouter la clé dans « Infos et suppression »</button></p>}
       {hors && <p className="ec-note" role="status">Connexion au serveur perdue, nouvel essai toutes les 2 secondes…</p>}
       {enAttente.length > 0 && <p className="ec-note" role="status">{enAttente.map((c) => `${ACTIONS_LIB[c.action] ?? c.action} demandé`).join(", ")} : en attente du serveur d&apos;hébergement…</p>}
 
@@ -174,7 +180,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         <div className="ec-carte" role="alert">
           <div className="ec-carte__tete"><h2>Le serveur a rencontré une erreur</h2></div>
           <p className="ec-mono">{s.message ?? "Aucun détail transmis."}</p>
-          <p className="ec-muted">Essayez de le démarrer de nouveau ; si l&apos;erreur persiste, <a className="link" href="/espace-client/support">ouvrez un ticket</a> en citant l&apos;identifiant {s.id}.</p>
+          <p className="ec-muted">Essayez de le démarrer de nouveau ; si l&apos;erreur persiste, <Link className="ec-lien" href="/espace-client/support">ouvrez un ticket</Link> en citant l&apos;identifiant {s.id}.</p>
         </div>
       )}
 
@@ -202,7 +208,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         <div className="pn-console-grille" role="tabpanel">
           <div className="pn-terminal">
             <div className="pn-terminal__sortie" ref={sortie} aria-live="polite">
-              {journal.length || lignesLocales.length ? [...journal, ...lignesLocales].map((l) => <div key={l.id} className="pn-l pn-l--info"><span>[{heure(l.cree_le)}]</span> {l.ligne}</div>)
+              {lignes.length ? lignes.map((l) => <div key={l.id} className="pn-l pn-l--info">{A_UNE_HEURE.test(l.ligne) ? null : <><span>[{heureSec(l.cree_le)}]</span>{" "}</>}{l.ligne}</div>)
                 : <div className="pn-l pn-l--info">Aucune ligne de journal pour l&apos;instant.</div>}
             </div>
             <form className="pn-terminal__saisie" onSubmit={envoyerConsole}>
@@ -212,8 +218,8 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
           </div>
           <div className="pn-stats">
             <div className="pn-stat"><span>Processeur</span><b>{s.cpu_pct != null ? `${Math.round(s.cpu_pct)} %` : "—"}</b><small>mesuré par l&apos;hébergeur</small><Courbe valeurs={cpu} max={Math.max(100, ...cpu)} unite="%" /></div>
-            <div className="pn-stat"><span>Mémoire</span><b>{s.ram_utilisee_mo != null ? `${go(s.ram_utilisee_mo)} Go` : "—"}</b><small>sur {go(s.ram_mo)} Go</small><Courbe valeurs={ram} max={s.ram_mo} unite="Mo" /></div>
-            <div className="pn-stat"><span>Joueurs</span><b>{s.joueurs ?? 0} / {s.joueurs_max}</b><small>{s.maj_le ? `mis à jour à ${heure(s.maj_le)}` : "pas encore de mesure"}</small></div>
+            <div className="pn-stat"><span>Mémoire</span><b>{s.ram_utilisee_mo != null ? tailleMo(s.ram_utilisee_mo) : "—"}</b><small>sur {tailleMo(ramLimite)}{ramLimitee(s.ram_mo) ? " (limite du labo)" : ""}</small><Courbe valeurs={ram} max={ramLimite} unite="Mo" /></div>
+            <div className="pn-stat"><span>Joueurs</span><b>{enLigne ? `${s.joueurs ?? 0} / ${s.joueurs_max}` : "—"}</b><small>{s.maj_le ? `mis à jour à ${heureSec(s.maj_le)}` : "pas encore de mesure"}</small></div>
           </div>
         </div>
       )}
@@ -228,31 +234,32 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
         </div>
       )}
 
-      {onglet === "Paramètres" && (
+      {onglet === "Infos et suppression" && (
         <div className="ec-grille" role="tabpanel">
           <section className="ec-carte">
-            <div className="ec-carte__tete"><h2>Configuration</h2></div>
+            <div className="ec-carte__tete"><h2>Informations du serveur</h2></div>
             <ul className="ec-liste">
               <li><span><b>Identifiant</b></span><span className="ec-mono">{s.id}</span></li>
               <li><span><b>Jeu</b></span><span>{s.jeuNom}</span></li>
-              <li><span><b>Mémoire allouée</b></span><span>{s.ram_mo} Mo</span></li>
+              <li><span><b>Mémoire</b>{ramLimitee(s.ram_mo) && <small>Offre : {tailleMo(s.ram_mo)}, limitée à {tailleMo(ramLimite)} dans le labo</small>}</span><span>{tailleMo(ramLimite)}</span></li>
               <li><span><b>Joueurs maximum</b></span><span>{s.joueurs_max}</span></li>
               {s.commande && <li><span><b>Commande</b></span><span className="ec-mono">{s.commande}</span></li>}
-              {Object.entries(s.configuration).filter(([k]) => k !== "palier").map(([k, v]) => <li key={k}><span><b>{k[0].toUpperCase() + k.slice(1)}</b></span><span>{v}</span></li>)}
+              {Object.entries(s.configuration).filter(([k]) => k !== "palier").map(([k, v]) => <li key={k}><span><b>{NOMS_CONFIG[k] ?? k[0].toUpperCase() + k.slice(1)}</b></span><span>{v}</span></li>)}
               {s.jeu === "fivem" && <li><span><b>Clé de licence</b></span><span>{s.licenceManquante ? "Manquante" : "Enregistrée (masquée)"}</span></li>}
             </ul>
           </section>
           {s.jeu === "fivem" && <LicenceFiveM id={s.id} manquante={!!s.licenceManquante} />}
           <section className="ec-carte">
-            <div className="ec-carte__tete"><h2>Supprimer le serveur</h2></div>
-            <p className="ec-muted">Le conteneur et toutes ses données sont effacés définitivement. Cette action est irréversible.</p>
+            <div className="ec-carte__tete"><h2>Supprimer ce serveur</h2></div>
+            <p className="ec-muted">Le conteneur et toutes ses données (fichiers, mondes) sont effacés tout de suite, définitivement. Cela met aussi fin à l&apos;abonnement de ce serveur : inutile de le résilier ensuite.</p>
+            <p className="ec-note">Pour garder le serveur jusqu&apos;à la fin de la période déjà payée, résiliez plutôt l&apos;abonnement dans <Link className="ec-lien" href="/espace-client/parametres">Paramètres</Link>.</p>
             {suppression ? <p className="ec-note" role="status">Suppression demandée : le serveur va disparaître de votre compte.</p> : !confirmer ? (
-              <div className="btn-row"><button className="btn btn--secondary ec-danger" type="button" onClick={() => setConfirmer(true)}>Supprimer le serveur</button></div>
+              <div className="btn-row"><button className="btn btn--secondary ec-danger" type="button" onClick={() => setConfirmer(true)}>Supprimer ce serveur</button></div>
             ) : (
               <div className="ec-confirmer" role="alertdialog" aria-labelledby="sup-h">
                 <p id="sup-h"><b>Supprimer « {s.nom} » ?</b> Les fichiers et les mondes seront perdus.</p>
                 <div className="btn-row">
-                  <button className="btn btn--primary ec-danger" type="button" disabled={envoi} onClick={async () => { if (await agir("supprimer")) setConfirmer(false); }}>Confirmer la suppression</button>
+                  <button className="btn btn--primary ec-danger--plein" type="button" disabled={envoi} onClick={async () => { if (await agir("supprimer")) setConfirmer(false); }}>Confirmer la suppression</button>
                   <button className="btn btn--secondary" type="button" onClick={() => setConfirmer(false)}>Annuler</button>
                 </div>
               </div>
@@ -264,7 +271,7 @@ export function Panel({ id, initial }: { id: string; initial: Etat }) {
       {onglet === "Fichiers" && <Fichiers id={s.id} />}
       {onglet === "Sauvegardes" && <Sauvegardes id={s.id} />}
       {onglet === "Tâches" && <Taches id={s.id} />}
-      {onglet === "Réglages" && <ReglagesJeu id={s.id} jeu={s.jeu} agir={agir} />}
+      {onglet === "Réglages du jeu" && <ReglagesJeu id={s.id} jeu={s.jeu} agir={agir} />}
       {onglet === "Extensions" && <Extensions id={s.id} />}
       {onglet === "Joueurs" && <Joueurs id={s.id} enLigne={enLigne} agir={agir} />}
     </div>

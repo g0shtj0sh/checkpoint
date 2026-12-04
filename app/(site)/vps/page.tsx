@@ -1,11 +1,11 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { prixEuros, type GammeVps } from "@/lib/catalogue";
+import { PRIX_MIN_VPS, parMois, prixEuros, type GammeVps } from "@/lib/catalogue";
 import { listerVps } from "@/lib/offres";
 import { NoteClients } from "@/app/_ui";
 
-export const metadata: Metadata = { title: "VPS Linux et Windows à partir de 5,99 € par mois" };
+export const metadata: Metadata = { title: `VPS Linux et Windows à partir de ${PRIX_MIN_VPS}${"\u00a0"}par${"\u00a0"}mois` };
 
 async function Gammes() {
   await connection(); // the database is read at request time, never during the build
@@ -21,22 +21,22 @@ async function Gammes() {
     <div className="stack-6">
       <div className="grid">
         {vps.map((g) => (
-          <a key={g.slug} className="card span-4 stack-4" href={`/vps/${g.slug}`}>
+          <a key={g.slug} className="card span-6 carte-offre" href={`/vps/${g.slug}`}>
             <h2 className="t-card">{g.nom}</h2>
             <p>{g.titre}.</p>
             <ul className="puces">{g.points.map((p) => <li key={p}>{p}</li>)}</ul>
-            <p className="recap__prix">{min(g)} <span className="t-small muted">par mois</span></p>
+            <p className="recap__prix">{min(g)} <span className="t-small muted nowrap">par mois</span></p>
             <span className="link">Voir les offres {g.nom}</span>
           </a>
         ))}
       </div>
       <div className="stack-4">
         <h2>Lequel choisir</h2>
-        <p>Les deux VPS partagent la virtualisation KVM, les ressources dédiées, l&apos;anti-DDoS, les IPv4 et IPv6 et la livraison en 60 secondes.</p>
+        <p>Les deux VPS partagent la virtualisation KVM, les ressources dédiées, l&apos;anti‑DDoS, les IPv4 et IPv6 et la livraison en 60 secondes.</p>
         <div className="tableau-defile">
           <table className="tableau">
             <thead><tr><th>Offre</th><th>Accès</th><th>Idéal pour</th><th>À partir de</th></tr></thead>
-            <tbody>{vps.map((g) => <tr key={g.slug}><th><a className="link" href={`/vps/${g.slug}`}>{g.nom}</a></th><td>{g.acces}</td><td>{g.ideal}</td><td>{min(g)} par mois</td></tr>)}</tbody>
+            <tbody>{vps.map((g) => <tr key={g.slug}><th><a className="link" href={`/vps/${g.slug}`}>{g.nom}</a></th><td>{g.acces}</td><td>{g.ideal}</td><td className="nowrap">{min(g)}&nbsp;par&nbsp;mois</td></tr>)}</tbody>
           </table>
         </div>
       </div>
@@ -50,8 +50,8 @@ export default function PageVps() {
       <section className="section" aria-labelledby="vps-h">
         <div className="wrap stack-6">
           <div className="section-head">
-            <p className="hero-notice">2 VPS, 4 paliers chacun, de 2 à 8 vCPU</p>
-            <h1 id="vps-h">VPS Linux et Windows à partir de 5,99 € par mois</h1>
+            <p className="hero-notice">2 VPS, 4 paliers chacun, de 2 à 8 vCPU</p>
+            <h1 id="vps-h">VPS Linux et Windows à partir de {PRIX_MIN_VPS}&nbsp;par&nbsp;mois</h1>
             <p>Un serveur virtuel aux ressources dédiées, livré en moins d&apos;une minute, en gamme Classique (Intel, Paris) ou Premium (AMD Ryzen 9).</p>
             <NoteClients />
           </div>

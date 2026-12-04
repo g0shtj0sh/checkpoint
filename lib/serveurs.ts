@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { connection } from "next/server";
 import { db } from "./db";
 import { CLIENT } from "./espace";
+import { dateHeure } from "./format";
 
 // Les vrais serveurs de jeu du compte de démonstration. Le site n'écrit que des lignes (serveurs,
 // serveur_commandes) et lit l'état ; le provisionneur de la VM crée les conteneurs et tient l'état à jour.
@@ -149,7 +150,7 @@ export async function activiteRecente(): Promise<Evenement[]> {
        SELECT s.cree_le AS quand, 'Serveur « ' || s.nom || ' » commandé' AS texte, '/espace-client/serveurs/' || s.id AS lien
          FROM serveurs s WHERE s.client = $1 AND s.statut <> 'supprime'
        UNION ALL
-       SELECT d.paye_le, 'Facture ' || d.facture || ' payée, ' || replace(to_char(d.total_mensuel / 100.0, 'FM999990.00'), '.', ',') || ' €', '/espace-client/factures'
+       SELECT d.paye_le, 'Facture ' || d.facture || ' payée, ' || replace(to_char(d.total_mensuel / 100.0, 'FM999990.00'), '.', ',') || chr(160) || '€', '/espace-client/factures'
          FROM demandes d JOIN serveurs s ON s.commande = d.reference WHERE s.client = $1 AND d.statut = 'payee'
        UNION ALL
        SELECT t.cree_le, 'Ticket ' || t.numero || ' ouvert : ' || t.sujet, '/espace-client/support/' || t.numero
@@ -159,5 +160,4 @@ export async function activiteRecente(): Promise<Evenement[]> {
   );
 }
 
-export const quand = (iso: string) =>
-  new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+export const quand = dateHeure;

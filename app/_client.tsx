@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DUREES, OPTIONS_JEU, prixEuros, type CleDuree, type GammeVps, type Jeu } from "@/lib/catalogue";
+import { DUREES, OPTIONS_JEU, nbsp, nombre, prixEuros, type CleDuree, type GammeVps, type Jeu } from "@/lib/catalogue";
 import { devis } from "@/lib/tarif";
 
 function Choix<T extends string>({ titre, options, valeur, onChange, note }: { titre: string; options: { cle: T; libelle: string; detail?: string }[]; valeur: T; onChange: (v: T) => void; note?: string }) {
@@ -11,8 +11,8 @@ function Choix<T extends string>({ titre, options, valeur, onChange, note }: { t
       <div className="choix__options">
         {options.map((o) => (
           <button key={o.cle} type="button" className="choix__btn" aria-pressed={o.cle === valeur} onClick={() => onChange(o.cle)}>
-            <span>{o.libelle}</span>
-            {o.detail && <span className="t-small muted">{o.detail}</span>}
+            <span>{nbsp(o.libelle)}</span>
+            {o.detail && <span className="t-small muted">{nbsp(o.detail)}</span>}
           </button>
         ))}
       </div>
@@ -21,7 +21,7 @@ function Choix<T extends string>({ titre, options, valeur, onChange, note }: { t
 }
 
 const dureesAvec = (r: Jeu["remises"]) =>
-  DUREES.map((d) => ({ cle: d.cle as CleDuree, libelle: d.libelle, detail: d.cle === "mensuel" ? "sans engagement" : `−${r[d.cle as Exclude<CleDuree, "mensuel">]} %` }));
+  DUREES.map((d) => ({ cle: d.cle as CleDuree, libelle: d.libelle, detail: d.cle === "mensuel" ? "sans engagement" : `−${r[d.cle as Exclude<CleDuree, "mensuel">]}\u00a0%` }));
 
 const lien = (produit: string, parametres: Record<string, string>) => `/commander?${new URLSearchParams({ produit, ...parametres })}`;
 
@@ -47,9 +47,9 @@ export function ConfigurateurJeu({ jeu }: { jeu: Jeu }) {
       <aside className="span-4 start-9 card recap">
         <h3>Votre serveur {jeu.nom}</h3>
         <ul className="rows rows--spec">
-          {d.lignes.map((l) => <li key={l.libelle}><span className="rows__name">{l.libelle}</span><span className="rows__value">{l.valeur}</span></li>)}
+          {d.lignes.map((l) => <li key={l.libelle}><span className="rows__name">{l.libelle}</span><span className="rows__value">{nbsp(l.valeur)}</span></li>)}
         </ul>
-        <p className="recap__prix">{prixEuros(d.mensuel)} <span className="t-small muted">TTC par mois</span></p>
+        <p className="recap__prix">{prixEuros(d.mensuel)} <span className="t-small muted nowrap">TTC par mois</span></p>
         <a className="btn btn--primary" href={lien(d.produit, d.parametres)}>Commander ce serveur</a>
         <p className="t-small muted">Livraison immédiate après la demande, sans engagement au mois.</p>
       </aside>
@@ -76,13 +76,13 @@ export function ConfigurateurVps({ vps }: { vps: GammeVps }) {
           return (
             <article key={p.nom} className={`card card--plan span-3${p.populaire ? " is-featured" : ""}`}>
               <h3>{p.nom}{p.populaire && <span className="badge">Le plus choisi</span>}</h3>
-              <p className="recap__prix">{prixEuros(d.mensuel)} <span className="t-small muted">par mois</span></p>
+              <p className="recap__prix">{prixEuros(d.mensuel)} <span className="t-small muted nowrap">par mois</span></p>
               <ul className="rows rows--spec">
-                <li><span className="rows__name">Processeur</span><span className="rows__value">{p.vcpu} vCPU</span></li>
-                <li><span className="rows__name">Mémoire</span><span className="rows__value">{p.ram} Go</span></li>
-                <li><span className="rows__name">Stockage</span><span className="rows__value">{p.disque} Go</span></li>
-                <li><span className="rows__name">Débit</span><span className="rows__value">{p.debit} Mbit/s</span></li>
-                <li><span className="rows__name">Geekbench 6</span><span className="rows__value">{p.geekbench}</span></li>
+                <li><span className="rows__name">Processeur</span><span className="rows__value">{p.vcpu}&nbsp;vCPU</span></li>
+                <li><span className="rows__name">Mémoire</span><span className="rows__value">{p.ram}&nbsp;Go</span></li>
+                <li><span className="rows__name">Stockage</span><span className="rows__value">{p.disque}&nbsp;Go</span></li>
+                <li><span className="rows__name">Débit</span><span className="rows__value">{nombre(p.debit)}&nbsp;Mbit/s</span></li>
+                <li><span className="rows__name">Geekbench 6</span><span className="rows__value">{nombre(p.geekbench)}&nbsp;pts</span></li>
               </ul>
               <a className="btn btn--primary" href={lien(d.produit, d.parametres)}>Commander {p.nom}</a>
             </article>
@@ -104,11 +104,11 @@ export function FormulesBot({ formules, remises }: { formules: { nom: string; vc
           return (
             <article key={f.nom} className={`card card--plan span-3${f.populaire ? " is-featured" : ""}`}>
               <h3>{f.nom}{f.populaire && <span className="badge">Le plus choisi</span>}</h3>
-              <p className="recap__prix">{prixEuros(d.mensuel)} <span className="t-small muted">par mois</span></p>
+              <p className="recap__prix">{prixEuros(d.mensuel)} <span className="t-small muted nowrap">par mois</span></p>
               <ul className="rows rows--spec">
-                <li><span className="rows__name">Processeur</span><span className="rows__value">{f.vcpu} vCPU</span></li>
-                <li><span className="rows__name">Mémoire</span><span className="rows__value">{f.ram}</span></li>
-                <li><span className="rows__name">Stockage</span><span className="rows__value">{f.disque}</span></li>
+                <li><span className="rows__name">Processeur</span><span className="rows__value">{f.vcpu}&nbsp;vCPU</span></li>
+                <li><span className="rows__name">Mémoire</span><span className="rows__value">{nbsp(f.ram)}</span></li>
+                <li><span className="rows__name">Stockage</span><span className="rows__value">{nbsp(f.disque)}</span></li>
                 <li><span className="rows__name">Bases MySQL</span><span className="rows__value">{f.bases}</span></li>
               </ul>
               <a className="btn btn--primary" href={lien(d.produit, d.parametres)}>Commander {f.nom}</a>

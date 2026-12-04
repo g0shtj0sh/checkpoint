@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense } from "react";
 import { prixEuros } from "@/lib/catalogue";
-import { dateCourte } from "@/lib/espace";
+import { dateJour, pluriel } from "@/lib/format";
 import { listerFactures } from "@/lib/serveurs";
 
 export const metadata: Metadata = { title: "Factures" };
@@ -19,9 +20,9 @@ async function Liste() {
   if (!factures) return <p className="ec-muted">Les factures sont momentanément indisponibles : la base de données ne répond pas.</p>;
   if (!factures.length) {
     return (
-      <div className="ec-carte">
+      <div className="ec-carte ec-vide">
         <p className="ec-muted">Aucune facture : elles apparaissent ici dès qu&apos;une commande est payée.</p>
-        <div className="btn-row"><a className="btn btn--primary" href="/serveur-de-jeux">Commander un serveur</a></div>
+        <Link className="link" href="/serveur-de-jeux">Choisir un jeu</Link>
       </div>
     );
   }
@@ -29,21 +30,21 @@ async function Liste() {
   return (
     <>
       <div className="ec-tuiles ec-tuiles--3">
-        <div className="ec-tuile"><span>Total payé</span><b>{prixEuros(total)}</b><small>{factures.length} facture{factures.length > 1 ? "s" : ""}</small></div>
+        <div className="ec-tuile"><span>Total facturé</span><b>{prixEuros(total)}</b><small>{pluriel(factures.length, "facture")}</small></div>
         <div className="ec-tuile"><span>Dernier moyen de paiement</span><b>{factures[0].moyen_paiement ?? "—"}</b><small>paiement simulé</small></div>
-        <div className="ec-tuile"><span>Dernière facture</span><b>{prixEuros(factures[0].total_mensuel)}</b><small>le {dateCourte(factures[0].paye_le)}</small></div>
+        <div className="ec-tuile"><span>Dernière facture</span><b>{prixEuros(factures[0].total_mensuel)}</b><small>le {dateJour(factures[0].paye_le)}</small></div>
       </div>
       <div className="ec-carte">
         <table className="ec-table">
-          <thead><tr><th>Facture</th><th>Date</th><th>Libellé</th><th>Commande</th><th>Montant TTC</th><th>État</th></tr></thead>
+          <thead><tr><th>Facture</th><th>Date</th><th>Libellé</th><th>Commande</th><th className="ec-num">Montant TTC</th><th>État</th></tr></thead>
           <tbody>
             {factures.map((f) => (
               <tr key={f.facture}>
                 <td className="ec-mono">{f.facture}</td>
-                <td>{dateCourte(f.paye_le)}</td>
-                <td><a className="link" href={`/espace-client/serveurs/${f.serveur}`}>{f.nom}</a></td>
+                <td>{dateJour(f.paye_le)}</td>
+                <td><Link className="ec-lien" href={`/espace-client/serveurs/${f.serveur}`}>{f.nom}</Link></td>
                 <td className="ec-mono">{f.reference}</td>
-                <td>{prixEuros(f.total_mensuel)}</td>
+                <td className="ec-num">{prixEuros(f.total_mensuel)}</td>
                 <td><em className="ec-pastille ec-pastille--ok">Payée</em></td>
               </tr>
             ))}
@@ -58,7 +59,7 @@ export default function Factures() {
   return (
     <>
       <header className="ec-tete">
-        <div><h1>Factures</h1><p className="ec-sous">Les factures sont conservées dix ans, comme l&apos;exige le Code de commerce.</p></div>
+        <div><h1>Factures</h1><p className="ec-sous">Retrouvez vos factures et ce que vous avez payé pour chaque serveur. <span className="ec-note">Elles sont conservées dix&nbsp;ans, comme l&apos;exige le Code de commerce.</span></p></div>
       </header>
       <Suspense fallback={<p className="ec-muted" role="status">Chargement des factures…</p>}>
         <Liste />

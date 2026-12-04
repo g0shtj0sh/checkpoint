@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { OUTILS } from "@/lib/contenus";
 
-export const metadata: Metadata = { title: "Nos outils" };
+export const metadata: Metadata = { title: "Nos logiciels" };
 
 export default function Outils() {
   return (

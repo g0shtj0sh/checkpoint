@@ -34,10 +34,10 @@ export default function APropos() {
             <h2 id="infra-h">Une vraie infrastructure derrière le site</h2>
             <p>Les machines tournent sur un hyperviseur Proxmox : annuaire Active Directory, supervision Prometheus et Grafana, parc suivi dans GLPI, et ce site déployé par Dokploy à chaque modification.</p>
             <div className="chiffres chiffres--2">
-              <div><b>6</b><span>machines supervisées</span></div>
-              <div><b>15 s</b><span>entre deux relevés</span></div>
+              <div><b>4</b><span>machines supervisées</span></div>
+              <div><b>15 s</b><span>entre deux relevés</span></div>
               <div><b>16</b><span>règles d&apos;alerte</span></div>
-              <div><b>1 min</b><span>pour être prévenu</span></div>
+              <div><b>1 min</b><span>pour être prévenu</span></div>
             </div>
             <p><a className="link" href="/statut">Voir le statut en direct</a></p>
           </div>

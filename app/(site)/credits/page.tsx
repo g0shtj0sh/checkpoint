@@ -9,7 +9,7 @@ const SECTIONS: [string, string[]][] = [
     "Minecraft : Mojang Studios et Microsoft (minecraft.net). FiveM : visuels de Grand Theft Auto V, Rockstar Games.",
     "Garry's Mod : Facepunch Studios. Unturned : Smartly Dressed Games. Satisfactory : Coffee Stain Studios. Arma Reforger : Bohemia Interactive. Images issues de leurs pages Steam.",
   ]],
-  ["Illustrations", ["Les illustrations de la protection anti-DDoS et de la salle de serveurs ont été générées avec ChatGPT (OpenAI) pour ce projet."]],
+  ["Illustrations", ["Les illustrations de la protection anti‑DDoS et de la salle de serveurs ont été générées avec ChatGPT (OpenAI) pour ce projet."]],
   ["Logo", ["Le logo Checkpoint a été dessiné pour ce projet ; son mot est construit d'après la police Geist."]],
   ["Icônes et logos de logiciels", [
     "Logos des systèmes, langages et logiciels : SVG Logos de Gil Barbara (licence CC0) et Simple Icons (licence CC0) ; ils restent les marques de leurs propriétaires.",

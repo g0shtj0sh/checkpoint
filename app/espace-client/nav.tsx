@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ICONES: Record<string, string> = {
@@ -29,9 +30,9 @@ export function NavClient() {
   return (
     <nav className="ec-nav" aria-label="Espace client">
       {LIENS.map(([href, libelle, ico]) => (
-        <a key={href} href={href} className={actif(href) ? "is-actif" : undefined} aria-current={actif(href) ? "page" : undefined}>
+        <Link key={href} href={href} className={actif(href) ? "is-actif" : undefined} aria-current={actif(href) ? "page" : undefined}>
           <Icone nom={ico} />{libelle}
-        </a>
+        </Link>
       ))}
     </nav>
   );

@@ -16,7 +16,7 @@ const SECTIONS: [string, string[]][] = [
     "Chaque offre précise avant la commande ses caractéristiques essentielles : jeu ou système, mémoire ou nombre de joueurs, stockage, emplacement, options et durée. Les ressources annoncées sont dédiées au client.",
   ]],
   ["3. Prix", [
-    "Les prix sont indiqués en euros toutes taxes comprises, par mois. Le prix total, remises et options comprises, est affiché sur le récapitulatif avant la validation. Une remise s'applique pour un engagement de 3, 6 ou 12 mois, payable d'avance.",
+    "Les prix sont indiqués en euros toutes taxes comprises, par mois. Le prix total, remises et options comprises, est affiché sur le récapitulatif avant la validation. Une remise s'applique pour un engagement de 3, 6 ou 12 mois, payable d'avance.",
     "Checkpoint peut modifier ses tarifs ; le prix applicable est celui affiché lors de la commande, puis lors de chaque renouvellement, après information préalable du client.",
   ]],
   ["4. Commande", [
@@ -34,7 +34,7 @@ const SECTIONS: [string, string[]][] = [
     "Le serveur étant livré immédiatement, le client demande expressément, en cochant la case prévue, que l'exécution commence avant la fin de ce délai. S'il se rétracte ensuite, il paie le service fourni jusqu'à sa rétractation, au prorata (article L221-25). Le droit de rétractation ne peut plus être exercé une fois le service pleinement exécuté avant la fin du délai (article L221-28, 1°).",
   ]],
   ["8. Durée, renouvellement et résiliation", [
-    "Les offres sont conclues pour la durée choisie (1, 3, 6 ou 12 mois) et se renouvellent tacitement pour la même durée. Pour un engagement de plus d'un mois, le client est informé par e-mail entre trois mois et un mois avant l'échéance de sa faculté de ne pas reconduire (article L215-1).",
+    "Les offres sont conclues pour la durée choisie (1, 3, 6 ou 12 mois) et se renouvellent tacitement pour la même durée. Pour un engagement de plus d'un mois, le client est informé par e-mail entre trois mois et un mois avant l'échéance de sa faculté de ne pas reconduire (article L215-1).",
     "Le client résilie à tout moment depuis son espace client, rubrique Paramètres, par une fonction accessible en quelques clics (article L215-1-1). La résiliation prend effet à la fin de la période en cours ; les données du serveur sont conservées sept jours, puis supprimées.",
   ]],
   ["9. Obligations du client", [

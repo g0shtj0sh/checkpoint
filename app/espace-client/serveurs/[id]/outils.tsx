@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { NBSP, dateHeure, pluriel, tailleOctets } from "@/lib/format";
 
 // Onglets « outils » du panel : chaque action passe par /api/espace-client/serveurs/<id>/outils/<opération>,
 // relayée par le site vers l'API interne du provisionneur. Rien n'est simulé : les fichiers, sauvegardes,
@@ -23,9 +24,19 @@ function useOutil(id: string) {
   }, [id]);
 }
 
-const taille = (o: number) => o < 1024 ? `${o} o` : o < 1048576 ? `${(o / 1024).toFixed(1)} Ko` : o < 1073741824 ? `${(o / 1048576).toFixed(1)} Mo` : `${(o / 1073741824).toFixed(2)} Go`;
-const date = (s: number | string) => new Date(typeof s === "number" ? s * 1000 : s).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" });
+const taille = tailleOctets;
+const date = (s: number | string) => dateHeure(typeof s === "number" ? new Date(s * 1000) : s);
 const joindre = (d: string, n: string) => (d === "/" ? "" : d) + "/" + n;
+
+// Petites icônes du même trait que le reste de l'espace client (à la place des emojis)
+const ICONES_FM = {
+  dossier: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  fichier: "M6 2h9l5 5v15H6zM14 2v6h6",
+  extension: "M10 4a2 2 0 1 1 4 0v1h4v4h-1a2 2 0 1 0 0 4h1v4h-4v-1a2 2 0 1 0-4 0v1H6v-4h1a2 2 0 1 0 0-4H6V5h4z",
+};
+function Ico({ nom }: { nom: keyof typeof ICONES_FM }) {
+  return <svg className="fm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONES_FM[nom]} /></svg>;
+}
 
 function Message({ m }: { m: { ok?: string; ko?: string } }) {
   if (m.ko) return <p className="ec-note ec-note--ko" role="alert">{m.ko}</p>;
@@ -44,6 +55,9 @@ export function Fichiers({ id }: { id: string }) {
   const [edition, setEdition] = useState<{ chemin: string; contenu: string; origine: string } | null>(null);
   const [m, setM] = useState<{ ok?: string; ko?: string }>({});
   const [occupe, setOccupe] = useState(false);
+  const [saisie, setSaisie] = useState<{ mode: "fichier" | "dossier" | "renommer"; valeur: string; ancien?: string } | null>(null);
+  const [confSupp, setConfSupp] = useState(false);
+  const [confQuitter, setConfQuitter] = useState(false);
   const envoi = useRef<HTMLInputElement>(null);
 
   const charger = useCallback(async (d: string) => {
@@ -74,12 +88,12 @@ export function Fichiers({ id }: { id: string }) {
     if (!fs?.length) return;
     setOccupe(true); setM({});
     for (const f of Array.from(fs)) {
-      if (f.size > 50 * 1048576) { setM({ ko: `${f.name} dépasse 50 Mo.` }); continue; }
+      if (f.size > 50 * 1048576) { setM({ ko: `${f.name} dépasse 50${NBSP}Mo.` }); continue; }
       const b64 = await new Promise<string>((ok) => { const l = new FileReader(); l.onload = () => ok(String(l.result).split(",")[1] ?? ""); l.readAsDataURL(f); });
       const r = await appel("fichiers/televerser", { chemin: joindre(dossier, f.name), base64: b64 });
       if (r.erreur) { setM({ ko: `${f.name} : ${r.erreur}` }); setOccupe(false); return; }
     }
-    setOccupe(false); setM({ ok: `${fs.length} fichier(s) envoyé(s).` }); charger(dossier);
+    setOccupe(false); setM({ ok: `${pluriel(fs.length, "fichier")} ${fs.length >= 2 ? "envoyés" : "envoyé"}.` }); charger(dossier);
   };
 
   if (edition) {
@@ -91,12 +105,21 @@ export function Fichiers({ id }: { id: string }) {
           onChange={(e) => setEdition({ ...edition, contenu: e.target.value })}
           onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); (document.getElementById("fm-enreg") as HTMLButtonElement)?.click(); } }} />
         <Message m={m} />
+        {confQuitter && (
+          <div className="ec-confirmer" role="alertdialog" aria-labelledby="fm-quit-h">
+            <p id="fm-quit-h"><b>Quitter sans enregistrer ?</b> Vos modifications seront perdues.</p>
+            <div className="btn-row">
+              <button className="btn btn--primary ec-danger--plein" type="button" onClick={() => { setEdition(null); setM({}); setConfQuitter(false); }}>Quitter sans enregistrer</button>
+              <button className="btn btn--secondary" type="button" onClick={() => setConfQuitter(false)}>Continuer à modifier</button>
+            </div>
+          </div>
+        )}
         <div className="btn-row">
           <button id="fm-enreg" className="btn btn--primary" type="button" disabled={occupe || !modifie} onClick={async () => {
             setOccupe(true); const r = await appel("fichiers/ecrire", { chemin: edition.chemin, contenu: edition.contenu }); setOccupe(false);
             if (r.erreur) setM({ ko: r.erreur }); else { setM({ ok: "Fichier enregistré. Redémarrez le serveur si c'est un fichier de configuration." }); setEdition({ ...edition, origine: edition.contenu }); }
           }}>Enregistrer</button>
-          <button className="btn btn--secondary" type="button" onClick={() => { if (!modifie || confirm("Quitter sans enregistrer ?")) { setEdition(null); setM({}); } }}>Fermer</button>
+          <button className="btn btn--secondary" type="button" onClick={() => { if (modifie) setConfQuitter(true); else { setEdition(null); setM({}); } }}>Fermer</button>
         </div>
       </div>
     );
@@ -112,19 +135,48 @@ export function Fichiers({ id }: { id: string }) {
           {parts.map((p, i) => <span key={i}>/<button type="button" onClick={() => charger("/" + parts.slice(0, i + 1).join("/"))}>{p}</button></span>)}
         </nav>
         <div className="btn-row">
-          <button className="btn btn--secondary btn--petit" type="button" disabled={occupe} onClick={() => { const n = prompt("Nom du nouveau fichier"); if (n) faire("fichiers/ecrire", { chemin: joindre(dossier, n), contenu: "" }, "Fichier créé."); }}>Nouveau fichier</button>
-          <button className="btn btn--secondary btn--petit" type="button" disabled={occupe} onClick={() => { const n = prompt("Nom du nouveau dossier"); if (n) faire("fichiers/dossier", { chemin: joindre(dossier, n) }, "Dossier créé."); }}>Nouveau dossier</button>
+          <button className="btn btn--secondary btn--petit" type="button" disabled={occupe} onClick={() => setSaisie({ mode: "fichier", valeur: "" })}>Nouveau fichier</button>
+          <button className="btn btn--secondary btn--petit" type="button" disabled={occupe} onClick={() => setSaisie({ mode: "dossier", valeur: "" })}>Nouveau dossier</button>
           <button className="btn btn--primary btn--petit" type="button" disabled={occupe} onClick={() => envoi.current?.click()}>Téléverser</button>
           <input ref={envoi} type="file" multiple hidden onChange={(e) => { televerser(e.target.files); e.target.value = ""; }} />
         </div>
       </div>
+      {saisie && (
+        <form className="fm-ligne" onSubmit={async (e) => {
+          e.preventDefault();
+          const n = saisie.valeur.trim();
+          if (!n) return;
+          let ok = true;
+          if (saisie.mode === "fichier") ok = await faire("fichiers/ecrire", { chemin: joindre(dossier, n), contenu: "" }, "Fichier créé.");
+          else if (saisie.mode === "dossier") ok = await faire("fichiers/dossier", { chemin: joindre(dossier, n) }, "Dossier créé.");
+          else if (n !== saisie.ancien) ok = await faire("fichiers/renommer", { de: joindre(dossier, saisie.ancien!), vers: joindre(dossier, n) }, "Renommé.");
+          if (ok) setSaisie(null);
+        }}>
+          <input autoFocus value={saisie.valeur} onChange={(e) => setSaisie({ ...saisie, valeur: e.target.value })} maxLength={120}
+            aria-label={saisie.mode === "renommer" ? "Nouveau nom" : saisie.mode === "dossier" ? "Nom du nouveau dossier" : "Nom du nouveau fichier"}
+            placeholder={saisie.mode === "renommer" ? "Nouveau nom" : saisie.mode === "dossier" ? "Nom du nouveau dossier" : "Nom du nouveau fichier, par exemple : notes.txt"} />
+          <button className="btn btn--primary btn--petit" type="submit" disabled={occupe || !saisie.valeur.trim()}>{saisie.mode === "renommer" ? "Renommer" : "Créer"}</button>
+          <button className="btn btn--secondary btn--petit" type="button" onClick={() => setSaisie(null)}>Annuler</button>
+        </form>
+      )}
       {choix.size > 0 && (
-        <div className="fm-actions" role="toolbar" aria-label="Actions sur la sélection">
-          <span>{choix.size} sélectionné(s)</span>
-          {choix.size === 1 && <button type="button" className="btn btn--secondary btn--petit" onClick={() => { const a = Array.from(choix)[0]; const n = prompt("Nouveau nom", a); if (n && n !== a) faire("fichiers/renommer", { de: joindre(dossier, a), vers: joindre(dossier, n) }, "Renommé."); }}>Renommer</button>}
-          <button type="button" className="btn btn--secondary btn--petit" onClick={() => faire("fichiers/archiver", { dossier, chemins: choisis }, "Archive créée.")}>Compresser</button>
-          <button type="button" className="btn btn--secondary btn--petit ec-danger" onClick={() => { if (confirm(`Supprimer définitivement ${choix.size} élément(s) ?`)) faire("fichiers/supprimer", { chemins: choisis }, "Supprimé."); }}>Supprimer</button>
-        </div>
+        <>
+          <div className="fm-actions" role="toolbar" aria-label="Actions sur la sélection">
+            <span>{pluriel(choix.size, "élément sélectionné", "éléments sélectionnés")}</span>
+            {choix.size === 1 && <button type="button" className="btn btn--secondary btn--petit" onClick={() => { const a = Array.from(choix)[0]; setSaisie({ mode: "renommer", valeur: a, ancien: a }); }}>Renommer</button>}
+            <button type="button" className="btn btn--secondary btn--petit" onClick={() => faire("fichiers/archiver", { dossier, chemins: choisis }, "Archive créée.")}>Compresser</button>
+            <button type="button" className="btn btn--secondary btn--petit ec-danger" onClick={() => setConfSupp(true)}>Supprimer</button>
+          </div>
+          {confSupp && (
+            <div className="ec-confirmer" role="alertdialog" aria-labelledby="fm-supp-h">
+              <p id="fm-supp-h"><b>Supprimer {pluriel(choix.size, "élément")} ?</b> La suppression est définitive.</p>
+              <div className="btn-row">
+                <button className="btn btn--primary btn--petit ec-danger--plein" type="button" onClick={() => { setConfSupp(false); faire("fichiers/supprimer", { chemins: choisis }, "Supprimé."); }}>Confirmer la suppression</button>
+                <button className="btn btn--secondary btn--petit" type="button" onClick={() => setConfSupp(false)}>Annuler</button>
+              </div>
+            </div>
+          )}
+        </>
       )}
       <Message m={m} />
       {!elements ? <p className="ec-muted" role="status">Chargement…</p> : (
@@ -132,11 +184,11 @@ export function Fichiers({ id }: { id: string }) {
           <table className="fm-table">
             <thead><tr><th aria-label="Sélection" /><th>Nom</th><th>Taille</th><th>Modifié</th><th aria-label="Actions" /></tr></thead>
             <tbody>
-              {dossier !== "/" && <tr><td /><td colSpan={4}><button type="button" className="fm-nom" onClick={() => charger(dossier.split("/").slice(0, -1).join("/") || "/")}>📁 ..</button></td></tr>}
+              {dossier !== "/" && <tr><td /><td colSpan={4}><button type="button" className="fm-nom" onClick={() => charger(dossier.split("/").slice(0, -1).join("/") || "/")}><Ico nom="dossier" />Dossier parent</button></td></tr>}
               {elements.map((e) => (
                 <tr key={e.nom} className={choix.has(e.nom) ? "is-choisi" : undefined}>
-                  <td><input type="checkbox" aria-label={`Sélectionner ${e.nom}`} checked={choix.has(e.nom)} onChange={() => setChoix((c) => { const n = new Set(c); if (n.has(e.nom)) n.delete(e.nom); else n.add(e.nom); return n; })} /></td>
-                  <td><button type="button" className="fm-nom" onClick={() => ouvrir(e)}>{e.dossier ? "📁" : "📄"} {e.nom}</button></td>
+                  <td><input type="checkbox" aria-label={`Sélectionner ${e.nom}`} checked={choix.has(e.nom)} onChange={() => { setConfSupp(false); setChoix((c) => { const n = new Set(c); if (n.has(e.nom)) n.delete(e.nom); else n.add(e.nom); return n; }); }} /></td>
+                  <td><button type="button" className="fm-nom" onClick={() => ouvrir(e)}><Ico nom={e.dossier ? "dossier" : "fichier"} />{e.nom}</button></td>
                   <td>{e.dossier ? "—" : taille(e.taille)}</td>
                   <td>{date(e.modifie)}</td>
                   <td className="fm-droite">
@@ -162,7 +214,7 @@ export function Sauvegardes({ id }: { id: string }) {
   const [liste, setListe] = useState<{ sauvegardes: Sauvegarde[]; maximum: number; operation: string | null } | null>(null);
   const [nom, setNom] = useState("");
   const [m, setM] = useState<{ ok?: string; ko?: string }>({});
-  const [confirmer, setConfirmer] = useState<string | null>(null);
+  const [confirmer, setConfirmer] = useState<{ id: string; type: "restaurer" | "supprimer" } | null>(null);
 
   const charger = useCallback(async () => {
     const r = await appel<{ sauvegardes: Sauvegarde[]; maximum: number; operation: string | null }>("sauvegardes/liste");
@@ -191,16 +243,22 @@ export function Sauvegardes({ id }: { id: string }) {
             <li key={s.id}>
               <span><b>{s.nom}</b><small>{date(s.cree)} · {taille(s.taille)}{s.duree != null ? ` · ${s.duree} s` : ""}</small></span>
               <span>
-                {s.en_cours ? <em className="ec-pastille ec-pastille--attente">En cours</em> : confirmer === s.id ? (
+                {s.en_cours ? <em className="ec-pastille ec-pastille--attente">En cours</em> : confirmer?.id === s.id ? (
                   <>
-                    <button className="btn btn--primary btn--petit ec-danger" type="button" onClick={() => { setConfirmer(null); faire("sauvegardes/restaurer", { id: s.id }, "Restauration lancée : le serveur s'arrête, les fichiers sont remplacés, puis il redémarre."); }}>Confirmer</button>
+                    <small className="ec-note">{confirmer.type === "restaurer" ? "Remplacer les fichiers du serveur par cette sauvegarde ?" : "Supprimer cette sauvegarde ?"}</small>
+                    <button className="btn btn--primary btn--petit ec-danger--plein" type="button" onClick={() => {
+                      const type = confirmer.type;
+                      setConfirmer(null);
+                      if (type === "restaurer") faire("sauvegardes/restaurer", { id: s.id }, "Restauration lancée : le serveur s'arrête, les fichiers sont remplacés, puis il redémarre.");
+                      else faire("sauvegardes/supprimer", { id: s.id }, "Sauvegarde supprimée.");
+                    }}>Confirmer</button>
                     <button className="btn btn--secondary btn--petit" type="button" onClick={() => setConfirmer(null)}>Annuler</button>
                   </>
                 ) : (
                   <>
                     <a className="fm-lien" href={`/api/espace-client/serveurs/${id}/outils/sauvegardes/telecharger?id=${s.id}`}>Télécharger</a>
-                    <button className="btn btn--secondary btn--petit" type="button" disabled={enCours} onClick={() => setConfirmer(s.id)}>Restaurer</button>
-                    <button className="fm-lien ec-danger" type="button" onClick={() => { if (confirm(`Supprimer la sauvegarde « ${s.nom} » ?`)) faire("sauvegardes/supprimer", { id: s.id }, "Sauvegarde supprimée."); }}>Supprimer</button>
+                    <button className="btn btn--secondary btn--petit" type="button" disabled={enCours} onClick={() => setConfirmer({ id: s.id, type: "restaurer" })}>Restaurer</button>
+                    <button className="fm-lien ec-danger" type="button" onClick={() => setConfirmer({ id: s.id, type: "supprimer" })}>Supprimer</button>
                   </>
                 )}
               </span>
@@ -269,7 +327,7 @@ type Schema = Record<string, [string, ...unknown[]]>;
 const LIBELLES_REGLAGES: Record<string, string> = {
   motd: "Message d'accueil (MOTD)", difficulty: "Difficulté", gamemode: "Mode de jeu", pvp: "Combat entre joueurs (PvP)",
   hardcore: "Mode hardcore", "white-list": "Liste blanche", "enforce-whitelist": "Expulser les joueurs hors liste blanche",
-  "online-mode": "Comptes Mojang vérifiés", "allow-flight": "Vol autorisé", "spawn-monsters": "Monstres", "spawn-animals": "Animaux",
+  "online-mode": "Comptes Minecraft vérifiés (Microsoft)", "allow-flight": "Vol autorisé", "spawn-monsters": "Monstres", "spawn-animals": "Animaux",
   "allow-nether": "Nether", "generate-structures": "Structures (villages…)", "view-distance": "Distance d'affichage (tronçons)",
   "simulation-distance": "Distance de simulation", "spawn-protection": "Protection du point d'apparition (blocs)", "level-seed": "Graine du monde",
   "level-type": "Type de monde", "max-world-size": "Taille maximale du monde", "player-idle-timeout": "Expulsion après inactivité (min, 0 = jamais)",
@@ -289,6 +347,7 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
   const [ws, setWs] = useState<string | null>(null);
   const [versions, setVersions] = useState<{ actuelle: string | null; logiciel: string; logiciels: string[]; versions: string[]; derniere: string } | null>(null);
   const [cible, setCible] = useState({ logiciel: "PAPER", version: "LATEST" });
+  const [confVersion, setConfVersion] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -336,10 +395,18 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
           <p className="ec-muted">Actuellement : <b>{versions.logiciel} {versions.actuelle ?? "dernière version"}</b>. Le changement recrée le serveur avec les mêmes fichiers et le même port. Faites une sauvegarde avant : un monde ouvert dans une version plus récente ne revient pas en arrière.</p>
           <label>Logiciel<select value={cible.logiciel} onChange={(e) => setCible({ ...cible, logiciel: e.target.value })}>{versions.logiciels.map((l) => <option key={l} value={l}>{{ PAPER: "Paper (extensions Bukkit/Paper)", PURPUR: "Purpur (Paper + options)", VANILLA: "Vanilla (officiel)", FABRIC: "Fabric (mods)" }[l] ?? l}</option>)}</select></label>
           <label>Version<select value={cible.version} onChange={(e) => setCible({ ...cible, version: e.target.value })}><option value="LATEST">Dernière ({versions.derniere})</option>{versions.versions.map((v) => <option key={v}>{v}</option>)}</select></label>
-          <div className="btn-row"><button className="btn btn--primary" type="button" onClick={async () => {
-            if (!confirm(`Passer à ${cible.logiciel} ${cible.version} ? Le serveur va redémarrer.`)) return;
-            const r = await appel("minecraft/changer", cible); setM(r.erreur ? { ko: r.erreur } : { ok: "Changement lancé : suivez la réinstallation dans la console." });
-          }}>Appliquer</button></div>
+          {confVersion ? (
+            <div className="ec-confirmer" role="alertdialog" aria-labelledby="mc-ver-h">
+              <p id="mc-ver-h"><b>Passer à {cible.logiciel} {cible.version} ?</b> Le serveur va redémarrer.</p>
+              <div className="btn-row">
+                <button className="btn btn--primary" type="button" onClick={async () => {
+                  setConfVersion(false);
+                  const r = await appel("minecraft/changer", cible); setM(r.erreur ? { ko: r.erreur } : { ok: "Changement lancé : suivez la réinstallation dans la console." });
+                }}>Confirmer le changement</button>
+                <button className="btn btn--secondary" type="button" onClick={() => setConfVersion(false)}>Annuler</button>
+              </div>
+            </div>
+          ) : <div className="btn-row"><button className="btn btn--primary" type="button" onClick={() => setConfVersion(true)}>Appliquer</button></div>}
         </section>
       )}
     </div>
@@ -376,6 +443,7 @@ export function Extensions({ id }: { id: string }) {
   const [res, setRes] = useState<{ version: string | null; resultats: Resultat[] } | null>(null);
   const [m, setM] = useState<{ ok?: string; ko?: string }>({});
   const [pose, setPose] = useState<string | null>(null);
+  const [supp, setSupp] = useState<string | null>(null);
 
   const chargerInstallees = useCallback(async () => { const r = await appel<{ extensions: { fichier: string; actif: boolean; taille: number }[] }>("minecraft/extensions"); if (!r.erreur) setInstallees(r.extensions); }, [appel]);
   const chercher = useCallback(async (texte: string) => { const r = await appel<{ version: string | null; resultats: Resultat[] }>("minecraft/recherche", { q: texte }); if (r.erreur) setM({ ko: r.erreur }); else setRes(r); }, [appel]);
@@ -394,8 +462,8 @@ export function Extensions({ id }: { id: string }) {
           <ul className="fm-grille-ext">
             {res.resultats.map((r) => (
               <li key={r.id}>
-                {r.icone ? <img src={r.icone} alt="" width={40} height={40} loading="lazy" /> : <span className="fm-icone" aria-hidden="true">🧩</span>}
-                <span><b>{r.titre}</b><small>{r.description}</small><small>{r.auteur} · {r.telechargements.toLocaleString("fr-FR")} téléchargements</small></span>
+                {r.icone ? <img src={r.icone} alt="" width={40} height={40} loading="lazy" /> : <span className="fm-icone"><Ico nom="extension" /></span>}
+                <span><b>{r.titre}</b><small>{r.description}</small><small>{r.auteur} · {r.telechargements.toLocaleString("fr-FR")}{NBSP}téléchargement{r.telechargements >= 2 ? "s" : ""}</small></span>
                 <button className="btn btn--secondary btn--petit" type="button" disabled={pose === r.id} onClick={async () => {
                   setPose(r.id); setM({});
                   const x = await appel<{ fichier: string; version: string }>("minecraft/installer", { id: r.id });
@@ -417,7 +485,13 @@ export function Extensions({ id }: { id: string }) {
                 <span><b>{x.fichier.replace(/\.desactive$/, "")}</b><small>{taille(x.taille)} · {x.actif ? "active" : "désactivée"}</small></span>
                 <span>
                   <button className="btn btn--secondary btn--petit" type="button" onClick={async () => { await appel("minecraft/basculer", { fichier: x.fichier }); chargerInstallees(); setM({ ok: "Modifié : redémarrez pour l'appliquer." }); }}>{x.actif ? "Désactiver" : "Activer"}</button>
-                  <button className="fm-lien ec-danger" type="button" onClick={async () => { if (confirm(`Supprimer ${x.fichier} ?`)) { await appel("minecraft/basculer", { fichier: x.fichier, supprimer: true }); chargerInstallees(); } }}>Supprimer</button>
+                  {supp === x.fichier ? (
+                    <>
+                      <small className="ec-note">Supprimer cette extension ?</small>
+                      <button className="btn btn--primary btn--petit ec-danger--plein" type="button" onClick={async () => { setSupp(null); await appel("minecraft/basculer", { fichier: x.fichier, supprimer: true }); chargerInstallees(); }}>Confirmer</button>
+                      <button className="btn btn--secondary btn--petit" type="button" onClick={() => setSupp(null)}>Annuler</button>
+                    </>
+                  ) : <button className="fm-lien ec-danger" type="button" onClick={() => setSupp(x.fichier)}>Supprimer</button>}
                 </span>
               </li>
             ))}
@@ -462,7 +536,7 @@ export function Joueurs({ id, enLigne, agir }: { id: string; enLigne: boolean; a
           <button className="btn btn--secondary btn--petit" type="button" disabled={!valide} onClick={() => cmd(`kick ${pseudo}`, `${pseudo} expulsé.`)}>Expulser</button>
           <button className="btn btn--secondary btn--petit ec-danger" type="button" disabled={!valide} onClick={() => cmd(`ban ${pseudo}`, `${pseudo} banni.`)}>Bannir</button>
         </div>
-        <p className="ec-note">Les actions passent par la console du serveur, qui doit être en ligne. Activez la liste blanche dans l&apos;onglet Réglages pour n&apos;accepter que ces joueurs.</p>
+        <p className="ec-note">Les actions passent par la console du serveur, qui doit être en ligne. Activez la liste blanche dans l&apos;onglet Réglages du jeu pour n&apos;accepter que ces joueurs.</p>
         <Message m={m} />
       </section>
       {d && <>

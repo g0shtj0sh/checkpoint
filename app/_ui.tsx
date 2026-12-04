@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { NOTE_GLOBALE, prixAppel, prixEuros, type Avis, type Jeu } from "@/lib/catalogue";
+import { NOTE_GLOBALE, parMois, prixAppel, type Avis, type Jeu } from "@/lib/catalogue";
 import { listerAvis } from "@/lib/offres";
 
 // Stand-in photographs (Wikimedia Commons, free licences, credited on /credits), in 500 and 960 px
@@ -17,10 +17,21 @@ export function Fleche() {
   );
 }
 
+// Five stars drawn in SVG: a row in the faint ink, and the same row in the accent cut to the rating (4,6 = 92 % of the width)
+const ETOILE = "M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.4 9.6l6.7-.9z";
+function RangeeEtoiles() {
+  return (
+    <svg viewBox="0 0 120 24" aria-hidden="true" focusable="false">
+      {[0, 1, 2, 3, 4].map((i) => <path key={i} d={ETOILE} transform={`translate(${i * 24} 0)`} />)}
+    </svg>
+  );
+}
+
 export function Etoiles({ note }: { note: number }) {
   return (
-    <span className="etoiles" aria-label={`${note.toLocaleString("fr-FR")} sur 5`} style={{ ["--note" as string]: note }}>
-      <span aria-hidden="true">★★★★★</span>
+    <span className="etoiles" role="img" aria-label={`${note.toLocaleString("fr-FR")} sur 5`} style={{ ["--note" as string]: note }}>
+      <span className="etoiles__vide"><RangeeEtoiles /></span>
+      <span className="etoiles__plein"><RangeeEtoiles /></span>
     </span>
   );
 }
@@ -32,6 +43,20 @@ export function NoteClients() {
       <Etoiles note={NOTE_GLOBALE.note} />
       <span><b>{NOTE_GLOBALE.note.toLocaleString("fr-FR")}/5</b> · {NOTE_GLOBALE.avis} avis clients</span>
     </p>
+  );
+}
+
+// Breadcrumb of the deep pages: Accueil / Serveurs de jeux / Minecraft (the last item is the page itself)
+export function Ariane({ chemin }: { chemin: [string, string?][] }) {
+  const tout: [string, string?][] = [["Accueil", "/"], ...chemin];
+  return (
+    <nav className="ariane" aria-label="Fil d'Ariane">
+      <ol>
+        {tout.map(([nom, href], i) => (
+          <li key={nom}>{href && i < tout.length - 1 ? <a href={href}>{nom}</a> : <span aria-current="page">{nom}</span>}</li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -71,7 +96,7 @@ export function CarteJeu({ jeu }: { jeu: Jeu }) {
     <>
       <div className="panel panel--top"><VisuelJeu jeu={jeu} sizes="(max-width: 639px) 100vw, 25vw" /></div>
       <h3>{jeu.nom}</h3>
-      <p className="t-small muted">{jeu.bientot ? "Bientôt disponible" : `À partir de ${prixEuros(prix!)} par mois`}</p>
+      <p className="t-small muted">{jeu.bientot ? "Bientôt disponible" : `À partir de ${parMois(prix!)}`}</p>
     </>
   );
   return jeu.bientot ? (
@@ -81,23 +106,26 @@ export function CarteJeu({ jeu }: { jeu: Jeu }) {
   );
 }
 
-export async function AvisClients({ jeu, titre }: { jeu?: string; titre: string }) {
+// Reviews: only those about the page's subject (a game, "vps" or "bot"); on the home page, no subject = all of them.
+// With few relevant reviews the page shows fewer cards rather than off-topic ones.
+export async function AvisClients({ jeu, sujet, titre }: { jeu?: string; sujet?: "vps" | "bot"; titre: string }) {
   await connection(); // the database is read at request time, never during the build
   let avis: Avis[] = [];
   try {
-    avis = await listerAvis(jeu);
+    avis = await listerAvis(jeu ? `jeu:${jeu}` : sujet);
   } catch (e) {
     console.error("Avis indisponibles :", e);
   }
   if (!avis.length) return null;
+  const montres = avis.slice(0, 3);
   return (
     <div className="stack-6">
       <div className="section-head--row">
         <div><h2>{titre}</h2><NoteClients /></div>
       </div>
-      <div className="grid avis">
-        {avis.slice(0, 3).map((a) => (
-          <figure key={a.auteur + a.date} className="card span-4">
+      <div className="avis" data-n={montres.length} style={{ ["--n" as string]: montres.length }}>
+        {montres.map((a) => (
+          <figure key={a.auteur + a.date} className="card">
             <Etoiles note={a.note} />
             <blockquote>{a.texte}</blockquote>
             <figcaption className="t-small muted">{a.auteur}, le {new Date(a.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</figcaption>
@@ -132,8 +160,17 @@ export function Fiche({ lignes }: { lignes: [string, string][] }) {
 
 const COCHE = <svg className="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" /></svg>;
 
-// The panel's console, live: the kit's terminal fragment, rewritten for a game server start
-export function Console({ titre = "minecraft", cmd = "demarrer", ram = "8 Go", joueurs = "0 sur 50" }: { titre?: string; cmd?: string; ram?: string; joueurs?: string }) {
+// The panel's console, live: the kit's terminal fragment, rewritten for a start (a game server by default,
+// a Discord bot with its own steps through the props)
+type EtapeConsole = [nom: string, valeur: string, duree: string];
+const ETAPES_JEU = (ram: string): EtapeConsole[] => [
+  ["monde chargé", ram, "1,21 s"], ["mods activés", "14", "868 ms"], ["port ouvert", "tcp", "41 ms"], ["supervision branchée", "grafana", "377 ms"],
+];
+
+export function Console({ titre = "minecraft", cmd = "demarrer", ram = "8 Go", joueurs = "0 sur 50", etapes, libelleJoueurs = "Joueurs", memoire = "3,1 Go" }: {
+  titre?: string; cmd?: string; ram?: string; joueurs?: string; etapes?: EtapeConsole[]; libelleJoueurs?: string; memoire?: string;
+}) {
+  const lignes = etapes ?? ETAPES_JEU(ram);
   return (
     <div className="ui ui-panel ui-term" data-ui="terminal-run">
       <div className="ui-term__head">
@@ -145,14 +182,13 @@ export function Console({ titre = "minecraft", cmd = "demarrer", ram = "8 Go", j
       <div className="ui-term__screen" data-term-screen>
         <div className="ui-term__track" data-term-track>
           <div className="ui-term__ln ui-term__cmd"><span className="ui-term__cwd">~/<span className="ui-term__up">srv/</span>{titre.slice(0, 8)}</span><span className="ui-term__sig">$</span><span className="ui-term__typed" data-term-cmd>{cmd}</span></div>
-          <div className="ui-term__ln ui-term__meter" data-term-out data-term-meter><span className="ui-term__bar" style={{ ["--p" as string]: 1 }}><i></i></span><span className="ui-term__count" data-term-count>4 sur 4 étapes</span></div>
-          <div className="ui-term__ln ui-term__log" data-term-out data-term-step>{COCHE}<span className="ui-term__path">monde chargé</span><span className="ui-term__n">{ram}</span><span className="ui-term__t">1,21 s</span></div>
-          <div className="ui-term__ln ui-term__log" data-term-out data-term-step>{COCHE}<span className="ui-term__path">mods activés</span><span className="ui-term__n">14</span><span className="ui-term__t">868 ms</span></div>
-          <div className="ui-term__ln ui-term__log" data-term-out data-term-step>{COCHE}<span className="ui-term__path">port ouvert</span><span className="ui-term__n">tcp</span><span className="ui-term__t">41 ms</span></div>
-          <div className="ui-term__ln ui-term__log" data-term-out data-term-step>{COCHE}<span className="ui-term__path">supervision branchée</span><span className="ui-term__n">grafana</span><span className="ui-term__t">377 ms</span></div>
+          <div className="ui-term__ln ui-term__meter" data-term-out data-term-meter><span className="ui-term__bar" style={{ ["--p" as string]: 1 }}><i></i></span><span className="ui-term__count" data-term-count>{lignes.length}{"\u00a0"}sur{"\u00a0"}{lignes.length}{"\u00a0"}étapes</span></div>
+          {lignes.map(([nom, val, duree]) => (
+            <div key={nom} className="ui-term__ln ui-term__log" data-term-out data-term-step>{COCHE}<span className="ui-term__path">{nom}</span><span className="ui-term__n">{val}</span><span className="ui-term__t">{duree}</span></div>
+          ))}
           <div className="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
-          <div className="ui-term__ln ui-term__sum" data-term-out><span className="ui-term__key">Joueurs</span><span className="ui-term__val">{joueurs}</span></div>
-          <div className="ui-term__ln ui-term__sum" data-term-out><span className="ui-term__key">Mémoire</span><span className="ui-term__val">3,1 Go</span><span className="ui-term__dim">sur {ram}</span></div>
+          <div className="ui-term__ln ui-term__sum" data-term-out><span className="ui-term__key">{libelleJoueurs}</span><span className="ui-term__val">{joueurs}</span></div>
+          <div className="ui-term__ln ui-term__sum" data-term-out><span className="ui-term__key">Mémoire</span><span className="ui-term__val">{memoire}</span><span className="ui-term__dim">sur {ram}</span></div>
           <div className="ui-term__ln ui-term__done" data-term-out data-term-done><span className="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5" /></svg></span><b>En ligne</b><span className="ui-term__dim">en 3,84 s</span></div>
           <div className="ui-term__ln ui-term__cmd" data-term-next><span className="ui-term__cwd">~/<span className="ui-term__up">srv/</span>{titre.slice(0, 8)}</span><span className="ui-term__sig">$</span><span className="ui-term__typed"></span><i className="ui-term__caret" aria-hidden="true"></i></div>
         </div>
@@ -278,16 +314,18 @@ export function HeroCollage() {
   );
 }
 
-// A mega-menu entry: an icon tile (a game's art, a product logo or a line icon), the name and one detail line
-export function EntreeMenu({ href, nom, detail, image, logo, icone }: { href: string; nom: string; detail: string; image?: string; logo?: string; icone?: string }) {
-  return (
-    <a className="mi" href={href}>
+// A mega-menu entry: an icon tile (a game's art, a product logo or a line icon), the name and one detail line.
+// Without href the entry is not a link (a game that is not on sale yet).
+export function EntreeMenu({ href, nom, detail, image, logo, icone }: { href?: string; nom: string; detail: string; image?: string; logo?: string; icone?: string }) {
+  const contenu = (
+    <>
       <span className={"mi__ico" + (image ? " mi__ico--photo" : "")} aria-hidden="true">
         {image ? <img src={image} alt="" width={40} height={40} loading="lazy" /> : logo ? <img src={`/icons/${logo}.svg`} alt="" width={22} height={22} /> : <svg viewBox="0 0 24 24"><path d={TRACES[icone ?? "eclair"]} /></svg>}
       </span>
       <b>{nom}<small>{detail}</small></b>
-    </a>
+    </>
   );
+  return href ? <a className="mi" href={href}>{contenu}</a> : <div className="mi mi--inactif" aria-disabled="true">{contenu}</div>;
 }
 
 // Network port of each game's server, shown in the hero console
@@ -305,7 +343,7 @@ export function AfficheJeu({ jeu }: { jeu: Jeu }) {
     ["monde chargé", p.libelle],
     [jeu.slug === "minecraft" ? "plugins activés" : "mods activés", "12"],
     ["port ouvert", `${PORTS[jeu.slug] ?? "27015"}/tcp`],
-    ["anti-DDoS actif", "xdp"],
+    ["anti‑DDoS actif", "xdp"],
   ];
   return (
     <div className="affiche-jeu">

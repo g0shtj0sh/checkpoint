@@ -1,6 +1,8 @@
 import pkg from "@/package.json";
-import { JEUX, VPS, prixAppel, prixEuros } from "@/lib/catalogue";
+import { JEUX, VPS, parMois, prixAppel, prixEuros } from "@/lib/catalogue";
 import { EntreeMenu } from "@/app/_ui";
+import { Suspense } from "react";
+import { Pied, PiedParDefaut } from "./_pied";
 
 // The public site: the bar, the page, the footer. The customer area has its own layout without them.
 // The Checkpoint flag (brand/logo, built by brand/source/build.py): a cream pole, two beige squares on a diagonal
@@ -24,6 +26,39 @@ const CHEV = (
 );
 const DISPO = JEUX.filter((j) => !j.bientot);
 
+const LIENS_LEGAUX = (
+  <ul><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/credits">Crédits</a></li></ul>
+);
+const COPYRIGHT = <span>&copy; 2026 JCorp · version {pkg.version} · projet de démonstration, aucun paiement</span>;
+
+// The footer in full: the company, the product families, the company's pages, support and the legal links
+const LIENS = (
+  <div className="closing__links">
+    <div className="grid">
+      <div className="span-4 stack-4">
+        <a className="nav__logo" href="/" aria-label="Checkpoint, accueil">{LOGO}<span>Checkpoint</span></a>
+        <p className="footer__lede">Serveurs de jeux et VPS sur Ryzen 9, anti&#8209;DDoS inclus et support 7&nbsp;jours sur&nbsp;7. Une marque de JCorp.</p>
+      </div>
+      <div className="span-2 footer__col"><h3>Jeux</h3><ul>{DISPO.slice(0, 6).map((j) => <li key={j.slug}><a href={"/jeux/" + j.slug}>{j.nom}</a></li>)}<li><a href="/serveur-de-jeux">Tous les jeux</a></li></ul></div>
+      <div className="span-2 footer__col"><h3>VPS et cloud</h3><ul>{VPS.map((v) => <li key={v.slug}><a href={"/vps/" + v.slug}>{v.nom}</a></li>)}<li><a href="/bot-discord">Bot Discord</a></li></ul></div>
+      <div className="span-2 footer__col"><h3>Entreprise</h3><ul><li><a href="/a-propos">À propos</a></li><li><a href="/statut">Statut</a></li><li><a href="/blog">Blog</a></li><li><a href="/lexique">Lexique</a></li><li><a href="/partenaires">Nos logiciels</a></li><li><a href="/espace-client/support">Support</a></li></ul></div>
+      <div className="span-2 footer__col"><h3>Légal</h3>{LIENS_LEGAUX}</div>
+    </div>
+    <div className="footer__legal">
+      {COPYRIGHT}
+      <span>Carte bancaire, Apple Pay et Google Pay (démonstration)</span>
+    </div>
+  </div>
+);
+
+// The footer of the order tunnel: legal links only
+const REDUIT = (
+  <div className="footer__reduit">
+    {LIENS_LEGAUX}
+    {COPYRIGHT}
+  </div>
+);
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -36,11 +71,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                 <a className="nav__link" href="/serveur-de-jeux">Serveurs de jeux {CHEV}</a>
                 <div className="nav__menu nav__menu--jeux">
                   <div className="wrap">
-                    <div className="menu-tete"><span className="t-label">Tous les jeux</span><a className="menu-tete__lien" href="/serveur-de-jeux">Voir les {DISPO.length} jeux{ARROW}</a></div>
+                    <div className="menu-tete"><span className="t-label">Tous les jeux</span><a className="menu-tete__lien" href="/serveur-de-jeux">Voir tous les jeux{ARROW}</a></div>
                     <div className="menu-col menu-jeux">
                       {JEUX.map((j) => j.bientot
-                        ? <EntreeMenu key={j.slug} href="/serveur-de-jeux" nom={j.nom} detail="bientôt disponible" image={`/images/jeux/${j.slug}-480.jpg`} />
-                        : <EntreeMenu key={j.slug} href={"/jeux/" + j.slug} nom={j.nom} detail={`à partir de ${prixEuros(prixAppel(j)!)}`} image={`/images/jeux/${j.slug}-480.jpg`} />)}
+                        ? <EntreeMenu key={j.slug} nom={j.nom} detail="bientôt disponible" image={`/images/jeux/${j.slug}-480.jpg`} />
+                        : <EntreeMenu key={j.slug} href={"/jeux/" + j.slug} nom={j.nom} detail={`à partir de ${parMois(prixAppel(j)!)}`} image={`/images/jeux/${j.slug}-480.jpg`} />)}
                     </div>
                   </div>
                 </div>
@@ -55,15 +90,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                   </div>
                 </div></div>
               </div>
-              <div className="nav__item nav__item--carte">
-                <a className="nav__link" href="/bot-discord">Cloud {CHEV}</a>
-                <div className="nav__menu"><div className="wrap grid">
-                  <div className="menu-col">
-                    <p className="t-label">Services</p>
-                    <EntreeMenu href="/bot-discord" nom="Bot Discord" detail="à partir de 1,99 € par mois" logo="discord-icon" />
-                  </div>
-                </div></div>
-              </div>
+              <div className="nav__item"><a className="nav__link" href="/bot-discord">Bot Discord</a></div>
               <div className="nav__item nav__item--carte">
                 <a className="nav__link" href="/a-propos">Entreprise {CHEV}</a>
                 <div className="nav__menu"><div className="wrap grid">
@@ -73,7 +100,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                     <EntreeMenu href="/statut" nom="Statut des services" detail="l'état réel, en direct" icone="activite" />
                     <EntreeMenu href="/blog" nom="Blog" detail="guides d'hébergement" icone="article" />
                     <EntreeMenu href="/lexique" nom="Lexique" detail="les mots des serveurs" icone="livre" />
-                    <EntreeMenu href="/partenaires" nom="Nos outils" detail="les logiciels derrière le site" icone="outil" />
+                    <EntreeMenu href="/partenaires" nom="Nos logiciels" detail="ceux qui font tourner Checkpoint" icone="outil" />
+                    <EntreeMenu href="/espace-client/support" nom="Support" detail="écrire à l'équipe depuis l'espace client" icone="support" />
                   </div>
                 </div></div>
               </div>
@@ -90,36 +118,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
 
         {children}
 
-        <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
-          <div className="wrap">
-            <div className="closing__cta close--word">
-              <div className="section-head--split">
-                <div>
-                  <h2 id="close-h">Prêt à lancer votre serveur</h2>
-                  <p className="t-lead">Livré en 60 secondes, sans engagement, à partir de 2,99 € par mois.</p>
-                </div>
-                <a className="btn btn--primary" href="/serveur-de-jeux">Choisir un serveur{ARROW}</a>
-              </div>
-              <p className="close__word" aria-hidden="true">Checkpoint</p>
-            </div>
-            <div className="closing__links">
-              <div className="grid">
-                <div className="span-4 stack-4">
-                  <a className="nav__logo" href="/" aria-label="Checkpoint, accueil">{LOGO}<span>Checkpoint</span></a>
-                  <p className="footer__lede">Serveurs de jeux et VPS sur Ryzen 9, anti-DDoS inclus et support 7 jours sur 7. Une marque de JCorp.</p>
-                </div>
-                <div className="span-2 footer__col"><h3>Jeux</h3><ul>{DISPO.slice(0, 6).map((j) => <li key={j.slug}><a href={"/jeux/" + j.slug}>{j.nom}</a></li>)}<li><a href="/serveur-de-jeux">Tous les jeux</a></li></ul></div>
-                <div className="span-2 footer__col"><h3>VPS et cloud</h3><ul>{VPS.map((v) => <li key={v.slug}><a href={"/vps/" + v.slug}>{v.nom}</a></li>)}<li><a href="/bot-discord">Bot Discord</a></li></ul></div>
-                <div className="span-2 footer__col"><h3>Entreprise</h3><ul><li><a href="/a-propos">À propos</a></li><li><a href="/statut">Statut</a></li><li><a href="/blog">Blog</a></li><li><a href="/lexique">Lexique</a></li><li><a href="/partenaires">Nos outils</a></li></ul></div>
-                <div className="span-2 footer__col"><h3>Légal</h3><ul><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">CGV</a></li><li><a href="/confidentialite">Confidentialité</a></li><li><a href="/credits">Crédits</a></li></ul></div>
-              </div>
-              <div className="footer__legal">
-                <span>&copy; 2026 JCorp · version {pkg.version} · projet de démonstration, aucun paiement</span>
-                <span>Carte bancaire, Apple Pay et Google Pay (démonstration)</span>
-              </div>
-            </div>
-          </div>
-        </footer>
+        <Suspense fallback={<PiedParDefaut liens={LIENS} />}><Pied liens={LIENS} reduit={REDUIT} /></Suspense>
     </>
   );
 }

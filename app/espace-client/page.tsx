@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense } from "react";
 import { prixEuros } from "@/lib/catalogue";
-import { CLIENT, dateCourte } from "@/lib/espace";
+import { CLIENT } from "@/lib/espace";
+import { dateJour, ramEffective, tailleMo } from "@/lib/format";
 import { STATUTS, activiteRecente, adresse, listerFactures, listerServeurs, quand } from "@/lib/serveurs";
 import { listerTickets } from "@/lib/support";
 
@@ -27,68 +29,77 @@ async function Tableau() {
   const mensuel = abonnements.reduce((t, f) => t + f.total_mensuel, 0);
   return (
     <>
-      <div className="ec-tuiles">
-        <a className="ec-tuile" href="/espace-client/serveurs"><span>Serveurs</span><b>{serveurs.length}</b><small>{enLigne} en ligne</small></a>
-        <a className="ec-tuile" href="/espace-client/factures"><span>Abonnements</span><b>{abonnements.length ? prixEuros(mensuel) : "—"}</b><small>{abonnements.length ? "par mois au total" : "aucun abonnement en cours"}</small></a>
-        <a className="ec-tuile" href="/espace-client/support"><span>Tickets ouverts</span><b>{ouverts}</b><small>réponse sous 24 h</small></a>
-        <div className="ec-tuile"><span>Client depuis</span><b>{new Date(CLIENT.depuis).toLocaleDateString("fr-FR", { month: "short", year: "numeric" })}</b><small>{dateCourte(CLIENT.depuis)}</small></div>
+      <div className="ec-tuiles ec-tuiles--3">
+        <Link className="ec-tuile" href="/espace-client/serveurs"><span>Serveurs</span><b>{serveurs.length}</b><small>{enLigne} en ligne</small></Link>
+        <Link className="ec-tuile" href="/espace-client/factures"><span>Abonnements</span><b>{abonnements.length ? prixEuros(mensuel) : "—"}</b><small>{abonnements.length ? "par mois au total" : "aucun abonnement en cours"}</small></Link>
+        <Link className="ec-tuile" href="/espace-client/support"><span>Tickets ouverts</span><b>{ouverts}</b><small>réponse sous 24&nbsp;h</small></Link>
       </div>
 
       <div className="ec-grille">
         <section className="ec-carte ec-carte--large" aria-labelledby="srv-h">
-          <div className="ec-carte__tete"><h2 id="srv-h">Mes serveurs</h2><a className="link" href="/espace-client/serveurs">Tous les serveurs</a></div>
+          <div className="ec-carte__tete"><h2 id="srv-h">Mes serveurs</h2><Link className="link" href="/espace-client/serveurs">Tous les serveurs</Link></div>
           {serveurs.length ? serveurs.slice(0, 3).map((s) => {
             const st = STATUTS[s.statut] ?? STATUTS.erreur;
             return (
-              <a key={s.id} className="ec-serveur" href={`/espace-client/serveurs/${s.id}`}>
+              <Link key={s.id} className="ec-serveur" href={`/espace-client/serveurs/${s.id}`}>
                 <img src={`/images/jeux/${s.jeu}-paysage.jpg`} alt="" width={320} height={180} />
                 <div className="ec-serveur__info">
                   <p className={`ec-etat ec-etat--${st.classe}`}><span />{st.libelle}</p>
                   <h3>{s.nom}</h3>
                   <p className="ec-mono">{adresse(s.port) ?? "Adresse : attribution en cours"}</p>
                   <div className="ec-jauges">
-                    <span>Mémoire <b>{s.ram_utilisee_mo != null ? `${(s.ram_utilisee_mo / 1024).toFixed(1).replace(".", ",")} / ` : ""}{s.ram_mo / 1024} Go</b></span>
-                    <span>Joueurs <b>{s.joueurs ?? 0} / {s.joueurs_max}</b></span>
+                    <span>Mémoire <b>{s.ram_utilisee_mo != null ? `${tailleMo(s.ram_utilisee_mo)} / ` : ""}{tailleMo(ramEffective(s.ram_mo))}</b></span>
+                    <span>Joueurs <b>{s.statut === "en_ligne" ? `${s.joueurs ?? 0} / ${s.joueurs_max}` : "—"}</b></span>
                   </div>
                 </div>
                 <span className="ec-serveur__cta">Ouvrir le panel</span>
-              </a>
+              </Link>
             );
           }) : (
-            <div className="stack-6">
-              <p className="ec-muted">Aucun serveur pour l&apos;instant.</p>
-              <div className="btn-row"><a className="btn btn--primary" href="/serveur-de-jeux">Commander un serveur</a></div>
+            <div className="ec-vide">
+              <p className="ec-muted">Aucun serveur pour l&apos;instant : choisissez un jeu, le serveur apparaît ici dès le paiement.</p>
+              <Link className="link" href="/serveur-de-jeux">Voir les jeux disponibles</Link>
             </div>
           )}
         </section>
 
-        <section className="ec-carte" aria-labelledby="act-h">
-          <div className="ec-carte__tete"><h2 id="act-h">Activité récente</h2></div>
-          {activite.length ? (
-            <ul className="ec-fil">{activite.map((a, i) => <li key={i}><span>{quand(a.quand)}</span>{a.lien ? <a className="link" href={a.lien}>{a.texte}</a> : a.texte}</li>)}</ul>
-          ) : <p className="ec-muted">Rien pour l&apos;instant : vos commandes et vos tickets apparaîtront ici.</p>}
-        </section>
-
         <section className="ec-carte" aria-labelledby="fac-h">
-          <div className="ec-carte__tete"><h2 id="fac-h">Dernières factures</h2><a className="link" href="/espace-client/factures">Toutes</a></div>
+          <div className="ec-carte__tete"><h2 id="fac-h">Dernières factures</h2><Link className="link" href="/espace-client/factures">Toutes les factures</Link></div>
           {factures.length ? (
             <ul className="ec-liste">
               {factures.slice(0, 3).map((f) => (
-                <li key={f.facture}><span><b>{f.nom}</b><small>{f.facture} · {dateCourte(f.paye_le)}</small></span><span>{prixEuros(f.total_mensuel)}<em className="ec-pastille ec-pastille--ok">Payée</em></span></li>
+                <li key={f.facture}><span><b>{f.nom}</b><small>{f.facture} · {dateJour(f.paye_le)}</small></span><span>{prixEuros(f.total_mensuel)}<em className="ec-pastille ec-pastille--ok">Payée</em></span></li>
               ))}
             </ul>
-          ) : <p className="ec-muted">Aucune facture.</p>}
+          ) : (
+            <div className="ec-vide">
+              <p className="ec-muted">Aucune facture : elles apparaissent ici dès qu&apos;une commande est payée.</p>
+              <Link className="link" href="/serveur-de-jeux">Choisir un jeu</Link>
+            </div>
+          )}
         </section>
 
         <section className="ec-carte" aria-labelledby="tic-h">
-          <div className="ec-carte__tete"><h2 id="tic-h">Support</h2><a className="link" href="/espace-client/support">Mes tickets</a></div>
+          <div className="ec-carte__tete"><h2 id="tic-h">Support</h2><Link className="link" href="/espace-client/support">Mes tickets</Link></div>
           {tickets.length ? (
             <ul className="ec-liste">
               {tickets.slice(0, 3).map((t) => (
-                <li key={t.numero}><a className="ec-lien-ligne" href={`/espace-client/support/${t.numero}`}><span><b>{t.sujet}</b><small>{t.numero} · {dateCourte(t.cree_le)}</small></span><em className={t.statut === "Résolu" ? "ec-pastille ec-pastille--ok" : "ec-pastille ec-pastille--attente"}>{t.statut}</em></a></li>
+                <li key={t.numero}><Link className="ec-lien-ligne" href={`/espace-client/support/${t.numero}`}><span><b>{t.sujet}</b><small>{t.numero} · {dateJour(t.cree_le)}</small></span><em className={t.statut === "Résolu" ? "ec-pastille ec-pastille--ok" : "ec-pastille ec-pastille--attente"}>{t.statut}</em></Link></li>
               ))}
             </ul>
-          ) : <p className="ec-muted">Aucun ticket.</p>}
+          ) : (
+            <div className="ec-vide">
+              <p className="ec-muted">Aucun ticket : une question sur votre serveur ?</p>
+              <Link className="link" href="/espace-client/support">Contacter le support</Link>
+            </div>
+          )}
+        </section>
+
+        <section className="ec-carte ec-carte--large" aria-labelledby="act-h">
+          <div className="ec-carte__tete"><h2 id="act-h">Activité récente</h2></div>
+          {activite.length ? (
+            <ul className="ec-fil">{activite.map((a, i) => <li key={i}><span>{quand(a.quand)}</span>{a.lien ? <Link className="ec-lien" href={a.lien}>{a.texte}</Link> : a.texte}</li>)}</ul>
+          ) : <p className="ec-muted">Rien pour l&apos;instant : vos commandes et vos tickets apparaîtront ici.</p>}
         </section>
       </div>
     </>
@@ -104,7 +115,7 @@ export default function AccueilClient() {
           <h1>Bonjour {CLIENT.prenom}</h1>
           <p className="ec-sous">Voici l&apos;essentiel de votre compte.</p>
         </div>
-        <a className="btn btn--primary" href="/serveur-de-jeux">Commander un serveur</a>
+        <Link className="btn btn--primary" href="/serveur-de-jeux">Commander un serveur</Link>
       </header>
       <Suspense fallback={<p className="ec-muted" role="status">Chargement du compte…</p>}>
         <Tableau />

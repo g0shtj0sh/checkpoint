@@ -127,22 +127,52 @@ export const REMISES_BOT = R(5, 10, 20);
 export type Avis = { auteur: string; jeu: string | null; note: number; texte: string; date: string };
 export const AVIS: Avis[] = [
   { auteur: "Lucas", jeu: "minecraft", note: 5, date: "2026-11-02", texte: "Serveur moddé en ligne en deux minutes, et le modpack s'est installé sans rien toucher." },
-  { auteur: "Inès", jeu: "minecraft", note: 5, date: "2026-10-21", texte: "On joue à huit sans lag depuis trois mois. Le passage de 8 à 12 Go s'est fait au prorata." },
+  { auteur: "Inès", jeu: "minecraft", note: 5, date: "2026-10-21", texte: "On joue à huit sans lag depuis trois mois. Le passage de 8 à 12 Go s'est fait au prorata." },
   { auteur: "Mathis", jeu: "fivem", note: 4, date: "2026-10-30", texte: "txAdmin déjà en place et la base MariaDB fournie : notre serveur RP était prêt le soir même." },
   { auteur: "Sarah", jeu: "garrys-mod", note: 5, date: "2026-11-09", texte: "Notre serveur DarkRP tourne sans lag et les addons du Workshop se mettent à jour tout seuls." },
   { auteur: "Yanis", jeu: "minecraft", note: 5, date: "2026-09-28", texte: "J'ai changé la version du serveur et ajouté des plugins sans ouvrir un seul fichier de configuration." },
   { auteur: "Camille", jeu: "unturned", note: 4, date: "2026-10-12", texte: "Le serveur tourne même quand je suis déconnectée, mes amis peuvent continuer la partie sans moi." },
   { auteur: "Nathan", jeu: "fivem", note: 5, date: "2026-11-15", texte: "Le support nous a aidés à configurer txAdmin et la base de données sur Discord, réponse en dix minutes." },
   { auteur: "Léa", jeu: null, note: 5, date: "2026-11-05", texte: "VPS Linux livré en moins d'une minute, root direct, Docker installé dans la foulée." },
-  { auteur: "Hugo", jeu: null, note: 4, date: "2026-10-18", texte: "Mon bot Discord tourne 24 h sur 24 pour 3,99 € et je n'ai plus à laisser mon PC allumé." },
+  { auteur: "Hugo", jeu: null, note: 4, date: "2026-10-18", texte: "Mon bot Discord tourne 24 h sur 24 pour 3,99 € et je n'ai plus à laisser mon PC allumé." },
   { auteur: "Emma", jeu: null, note: 5, date: "2026-11-11", texte: "Le serveur Minecraft et le VPS Linux chez le même hébergeur, tout se gère depuis un seul espace." },
 ];
 
 export const NOTE_GLOBALE = { note: 4.6, avis: 412 };
 
-export function prixEuros(centimes: number): string {
-  return (centimes / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+// Typography: a number never stays apart from its unit at the end of a line. The no-break space (U+00A0)
+// goes between a figure and "€", "%", "Go", "s"... and inside "par mois"; the thousands use the narrow one (U+202F).
+export const NBSP = "\u00a0";
+const UNITES = "€|%|Go|Mo|To|GHz|MHz|ms|s|h|j/7|j|min|vCPU|pts|mois|jours|heures|secondes|joueurs|slots|Mbit/s|Gbit/s";
+const RE_UNITE = new RegExp(`(\\d) (${UNITES})(?![\\p{L}\\d])`, "gu");
+export function nbsp(texte: string): string {
+  return texte.replace(RE_UNITE, `$1${NBSP}$2`).replace(/€ par mois/g, `€${NBSP}par${NBSP}mois`).replace(/slots?/g, (m) => (m === "slot" ? "joueur" : "joueurs"));
 }
+// 1493 -> "1 493" (narrow no-break space as the French thousands separator)
+export function nombre(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+}
+export function prixEuros(centimes: number): string {
+  return (centimes / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + NBSP + "€";
+}
+export const parMois = (centimes: number): string => `${prixEuros(centimes)}${NBSP}par${NBSP}mois`;
 export function prixAppel(j: Jeu): number | null {
   return j.paliers.length ? Math.min(...j.paliers.map((p) => p.prix)) : null;
+}
+
+// Figures quoted in the site's texts, taken from the catalogue so they can never drift from the offers
+const dispos = JEUX.filter((j) => !j.bientot);
+export const PRIX_MIN_JEU = prixEuros(Math.min(...dispos.map((j) => prixAppel(j)!)));
+export const PRIX_MIN_VPS = prixEuros(Math.min(...VPS.flatMap((g) => g.intel.map((p) => p.prix))));
+export const PRIX_MIN_BOT = prixEuros(Math.min(...BOTS.map((b) => b.prix)));
+export const REMISE_MAX = Math.max(...dispos.map((j) => j.remises.annuel), ...VPS.map((g) => g.remises.annuel), REMISES_BOT.annuel);
+
+// What a review is about: a game ("jeu:minecraft"), "vps" or "bot". Reviews without a game are sorted by their text.
+export function sujetsAvis(a: Avis): string[] {
+  const s: string[] = [];
+  if (a.jeu) s.push(`jeu:${a.jeu}`);
+  if (/VPS/.test(a.texte)) s.push("vps");
+  if (/\bbot\b/i.test(a.texte)) s.push("bot");
+  for (const j of JEUX) if (!a.jeu && a.texte.includes(j.nom)) s.push(`jeu:${j.slug}`);
+  return s;
 }

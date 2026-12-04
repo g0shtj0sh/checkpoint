@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { envoyerDemande, type EtatFormulaire } from "./actions";
 
@@ -18,7 +19,7 @@ export function Formulaire({ produit, parametres }: { produit: string; parametre
       <div className="form">
         {e.general && <p className="form__status" role="alert">{e.general}</p>}
         <div className="field">
-          <label htmlFor="f-nom">Nom</label>
+          <label htmlFor="f-nom">Votre nom</label>
           <input id="f-nom" name="nom" type="text" autoComplete="name" defaultValue={v?.nom} aria-invalid={!!e.nom} aria-describedby="f-nom-err" />
           <Erreur id="f-nom-err" texte={e.nom} />
         </div>
@@ -38,7 +39,7 @@ export function Formulaire({ produit, parametres }: { produit: string; parametre
           <div className="field field--full">
             <label htmlFor="f-licence">Clé de licence Cfx.re, facultative</label>
             <input id="f-licence" name="licence" type="password" autoComplete="off" spellCheck={false} placeholder="cfxk_…" aria-invalid={!!e.licence} aria-describedby="f-licence-aide f-licence-err" />
-            <p className="t-small muted" id="f-licence-aide">FiveM exige une clé gratuite, à créer sur <a className="link" href="https://portal.cfx.re" target="_blank" rel="noreferrer">portal.cfx.re</a>. Elle sert uniquement à démarrer votre serveur et n&apos;est plus jamais affichée. Sans clé, le serveur est préparé mais ne démarre pas : ajoutez-la ensuite dans l&apos;onglet Paramètres du panel.</p>
+            <p className="t-small muted" id="f-licence-aide">FiveM exige une clé gratuite, à créer sur <a className="cmd-lien" href="https://portal.cfx.re" target="_blank" rel="noreferrer">portal.cfx.re</a>. Elle sert uniquement à démarrer votre serveur et n&apos;est plus jamais affichée. Sans clé, le serveur est préparé mais ne démarre pas : ajoutez-la ensuite dans l&apos;onglet « Infos et suppression » du panel.</p>
             <Erreur id="f-licence-err" texte={e.licence} />
           </div>
         )}
@@ -48,7 +49,7 @@ export function Formulaire({ produit, parametres }: { produit: string; parametre
           <Erreur id="f-message-err" texte={e.message} />
         </div>
         <div className="field field--full case">
-          <label><input type="checkbox" name="cgv" aria-invalid={!!e.cgv} aria-describedby="f-cgv-err" /> <span>J&apos;ai lu et j&apos;accepte les <a className="link" href="/cgv" target="_blank">conditions générales de vente</a> et la <a className="link" href="/confidentialite" target="_blank">politique de confidentialité</a>.</span></label>
+          <label><input type="checkbox" name="cgv" aria-invalid={!!e.cgv} aria-describedby="f-cgv-err" /> <span>J&apos;ai lu et j&apos;accepte les <Link className="cmd-lien" href="/cgv" target="_blank">conditions générales de vente</Link> et la <Link className="cmd-lien" href="/confidentialite" target="_blank">politique de confidentialité</Link>.</span></label>
           <Erreur id="f-cgv-err" texte={e.cgv} />
         </div>
         <div className="field field--full case">

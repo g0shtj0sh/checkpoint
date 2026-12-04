@@ -7,11 +7,11 @@ import { FondVivant } from "./_vivant";
 export const metadata: Metadata = {
   title: { default: "Checkpoint : hébergeur de serveurs de jeux et de VPS", template: "%s · Checkpoint" },
   description:
-    "Serveurs Minecraft, FiveM, Unturned et Garry's Mod, VPS Linux et Windows, et bots Discord, à partir de 2,99 € par mois.",
+    "Serveurs Minecraft, FiveM, Unturned et Garry's Mod, VPS Linux et Windows, et bots Discord, à partir de 2,99 € par mois.",
   openGraph: {
     type: "website",
     title: "Checkpoint : serveurs de jeux et VPS",
-    description: "4 jeux, 2 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
+    description: "4 jeux, 2 VPS, livraison en 60 secondes, à partir de 2,99 € par mois.",
   },
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-touch-icon.png" },
   manifest: "/site.webmanifest",
@@ -25,7 +25,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "sw
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 const PALETTE = `:root {
-  --p-bg: #17120c; --p-surface: #221a12; --p-ink: #ece6dc; --p-muted: #a69a8a;
+  --p-bg: #17120c; --p-surface: #221a12; --p-ink: #ece6dc; --p-muted: #bdb2a3;
   --p-accent: #c9a582; --p-accent-ink: #17120c; --p-action: #c9a582; --p-action-ink: #17120c;
   --p-inv-bg: #c9a582; --p-inv-surface: #bb9874; --p-inv-ink: #111111; --p-inv-muted: #3a3129;
   --p-inv-accent: #111111; --p-inv-accent-ink: #c9a582; --p-inv-action: #111111; --p-inv-action-ink: #c9a582;
@@ -58,9 +58,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               "document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)",
           }}
         />
-        <link rel="modulepreload" href="/assets/moments/moments.js" />
-        <link rel="modulepreload" href="/assets/moments/lib.js" />
-        <link rel="modulepreload" href="/assets/moments/word-highlight/moment.js" />
       </head>
       <body suppressHydrationWarning>
         {children}

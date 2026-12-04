@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { dateJour } from "@/lib/format";
 
 // The customer area's forms. Demonstration account: changes stay in the page and are not saved.
 
@@ -23,11 +25,11 @@ export function Securite() {
   return (
     <div className="ec-form">
       <div className="ec-ligne-reglage">
-        <span><b>Mot de passe</b><small>Modifié le 14 septembre 2026</small></span>
-        <span className="btn btn--secondary is-demo">Modifier</span>
+        <span><b>Mot de passe</b><small>Modifié le {dateJour("2026-09-14")}</small></span>
+        <button className="btn btn--secondary" type="button" disabled title="Non disponible dans la démonstration">Modifier</button>
       </div>
       <div className="ec-ligne-reglage">
-        <span><b>Double authentification</b><small>{a2f ? "Activée : un code est demandé à chaque connexion." : "Recommandée : un code d'une application en plus du mot de passe."}</small></span>
+        <span><b>Double authentification</b><small>{a2f ? "Activée (démonstration : rien n'est enregistré)." : "Recommandée : un code d'une application en plus du mot de passe."}</small></span>
         <button className={a2f ? "ec-interrupteur is-on" : "ec-interrupteur"} type="button" role="switch" aria-checked={a2f} aria-label="Double authentification" onClick={() => setA2f(!a2f)}><span /></button>
       </div>
       <div className="ec-ligne-reglage">
@@ -42,25 +44,26 @@ export function Resiliation({ serveurs }: { serveurs: { id: string; nom: string;
   const [choix, setChoix] = useState<string | null>(null);
   const [fait, setFait] = useState<string | null>(null);
   const s = serveurs.find((x) => x.id === choix);
-  const fin = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const fin = dateJour;
   if (fait) {
     const r = serveurs.find((x) => x.id === fait)!;
-    return <p className="ec-ok" role="status">Résiliation enregistrée pour « {r.nom} » (démonstration) : le serveur reste actif jusqu&apos;au {fin(r.renouvellement)}, puis ses données sont conservées sept jours. Une confirmation est envoyée par e-mail.</p>;
+    return <p className="ec-ok" role="status">Résiliation enregistrée pour « {r.nom} » (démonstration) : le serveur reste actif jusqu&apos;au {fin(r.renouvellement)}, puis ses données sont conservées sept jours.</p>;
   }
   return (
     <div className="ec-form">
-      <p className="ec-muted">La résiliation prend effet à la fin de la période en cours, sans frais.</p>
+      <p className="ec-muted">Résilier arrête le renouvellement : le serveur reste actif jusqu&apos;à la fin de la période payée, sans frais, puis ses données sont conservées sept jours.</p>
+      <p className="ec-note">Pour tout arrêter tout de suite (données effacées immédiatement, abonnement terminé), supprimez le serveur depuis son panel, onglet « Infos et suppression » : <Link className="ec-lien" href="/espace-client/serveurs">ouvrir mes serveurs</Link>.</p>
       {!s ? (
         <ul className="ec-liste">
           {serveurs.map((x) => (
-            <li key={x.id}><span><b>{x.nom}</b><small>Renouvellement le {fin(x.renouvellement)}</small></span><button className="btn btn--secondary" type="button" onClick={() => setChoix(x.id)}>Résilier</button></li>
+            <li key={x.id}><span><b>{x.nom}</b><small>Renouvellement le {fin(x.renouvellement)}</small></span><button className="btn btn--secondary" type="button" onClick={() => setChoix(x.id)}>Résilier l&apos;abonnement</button></li>
           ))}
         </ul>
       ) : (
         <div className="ec-confirmer" role="alertdialog" aria-labelledby="res-h">
-          <p id="res-h"><b>Résilier « {s.nom} » ?</b> Le serveur restera actif jusqu&apos;au {fin(s.renouvellement)}.</p>
+          <p id="res-h"><b>Résilier l&apos;abonnement de « {s.nom} » ?</b> Le serveur restera actif jusqu&apos;au {fin(s.renouvellement)}, puis ne sera plus renouvelé.</p>
           <div className="btn-row">
-            <button className="btn btn--primary ec-danger" type="button" onClick={() => setFait(s.id)}>Confirmer la résiliation</button>
+            <button className="btn btn--primary ec-danger--plein" type="button" onClick={() => setFait(s.id)}>Confirmer la résiliation</button>
             <button className="btn btn--secondary" type="button" onClick={() => setChoix(null)}>Annuler</button>
           </div>
         </div>

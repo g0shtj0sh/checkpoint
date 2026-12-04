@@ -6,45 +6,67 @@ import { db } from "@/lib/db";
 export const metadata: Metadata = { title: "Statut des services" };
 
 // The real state of the JCorp infrastructure: the site's own database, then every target Prometheus
-// scrapes (JCORP-SRV01, JCORP-DC01, the Debian workstation). Prometheus has no login: read-only queries.
+// scrapes. Prometheus has no login: read-only queries. Each line carries a name the public understands;
+// the technical name (the machine or the job) stays beside it, small, for those who want it.
 const PROMETHEUS = process.env.PROMETHEUS_URL ?? "http://10.2.101.153:9090";
-const NOMS: Record<string, string> = {
-  "localhost:9090": "Prometheus (supervision)", "localhost:9100": "JCORP-SRV01 (supervision et GLPI)",
-  "JCORP-DC01": "JCORP-DC01 (annuaire, DNS, DHCP)", "User2-JCorp": "Poste Debian (antivirus)",
+
+type Groupe = "services" | "machines";
+const CONNUES: Record<string, { nom: string; technique: string; groupe: Groupe }> = {
+  "localhost:9090": { nom: "Supervision", technique: "Prometheus", groupe: "services" },
+  "checkpoint-provisionneur": { nom: "Création des serveurs de jeu", technique: "checkpoint-provisionneur", groupe: "services" },
+  "http://checkpoint.ad.jcorp/": { nom: "Accès au site Checkpoint", technique: "sonde HTTP", groupe: "services" },
+  "localhost:9100": { nom: "Supervision, inventaire et tickets", technique: "JCORP-SRV01", groupe: "machines" },
+  "JCORP-DC01": { nom: "Annuaire, DNS et DHCP", technique: "JCORP-DC01", groupe: "machines" },
+  "JCORP-APP01": { nom: "Hébergement du site et des jeux", technique: "JCORP-APP01", groupe: "machines" },
+  "User2-JCorp": { nom: "Poste Debian de l'entreprise", technique: "User2-JCorp", groupe: "machines" },
 };
 
-type Cible = { nom: string; ok: boolean; detail: string };
+type Cible = { nom: string; technique?: string; ok: boolean; groupe: Groupe };
 
 async function Etat() {
   await connection();
-  const cibles: Cible[] = [{ nom: "Site Checkpoint", ok: true, detail: "répond" }];
+  const cibles: Cible[] = [{ nom: "Site Checkpoint", ok: true, groupe: "services" }];
   try {
     const pool = await db();
     await pool.query("SELECT 1");
-    cibles.push({ nom: "Base de données du site", ok: true, detail: "répond" });
+    cibles.push({ nom: "Base de données du site", technique: "PostgreSQL", ok: true, groupe: "services" });
   } catch {
-    cibles.push({ nom: "Base de données du site", ok: false, detail: "injoignable" });
+    cibles.push({ nom: "Base de données du site", technique: "PostgreSQL", ok: false, groupe: "services" });
   }
   try {
     const r = await fetch(`${PROMETHEUS}/api/v1/query?query=up`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     const j = (await r.json()) as { data: { result: { metric: { instance: string; job: string }; value: [number, string] }[] } };
     for (const s of j.data.result) {
-      const ok = s.value[1] === "1";
-      cibles.push({ nom: NOMS[s.metric.instance] ?? s.metric.instance, ok, detail: ok ? "en ligne" : "hors ligne" });
+      const connue = CONNUES[s.metric.instance];
+      cibles.push({ nom: connue?.nom ?? s.metric.instance, technique: connue?.technique, ok: s.value[1] === "1", groupe: connue?.groupe ?? "machines" });
     }
   } catch {
-    cibles.push({ nom: "Supervision Prometheus", ok: false, detail: "injoignable depuis le site" });
+    cibles.push({ nom: "Supervision", technique: "Prometheus : injoignable depuis le site", ok: false, groupe: "services" });
   }
   const panne = cibles.filter((c) => !c.ok).length;
+  const releve = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const liste = (groupe: Groupe, titre: string) => {
+    const lignes = cibles.filter((c) => c.groupe === groupe);
+    return (
+      <div className="stack-4">
+        <h2 className="t-card">{titre} ({lignes.length})</h2>
+        <ul className="rows">
+          {lignes.map((c) => (
+            <li key={c.nom + (c.technique ?? "")}>
+              <span className="rows__name">{c.nom}{c.technique && <small className="statut-tech">{c.technique}</small>}</span>
+              <span className={`rows__value ${c.ok ? "statut-ok" : "statut-ko"}`}>● {c.ok ? "en ligne" : "hors ligne"}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
   return (
     <div className="stack-6">
-      <p className="t-lead">{panne ? `${panne} service${panne > 1 ? "s" : ""} hors ligne.` : "Tous les services répondent."}</p>
-      <ul className="rows">
-        {cibles.map((c) => (
-          <li key={c.nom}><span className="rows__name">{c.nom}</span><span className={`rows__value ${c.ok ? "statut-ok" : "statut-ko"}`}>● {c.detail}</span></li>
-        ))}
-      </ul>
-      <p className="t-small muted">Relevé le {new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}, à partir de Prometheus. Un poste éteint volontairement apparaît hors ligne.</p>
+      <p className="t-lead">{panne ? `${panne} élément${panne > 1 ? "s" : ""} hors ligne.` : "Tous les services sont en ligne."}</p>
+      {liste("services", "Services du site")}
+      {liste("machines", "Machines supervisées")}
+      <p className="t-small muted">Relevé le {releve}, à partir de Prometheus. Un poste éteint volontairement apparaît hors ligne.</p>
     </div>
   );
 }
