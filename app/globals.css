@@ -36,6 +36,9 @@
 /* one rule for every price figure; ".card > p" (system.css) would shrink it to the body size, so the selector is as specific */
 .recap__prix, .card > .recap__prix { font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; max-width: none; }
 .configurateur .recap { align-self: start; }
+/* .card (ui/cards.css) sets position: relative after .recap: the sticky was lost but its top: 96px stayed, pushing the summary down */
+.card.recap { position: sticky; }
+@media (max-width: 639px) { .card.recap { position: static; } }
 .paliers .card--plan { display: grid; gap: var(--s-4); align-content: start; }
 .paliers .card--plan .badge { margin-left: var(--s-3); }
 
