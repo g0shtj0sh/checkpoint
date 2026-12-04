@@ -14,7 +14,7 @@ type Groupe = "services" | "machines";
 const CONNUES: Record<string, { nom: string; technique: string; groupe: Groupe }> = {
   "localhost:9090": { nom: "Supervision", technique: "Prometheus", groupe: "services" },
   "checkpoint-provisionneur": { nom: "Création des serveurs de jeu", technique: "checkpoint-provisionneur", groupe: "services" },
-  "http://checkpoint.ad.jcorp/": { nom: "Accès au site Checkpoint", technique: "sonde HTTP", groupe: "services" },
+  "https://checkpoint.ad.jcorp/": { nom: "Accès au site Checkpoint", technique: "sonde HTTPS", groupe: "services" },
   "localhost:9100": { nom: "Supervision, inventaire et tickets", technique: "JCORP-SRV01", groupe: "machines" },
   "JCORP-DC01": { nom: "Annuaire, DNS et DHCP", technique: "JCORP-DC01", groupe: "machines" },
   "JCORP-APP01": { nom: "Hébergement du site et des jeux", technique: "JCORP-APP01", groupe: "machines" },

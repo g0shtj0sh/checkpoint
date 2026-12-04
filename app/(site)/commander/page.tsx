@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { prixEuros } from "@/lib/catalogue";
-import { devis, pageProduit } from "@/lib/tarif";
+import { devis } from "@/lib/tarif";
 import { Etapes, LienModifier, TotalAujourdhui } from "./_etapes";
 import { Formulaire } from "./formulaire";
 
@@ -34,7 +34,7 @@ async function Commande({ searchParams }: { searchParams: Promise<Record<string,
             <h1>Vos coordonnées</h1>
             <p>Vérifiez votre configuration, puis indiquez votre nom et votre adresse e-mail. Le paiement est l&apos;étape suivante.</p>
           </div>
-          <LienModifier href={pageProduit(d.produit)} />
+          <LienModifier produit={d.produit} parametres={d.parametres} />
           <div className="card recap cmd-recap">
             <h2 className="t-card">{d.titre}</h2>
             <ul className="rows rows--spec">

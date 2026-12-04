@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DUREES, OPTIONS_JEU, nbsp, nombre, prixEuros, type CleDuree, type GammeVps, type Jeu } from "@/lib/catalogue";
 import { devis } from "@/lib/tarif";
 
@@ -25,12 +25,27 @@ const dureesAvec = (r: Jeu["remises"]) =>
 
 const lien = (produit: string, parametres: Record<string, string>) => `/commander?${new URLSearchParams({ produit, ...parametres })}`;
 
+/** Reprend la configuration passée dans l'adresse (lien « Modifier ma configuration » de la commande) */
+function useConfigDepuisAdresse(appliquer: (p: URLSearchParams) => void) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { const p = new URLSearchParams(window.location.search); if (p.size) appliquer(p); }, []);
+}
+const dureeValide = (v: string | null): v is CleDuree => DUREES.some((d) => d.cle === v);
+
 export function ConfigurateurJeu({ jeu }: { jeu: Jeu }) {
   const [palier, setPalier] = useState(String((jeu.paliers.find((p) => p.populaire) ?? jeu.paliers[0]).valeur));
   const [stockage, setStockage] = useState(OPTIONS_JEU.stockage[0].libelle);
   const [emplacement, setEmplacement] = useState(OPTIONS_JEU.emplacement[0].libelle);
   const [sauvegarde, setSauvegarde] = useState(OPTIONS_JEU.sauvegarde[0].libelle);
   const [duree, setDuree] = useState<CleDuree>("mensuel");
+  useConfigDepuisAdresse((p) => {
+    const v = (cle: string, permis: string[], fixer: (x: string) => void) => { const x = p.get(cle); if (x && permis.includes(x)) fixer(x); };
+    v("palier", jeu.paliers.map((x) => String(x.valeur)), setPalier);
+    v("stockage", OPTIONS_JEU.stockage.map((x) => x.libelle), setStockage);
+    v("emplacement", OPTIONS_JEU.emplacement.map((x) => x.libelle), setEmplacement);
+    v("sauvegarde", OPTIONS_JEU.sauvegarde.map((x) => x.libelle), setSauvegarde);
+    const du = p.get("duree"); if (dureeValide(du)) setDuree(du);
+  });
   const d = useMemo(() => devis(`jeu-${jeu.slug}`, { palier, stockage, emplacement, sauvegarde, duree })!, [jeu.slug, palier, stockage, emplacement, sauvegarde, duree]);
   const opt = (l: { libelle: string; prix: number }[]) => l.map((o) => ({ cle: o.libelle, libelle: o.libelle, detail: o.prix ? `+${prixEuros(o.prix)}` : "inclus" }));
 
@@ -60,6 +75,10 @@ export function ConfigurateurJeu({ jeu }: { jeu: Jeu }) {
 export function ConfigurateurVps({ vps }: { vps: GammeVps }) {
   const [gamme, setGamme] = useState<"intel" | "amd">("intel");
   const [duree, setDuree] = useState<CleDuree>("mensuel");
+  useConfigDepuisAdresse((p) => {
+    const g = p.get("gamme"); if (g === "intel" || g === "amd") setGamme(g);
+    const du = p.get("duree"); if (dureeValide(du)) setDuree(du);
+  });
   const liste = gamme === "amd" ? vps.amd : vps.intel;
   return (
     <div className="stack-6">
@@ -95,6 +114,7 @@ export function ConfigurateurVps({ vps }: { vps: GammeVps }) {
 
 export function FormulesBot({ formules, remises }: { formules: { nom: string; vcpu: number; ram: string; disque: string; bases: number; prix: number; populaire?: boolean }[]; remises: Jeu["remises"] }) {
   const [duree, setDuree] = useState<CleDuree>("mensuel");
+  useConfigDepuisAdresse((p) => { const du = p.get("duree"); if (dureeValide(du)) setDuree(du); });
   return (
     <div className="stack-6">
       <Choix titre="Durée" valeur={duree} onChange={setDuree} options={dureesAvec(remises)} />

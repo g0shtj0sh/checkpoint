@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NBSP } from "@/lib/format";
-import { moisDuree, remiseDevis } from "@/lib/tarif";
+import { moisDuree, pageProduit, remiseDevis } from "@/lib/tarif";
 import type { CleDuree } from "@/lib/catalogue";
 
 const ETAPES = ["Configuration", "Coordonnées", "Paiement", "Confirmation"];
@@ -25,7 +25,14 @@ export function Etapes({ actuelle }: { actuelle: 1 | 2 | 3 | 4 }) {
   );
 }
 
-export function LienModifier({ href }: { href: string }) {
+const CHOIX = ["palier", "stockage", "emplacement", "sauvegarde", "duree", "gamme", "formule"];
+
+/** Retour à la page du produit, avec les choix déjà faits (repris par le configurateur) et défilement jusqu'à lui */
+export function LienModifier({ produit, parametres }: { produit: string; parametres: Record<string, string> }) {
+  const ancre = produit.startsWith("jeu-") ? "configurer" : produit.startsWith("vps-") ? "offres" : produit === "bot-discord" ? "formules" : "";
+  // seuls les choix du configurateur partent dans l'adresse (jamais la clé de licence FiveM ni le nom du serveur)
+  const choix = Object.fromEntries(Object.entries(parametres).filter(([k]) => CHOIX.includes(k)));
+  const href = `${pageProduit(produit)}?${new URLSearchParams(choix)}${ancre ? `#${ancre}` : ""}`;
   return <Link className="cmd-retour" href={href}>← Modifier ma configuration</Link>;
 }
 

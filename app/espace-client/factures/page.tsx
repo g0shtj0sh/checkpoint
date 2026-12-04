@@ -42,7 +42,7 @@ async function Liste() {
               <tr key={f.facture}>
                 <td className="ec-mono">{f.facture}</td>
                 <td>{dateJour(f.paye_le)}</td>
-                <td><Link className="ec-lien" href={`/espace-client/serveurs/${f.serveur}`}>{f.nom}</Link></td>
+                <td>{f.serveur ? <Link className="ec-lien" href={`/espace-client/serveurs/${f.serveur}`}>{f.nom}</Link> : <>{f.nom} <span className="ec-muted">· livraison manuelle</span></>}</td>
                 <td className="ec-mono">{f.reference}</td>
                 <td className="ec-num">{prixEuros(f.total_mensuel)}</td>
                 <td><em className="ec-pastille ec-pastille--ok">Payée</em></td>
@@ -59,7 +59,7 @@ export default function Factures() {
   return (
     <>
       <header className="ec-tete">
-        <div><h1>Factures</h1><p className="ec-sous">Retrouvez vos factures et ce que vous avez payé pour chaque serveur. <span className="ec-note">Elles sont conservées dix&nbsp;ans, comme l&apos;exige le Code de commerce.</span></p></div>
+        <div><h1>Factures</h1><p className="ec-sous">Retrouvez vos factures et ce que vous avez payé pour chaque service. <span className="ec-note">Elles sont conservées dix&nbsp;ans, comme l&apos;exige le Code de commerce.</span></p></div>
       </header>
       <Suspense fallback={<p className="ec-muted" role="status">Chargement des factures…</p>}>
         <Liste />

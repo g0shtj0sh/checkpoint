@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prixEuros } from "@/lib/catalogue";
 import { lireDemande } from "@/lib/offres";
-import { devis, pageProduit } from "@/lib/tarif";
+import { devis } from "@/lib/tarif";
 import { payer } from "../actions";
 import { Etapes, LienModifier, TotalAujourdhui } from "../_etapes";
 import { BoutonPayer } from "../bouton-payer";
@@ -45,7 +45,7 @@ async function Paiement({ searchParams }: { searchParams: Promise<{ ref?: string
             <h1>Paiement</h1>
             <p>Dernière étape : choisissez un moyen de paiement. Vérifiez le récapitulatif avant de payer.</p>
           </div>
-          <LienModifier href={pageProduit(d.produit)} />
+          <LienModifier produit={d.produit} parametres={d.configuration} />
           <div className="card recap cmd-recap">
             <h2 className="t-card">{recap?.titre ?? d.produit}</h2>
             <ul className="rows rows--spec">

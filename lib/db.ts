@@ -58,6 +58,7 @@ async function preparerSchema(pool: Pool): Promise<void> {
     ALTER TABLE demandes ADD COLUMN IF NOT EXISTS total_mensuel INTEGER;
     ALTER TABLE demandes ADD COLUMN IF NOT EXISTS statut TEXT NOT NULL DEFAULT 'en_attente_paiement';
     ALTER TABLE demandes ADD COLUMN IF NOT EXISTS cgv_acceptees_le TIMESTAMPTZ;
+    ALTER TABLE demandes ADD COLUMN IF NOT EXISTS client TEXT;
     ALTER TABLE demandes ADD COLUMN IF NOT EXISTS execution_immediate BOOLEAN NOT NULL DEFAULT false;
     ALTER TABLE demandes ADD COLUMN IF NOT EXISTS moyen_paiement TEXT;
     ALTER TABLE demandes ADD COLUMN IF NOT EXISTS paye_le TIMESTAMPTZ;

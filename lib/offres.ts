@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { CLIENT } from "./espace";
 import { connection } from "next/server";
 import { db } from "./db";
 import { sujetsAvis, type Avis, type GammeVps, type Jeu } from "./catalogue";
@@ -61,9 +62,9 @@ export async function enregistrerDemande(d: {
   const reference = "CP-" + randomBytes(4).toString("hex").toUpperCase();
   // the customer accepted the terms and asked for immediate execution (box ticked, checked by the action)
   await pool.query(
-    `INSERT INTO demandes (reference, produit, configuration, total_mensuel, nom, email, message, statut, cgv_acceptees_le, execution_immediate)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'en_attente_paiement', now(), true)`,
-    [reference, d.produit, JSON.stringify(d.configuration), d.totalMensuel, d.nom, d.email, d.message || null],
+    `INSERT INTO demandes (reference, produit, configuration, total_mensuel, nom, email, message, statut, cgv_acceptees_le, execution_immediate, client)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'en_attente_paiement', now(), true, $8)`,
+    [reference, d.produit, JSON.stringify(d.configuration), d.totalMensuel, d.nom, d.email, d.message || null, CLIENT.numero],
   );
   return reference;
 }

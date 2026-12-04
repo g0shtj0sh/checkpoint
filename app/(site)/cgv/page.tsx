@@ -16,7 +16,7 @@ const SECTIONS: [string, string[]][] = [
     "Chaque offre précise avant la commande ses caractéristiques essentielles : jeu ou système, mémoire ou nombre de joueurs, stockage, emplacement, options et durée. Les ressources annoncées sont dédiées au client.",
   ]],
   ["3. Prix", [
-    "Les prix sont indiqués en euros toutes taxes comprises, par mois. Le prix total, remises et options comprises, est affiché sur le récapitulatif avant la validation. Une remise s'applique pour un engagement de 3, 6 ou 12 mois, payable d'avance.",
+    "Les prix sont indiqués en euros toutes taxes comprises, par mois. Le prix total, remises et options comprises, est affiché sur le récapitulatif avant la validation. Une remise s'applique pour un engagement de 3, 6 ou 12 mois. Le paiement reste mensuel : la première mensualité est réglée à la commande, les suivantes chaque mois pendant la durée choisie.",
     "Checkpoint peut modifier ses tarifs ; le prix applicable est celui affiché lors de la commande, puis lors de chaque renouvellement, après information préalable du client.",
   ]],
   ["4. Commande", [

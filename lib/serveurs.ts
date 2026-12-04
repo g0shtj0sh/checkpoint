@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { connection } from "next/server";
 import { db } from "./db";
 import { CLIENT } from "./espace";
+import { devis } from "./tarif";
 import { dateHeure } from "./format";
 
 // Les vrais serveurs de jeu du compte de démonstration. Le site n'écrit que des lignes (serveurs,
@@ -129,17 +130,20 @@ export async function commandesEnAttente(id: string): Promise<number> {
   return r.rows[0].n;
 }
 
-// Factures : la table demandes n'a pas de colonne client ; le seul lien réel avec CL-00412 est le serveur
+// Factures : une commande est rattachée au client par la colonne demandes.client (commandes récentes)
+// ou, pour les commandes plus anciennes, par le serveur de jeu qu'elle a créé
 // créé par la commande. On ne montre donc que les commandes payées qui ont produit un serveur du client.
-export type Facture = { facture: string; reference: string; produit: string; total_mensuel: number; moyen_paiement: string | null; paye_le: string; serveur: string; nom: string; actif: boolean };
+export type Facture = { facture: string; reference: string; produit: string; configuration: Record<string, string> | null; total_mensuel: number; moyen_paiement: string | null; paye_le: string; serveur: string | null; nom: string; actif: boolean };
 
 export async function listerFactures(): Promise<Facture[]> {
-  return requete<Facture>(
-    `SELECT d.facture, d.reference, d.produit, d.total_mensuel, d.moyen_paiement, d.paye_le, s.id AS serveur, s.nom, s.statut <> 'supprime' AS actif
-       FROM demandes d JOIN serveurs s ON s.commande = d.reference
-      WHERE d.statut = 'payee' AND s.client = $1 ORDER BY d.paye_le DESC`,
+  const rows = await requete<Facture>(
+    `SELECT d.facture, d.reference, d.produit, d.configuration, d.total_mensuel, d.moyen_paiement, d.paye_le, s.id AS serveur, s.nom, COALESCE(s.statut <> 'supprime', true) AS actif
+       FROM demandes d LEFT JOIN serveurs s ON s.commande = d.reference
+      WHERE d.statut = 'payee' AND (d.client = $1 OR s.client = $1) ORDER BY d.paye_le DESC`,
     [CLIENT.numero],
   );
+  // VPS et bot Discord n'ont pas de serveur de jeu : le libellé vient du produit commandé
+  return rows.map((f) => ({ ...f, nom: f.nom ?? devis(f.produit, f.configuration ?? {})?.titre ?? f.produit }));
 }
 
 export type Evenement = { quand: string; texte: string; lien: string | null };

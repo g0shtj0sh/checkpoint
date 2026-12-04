@@ -41,7 +41,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<{ ref?: st
       : [
           { titre: "Votre demande est enregistrée", texte: `La commande ${d.reference} est payée. Citez cette référence dans vos échanges avec l'équipe.` },
           { titre: "Livraison manuelle par l'équipe", texte: "Ce produit n'est pas créé automatiquement : l'équipe le prépare à la main, et le suivi se fait par ticket dans l'espace client (rubrique Support)." },
-          { titre: "Gardez votre numéro de facture", texte: `Votre facture porte le numéro ${d.facture}. Les factures de ce produit ne sont pas encore listées dans la rubrique Factures de l'espace client.` },
+          { titre: "Gardez votre numéro de facture", texte: `Votre facture porte le numéro ${d.facture}. Elle est disponible dans la rubrique Factures de l'espace client.` },
         ];
   return (
     <>
