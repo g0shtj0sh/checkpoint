@@ -345,7 +345,7 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
   const [vals, setVals] = useState<Record<string, string>>({});
   const [m, setM] = useState<{ ok?: string; ko?: string }>({});
   const [ws, setWs] = useState<string | null>(null);
-  const [versions, setVersions] = useState<{ actuelle: string | null; logiciel: string; logiciels: string[]; versions: string[]; derniere: string } | null>(null);
+  const [versions, setVersions] = useState<{ actuelle: string | null; logiciel: string; logiciels: string[]; versions: string[]; derniere: string; familles?: Record<string, string> } | null>(null);
   const [cible, setCible] = useState({ logiciel: "PAPER", version: "LATEST" });
   const [confVersion, setConfVersion] = useState(false);
 
@@ -355,13 +355,20 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
       if (r.erreur) { setM({ ko: r.erreur }); return; }
       setD(r); setVals(r.valeurs);
       if (jeu === "minecraft") {
-        const v = await appel<{ actuelle: string | null; logiciel: string; logiciels: string[]; versions: string[]; derniere: string }>("minecraft/versions");
+        const v = await appel<{ actuelle: string | null; logiciel: string; logiciels: string[]; versions: string[]; derniere: string; familles?: Record<string, string> }>("minecraft/versions");
         if (!v.erreur) { setVersions(v); setCible({ logiciel: v.logiciel, version: v.actuelle ?? "LATEST" }); }
       }
     }, 0);
     return () => clearTimeout(t);
   }, [appel, jeu]);
 
+  // même règle que le provisionneur (mc_changer) : autre famille de logiciel ou version plus ancienne = nouveau monde
+  const num = (v: string) => (v.match(/\d+/g) ?? []).map(Number);
+  const plusAncienne = (a: string, b: string) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) < (y[i] ?? 0); } return false; };
+  const nouveauMonde = versions ? [
+    versions.familles && versions.familles[versions.logiciel] !== versions.familles[cible.logiciel] ? `${versions.logiciel} et ${cible.logiciel} n'enregistrent pas le monde de la même façon` : null,
+    versions.actuelle && plusAncienne(cible.version === "LATEST" ? versions.derniere : cible.version, versions.actuelle) ? `un monde ouvert en ${versions.actuelle} ne peut pas revenir en arrière` : null,
+  ].filter(Boolean) as string[] : [];
   if (!d) return <div className="ec-carte" role="tabpanel"><Message m={m} />{!m.ko && <p className="ec-muted">Chargement des réglages…</p>}</div>;
   const champs = Object.entries(d.schema);
   return (
@@ -392,16 +399,17 @@ export function ReglagesJeu({ id, jeu, agir }: { id: string; jeu: string; agir: 
       {versions && (
         <section className="ec-carte fm-formulaire">
           <div className="ec-carte__tete"><h2>Logiciel et version</h2></div>
-          <p className="ec-muted">Actuellement : <b>{versions.logiciel} {versions.actuelle ?? "dernière version"}</b>. Le changement recrée le serveur avec les mêmes fichiers et le même port. Faites une sauvegarde avant : un monde ouvert dans une version plus récente ne revient pas en arrière.</p>
+          <p className="ec-muted">Actuellement : <b>{versions.logiciel} {versions.actuelle ?? "dernière version"}</b>. Le changement recrée le serveur avec les mêmes fichiers et le même port. Entre Paper et Purpur, ou entre Vanilla et Fabric, le monde est gardé ; pour passer de l&apos;un à l&apos;autre de ces groupes, ou revenir à une version plus ancienne, un nouveau monde est créé et l&apos;ancien est rangé dans le dossier <code>anciens-mondes</code>.</p>
           <label>Logiciel<select value={cible.logiciel} onChange={(e) => setCible({ ...cible, logiciel: e.target.value })}>{versions.logiciels.map((l) => <option key={l} value={l}>{{ PAPER: "Paper (extensions Bukkit/Paper)", PURPUR: "Purpur (Paper + options)", VANILLA: "Vanilla (officiel)", FABRIC: "Fabric (mods)" }[l] ?? l}</option>)}</select></label>
           <label>Version<select value={cible.version} onChange={(e) => setCible({ ...cible, version: e.target.value })}><option value="LATEST">Dernière ({versions.derniere})</option>{versions.versions.map((v) => <option key={v}>{v}</option>)}</select></label>
           {confVersion ? (
             <div className="ec-confirmer" role="alertdialog" aria-labelledby="mc-ver-h">
               <p id="mc-ver-h"><b>Passer à {cible.logiciel} {cible.version} ?</b> Le serveur va redémarrer.</p>
+              {nouveauMonde.length > 0 && <p className="ec-alerte"><b>Nouveau monde :</b> {nouveauMonde.join(" ; ")}. Le monde actuel ne sera pas supprimé : il sera rangé dans <code>anciens-mondes</code> (onglet Fichiers).</p>}
               <div className="btn-row">
                 <button className="btn btn--primary" type="button" onClick={async () => {
                   setConfVersion(false);
-                  const r = await appel("minecraft/changer", cible); setM(r.erreur ? { ko: r.erreur } : { ok: "Changement lancé : suivez la réinstallation dans la console." });
+                  const r = await appel<{ archive?: string | null }>("minecraft/changer", cible); setM(r.erreur ? { ko: r.erreur } : { ok: r.archive ? `Changement lancé avec un nouveau monde ; l'ancien est dans ${r.archive}. Suivez la réinstallation dans la console.` : "Changement lancé : suivez la réinstallation dans la console." });
                 }}>Confirmer le changement</button>
                 <button className="btn btn--secondary" type="button" onClick={() => setConfVersion(false)}>Annuler</button>
               </div>

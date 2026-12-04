@@ -834,13 +834,41 @@ def planificateur(app):
 
 # ------------------------------------------------------------------ Minecraft : logiciel et version
 LOGICIELS_MC = ("PAPER", "PURPUR", "VANILLA", "FABRIC")
+# deux familles de format de monde : Paper/Purpur rangent le Nether et l'End dans des dossiers à part,
+# Vanilla/Fabric dans le monde lui-même. Passer d'une famille à l'autre fait planter le serveur au démarrage.
+FAMILLES_MC = {"PAPER": "paper", "PURPUR": "paper", "VANILLA": "vanilla", "FABRIC": "vanilla"}
+
+
+def num_version(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or ""))
+
+
+def mettre_monde_de_cote(ctx, etiquette):
+    """Déplace les dossiers du monde dans anciens-mondes/<etiquette>/ (rien n'est supprimé)."""
+    base = os.path.join(ctx.racine, ctx.sid)
+    nom = "world"
+    try:
+        m = re.search(r"^level-name=(.+)$", open(os.path.join(base, "server.properties")).read(), re.M)
+        if m and re.fullmatch(r"[\w.\- ]{1,64}", m.group(1).strip()):
+            nom = m.group(1).strip()
+    except OSError:
+        pass
+    a_deplacer = [d for d in (nom, nom + "_nether", nom + "_the_end") if os.path.isdir(os.path.join(base, d))]
+    if not a_deplacer:
+        return None
+    dest = os.path.join(base, "anciens-mondes", etiquette)
+    os.makedirs(dest, exist_ok=True)
+    for d in a_deplacer:
+        shutil.move(os.path.join(base, d), os.path.join(dest, d))
+    chown_r(os.path.join(base, "anciens-mondes"))
+    return "anciens-mondes/" + etiquette
 
 
 def mc_versions(ctx, d):
     r = http_json("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json")
     stables = [v["id"] for v in r["versions"] if v["type"] == "release"][:40]
     return dict(actuelle=ctx.version_mc(), logiciel=ctx.conf.get("type") or "PAPER", logiciels=list(LOGICIELS_MC),
-                versions=stables, derniere=r["latest"]["release"])
+                versions=stables, derniere=r["latest"]["release"], familles=FAMILLES_MC)
 
 
 def mc_changer(ctx, d):
@@ -848,6 +876,25 @@ def mc_changer(ctx, d):
     version = str(d.get("version") or "LATEST")
     if logiciel not in LOGICIELS_MC or not re.fullmatch(r"LATEST|[\w.\-]{1,20}", version):
         raise Erreur(400, "Logiciel ou version invalide")
+    ancien, v_act = (ctx.conf.get("type") or "PAPER").upper(), ctx.version_mc()
+    v_cible = version
+    if version == "LATEST":
+        try:
+            v_cible = http_json("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json")["latest"]["release"]
+        except Exception:
+            v_cible = None
+    raisons = []
+    if FAMILLES_MC[ancien] != FAMILLES_MC[logiciel]:
+        raisons.append(f"{ancien} et {logiciel} n'enregistrent pas le monde de la même façon")
+    if v_act and v_cible and num_version(v_cible) < num_version(v_act):
+        raisons.append(f"un monde ouvert en {v_act} ne peut pas revenir en {v_cible}")
+    archive = None
+    if raisons:
+        # serveur arrêté d'abord pour que le monde ne soit plus écrit pendant le déplacement
+        ctx.docker(["stop", "-t", "30", ctx.conteneur], timeout=60)
+        archive = mettre_monde_de_cote(ctx, f"{ancien.lower()}-{v_act or 'inconnue'}-{time.strftime('%Y%m%d-%H%M')}")
+        if archive:
+            ctx.journal(f"[checkpoint] Nouveau monde : {' ; '.join(raisons)}. L'ancien monde est gardé dans {archive} (onglet Fichiers).")
     with psycopg.connect(ctx.app.database_url, autocommit=True) as c, c.cursor() as cur:
         # le provisionneur recrée le conteneur (même port, mêmes données) avec le nouveau logiciel
         cur.execute("""UPDATE serveurs SET configuration = configuration || %s::jsonb, statut='creation',
@@ -855,7 +902,7 @@ def mc_changer(ctx, d):
                        WHERE id=%s AND statut NOT IN ('supprime','suppression')""",
                     (json.dumps({"type": logiciel, "version": version}), ctx.sid))
     ctx.journal(f"[checkpoint] Passage à {logiciel} {version} demandé : le serveur va redémarrer")
-    return dict(ok=True)
+    return dict(ok=True, archive=archive)
 
 
 def ws_lire(ctx, d):

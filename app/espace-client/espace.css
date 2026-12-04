@@ -79,6 +79,7 @@ a.ec-tuile:hover { transform: translateY(-2px); border-color: color-mix(in oklab
 .ec-interrupteur.is-on { background: var(--accent); } .ec-interrupteur.is-on span { transform: translateX(18px); background: var(--bg); }
 .ec-confirmer { display: grid; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid color-mix(in oklab, var(--ko) 40%, transparent); background: color-mix(in oklab, var(--ko) 7%, transparent); }
 .ec-confirmer > p { margin: 0; }
+.ec-alerte { margin: 0; padding: 10px 12px; border-radius: 10px; color: var(--ink); border-left: 3px solid var(--warn); background: color-mix(in oklab, var(--warn) 10%, transparent); }
 .ec-danger { color: var(--ko); }  /* lien texte : rouge, sans fond */
 .ec .btn.ec-danger { background: transparent; border-color: color-mix(in oklab, var(--ko) 55%, transparent); color: var(--ko); }  /* bouton : contour rouge */
 .ec .btn.ec-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--ko) 12%, transparent); border-color: var(--ko); }

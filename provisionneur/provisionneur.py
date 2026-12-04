@@ -74,11 +74,43 @@ def nom_conteneur(sid):
 
 def etat_conteneur(sid):
     code, out = sh(["docker", "inspect", nom_conteneur(sid), "--format",
-                    "{{.State.Status}}|{{.State.ExitCode}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.State.OOMKilled}}"])
+                    "{{.State.Status}}|{{.State.ExitCode}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.State.OOMKilled}}|{{.RestartCount}}"])
     if code != 0:
         return None
-    st, ex, sante, oom = out.split("|")
-    return dict(statut=st, code=int(ex), sante=sante, oom=oom == "true")
+    st, ex, sante, oom, redem = out.strip().split("|")
+    return dict(statut=st, code=int(ex), sante=sante, oom=oom == "true", redemarrages=int(redem or 0))
+
+
+# ---------------------------------------------------------------- serveur qui plante en boucle
+# Docker relance un conteneur qui plante (--restart unless-stopped). Si le jeu plante dès le démarrage
+# (monde illisible, mod cassé, fichier mal réglé...), il tournerait en rond sans fin et le client verrait
+# « Installation » pour toujours. Au-delà de PLANTAGES_MAX plantages en PLANTAGES_FENETRE secondes,
+# on arrête le serveur et on affiche la dernière erreur.
+PLANTAGES_MAX, PLANTAGES_FENETRE = 3, 600
+plantages = {}  # sid -> (dernier RestartCount vu, [horodatages des plantages])
+MOTIF_ERREUR = re.compile(r"exception|error|erreur|fatal|failed|cannot|could not|unable", re.I)
+
+
+def surveiller_plantages(cur, sid, e):
+    vu, dates = plantages.get(sid, (e["redemarrages"], []))
+    maintenant = time.time()
+    if e["redemarrages"] > vu:
+        dates = dates + [maintenant] * (e["redemarrages"] - vu)
+    dates = [d for d in dates if maintenant - d < PLANTAGES_FENETRE]
+    plantages[sid] = (e["redemarrages"], dates)
+    if len(dates) < PLANTAGES_MAX:
+        return False
+    sh(["docker", "stop", "-t", "10", nom_conteneur(sid)], timeout=40)
+    plantages[sid] = (e["redemarrages"], [])
+    cur.execute("SELECT ligne FROM serveur_journal WHERE serveur=%s ORDER BY id DESC LIMIT 300", (sid,))
+    cause = next((l for (l,) in cur.fetchall() if MOTIF_ERREUR.search(l) and not l.lstrip().startswith("at ")), None)
+    msg = f"Le serveur a planté {len(dates)} fois au démarrage : il a été arrêté pour ne pas tourner en boucle."
+    if cause:
+        msg += " Dernière erreur : " + re.sub(r"^\[[^\]]*\]\s*", "", cause)[:220].rstrip(".") + "."
+    msg += " Corrigez la cause (console, Fichiers, Réglages) puis démarrez-le."
+    maj(cur, sid, statut="erreur", message=msg, cpu_pct=0, ram_utilisee_mo=0, joueurs=None)
+    journal(cur, sid, "[checkpoint] " + msg)
+    return True
 
 
 def maj(cur, sid, _si=None, **champs):
@@ -111,6 +143,7 @@ def port_libre(cur, jeu):
 
 
 def creer(sid):
+    plantages.pop(sid, None)  # nouveau conteneur : compteur de plantages remis à zéro
     with connexion() as c, c.cursor() as cur:
         cur.execute("SELECT jeu, nom, configuration, ram_mo, joueurs_max, port FROM serveurs WHERE id=%s", (sid,))
         jeu, nom, conf, ram, jmax, port = cur.fetchone()
@@ -464,6 +497,8 @@ def boucle_remontee():
                         if e is None:
                             if statut != "erreur":
                                 maj(cur, sid, _si=statut, statut="erreur", message="Le conteneur du serveur est introuvable.")
+                            continue
+                        if surveiller_plantages(cur, sid, e):
                             continue
                         if e["statut"] == "running":
                             cpu, ram = stats.get(nom_conteneur(sid), (None, None))
